@@ -35,12 +35,13 @@ public sealed class OnnxChatModel : IChatModel, IDisposable
         int maxTokens,
         Func<string, bool>? stopWhen = null,
         CancellationToken cancellationToken = default,
-        double temperature = 0)
+        double temperature = 0,
+        string? grammar = null)
     {
         await _gate.WaitAsync(cancellationToken);
         try
         {
-            return await Task.Run(() => Generate(_format.Render(messages), maxTokens, stopWhen, temperature, cancellationToken), cancellationToken);
+            return await Task.Run(() => Generate(_format.Render(messages), maxTokens, stopWhen, temperature, grammar, cancellationToken), cancellationToken);
         }
         finally
         {
@@ -48,11 +49,16 @@ public sealed class OnnxChatModel : IChatModel, IDisposable
         }
     }
 
-    private string Generate(string prompt, int maxTokens, Func<string, bool>? stopWhen, double temperature, CancellationToken cancellationToken)
+    private string Generate(string prompt, int maxTokens, Func<string, bool>? stopWhen, double temperature, string? grammar, CancellationToken cancellationToken)
     {
         using var sequences = _tokenizer.Encode(prompt);
         using var options = new GeneratorParams(_model);
         options.SetSearchOption("max_length", sequences[0].Length + maxTokens);
+        if (grammar is not null)
+        {
+            // Without fast-forward tokens: one token per step, as the loop below reads them.
+            options.SetGuidance("lark_grammar", grammar, false);
+        }
         // Greedy decoding by default: the same text gives the same code.
         options.SetSearchOption("do_sample", temperature > 0);
         if (temperature > 0)

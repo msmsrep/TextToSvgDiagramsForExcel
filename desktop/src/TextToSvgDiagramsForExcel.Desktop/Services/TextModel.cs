@@ -45,6 +45,7 @@ public sealed class LocalTextModel(string folder, Func<string, Task<ParseResult>
             var generator = new MermaidGenerator(model, CheckAsync)
             {
                 Tuned = tuned,
+                UseGrammar = true,
                 MaxRepairs = 2,
             };
             result = await generator.GenerateAsync(text, kind, cancellationToken);

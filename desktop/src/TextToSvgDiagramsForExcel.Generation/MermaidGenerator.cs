@@ -36,17 +36,25 @@ public sealed class MermaidGenerator(IChatModel model, Func<string, Cancellation
     /// </summary>
     public double RetryTemperature { get; init; } = 0.7;
 
+    /// <summary>
+    /// For a tuned model: only answers MermaidGrammar allows can be generated. A general model
+    /// writes its answer its own way (and may explain), so it is not held to the grammar.
+    /// </summary>
+    public bool UseGrammar { get; init; }
+
     public async Task<GenerationResult> GenerateAsync(string text, string kind, CancellationToken cancellationToken = default)
     {
         var messages = Tuned ? MermaidPrompt.TunedMessages(text.Trim(), kind) : MermaidPrompt.Messages(text.Trim(), kind);
         var attempts = new List<Attempt>();
         var temperature = 0.0;
         var typeAdded = false;
+        var grammarKind = kind;
         while (true)
         {
             var started = DateTime.UtcNow;
-            var answer = await model.CompleteAsync(messages, MaxTokens, MermaidPrompt.IsComplete, cancellationToken, temperature);
-            var code = MermaidPrompt.ExtractCode(answer);
+            var grammar = Tuned && UseGrammar ? MermaidGrammar.For(grammarKind) : null;
+            var answer = await model.CompleteAsync(messages, MaxTokens, MermaidPrompt.IsComplete, cancellationToken, temperature, grammar);
+            var code = MermaidTidy.Apply(MermaidPrompt.ExtractCode(answer));
             var result = string.IsNullOrWhiteSpace(code)
                 ? new CodeCheck(false, Message: "The answer has no Mermaid code.")
                 : await check(code, cancellationToken);
@@ -70,6 +78,7 @@ public sealed class MermaidGenerator(IChatModel model, Func<string, Cancellation
                 // The model picked a type and then slipped. Asked for that type, as when the user
                 // picks one, it is steadier, so this retry is without chance.
                 messages = MermaidPrompt.TunedMessages(text.Trim(), chosen);
+                grammarKind = chosen;
                 typeAdded = true;
                 temperature = 0;
             }

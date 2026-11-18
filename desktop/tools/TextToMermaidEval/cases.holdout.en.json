@@ -1,0 +1,324 @@
+[
+  {
+    "id": "h-flow-gym-signup",
+    "type": "flowchart",
+    "text": "A visitor asks to join the gym. Staff check their ID. If the visitor is under 16, they need a parent's signature before continuing. Then the visitor picks a plan and pays the first month, and staff print a member card.",
+    "keywords": [
+      "ID",
+      "16",
+      "parent",
+      "plan",
+      "first month",
+      "member card"
+    ],
+    "branches": 1
+  },
+  {
+    "id": "h-flow-aquarium",
+    "type": "flowchart",
+    "text": "Every hour the aquarium controller measures the pH of the water. If it is above 8, it adds a small dose of acid; if it is below 6.5, it adds buffer. Otherwise it only logs the value and waits for the next hour.",
+    "keywords": [
+      "hour",
+      "pH",
+      "above 8",
+      "acid",
+      "6.5",
+      "buffer",
+      "logs"
+    ],
+    "branches": 1
+  },
+  {
+    "id": "h-flow-sourdough",
+    "type": "flowchart",
+    "text": "Mix flour, water and starter. Let the dough rest for an hour, then fold it four times. Shape the loaf, proof it overnight in the fridge, and bake it in a hot pot.",
+    "keywords": [
+      "flour",
+      "rest",
+      "fold",
+      "shape",
+      "proof",
+      "bake"
+    ],
+    "branches": 0
+  },
+  {
+    "id": "h-flow-insurance-claim-tiers",
+    "type": "flowchart",
+    "text": "When a car insurance claim arrives, the system looks at the amount. Claims under $1,000 are paid automatically. Claims from $1,000 to $10,000 go to an adjuster for review. Claims over $10,000 need an on-site inspection before the adjuster reviews them.",
+    "keywords": [
+      "claim",
+      "amount",
+      "paid automatically",
+      "adjuster",
+      "inspection"
+    ],
+    "branches": 1
+  },
+  {
+    "id": "h-flow-arrow-onboarding",
+    "type": "flowchart",
+    "text": "Offer accepted -> background check -> laptop shipped -> first-day orientation -> team introduction",
+    "keywords": [
+      "Offer",
+      "background check",
+      "laptop",
+      "orientation",
+      "team"
+    ],
+    "branches": 0
+  },
+  {
+    "id": "h-flow-numbered-firmware",
+    "type": "flowchart",
+    "text": "1. Download the firmware file\n2. Check its checksum. If it does not match, download it again\n3. Connect the device by USB\n4. Install the firmware\n5. Restart the device",
+    "keywords": [
+      "firmware",
+      "checksum",
+      "USB",
+      "Install",
+      "Restart"
+    ],
+    "branches": 1
+  },
+  {
+    "id": "h-flow-university-tree",
+    "type": "flowchart",
+    "text": "The university has three faculties: Science, Arts and Medicine. Science has the Physics and Chemistry departments, Arts has History and Music, and Medicine has Nursing.",
+    "keywords": [
+      "university",
+      "Science",
+      "Arts",
+      "Medicine",
+      "Physics",
+      "Chemistry",
+      "History",
+      "Music",
+      "Nursing"
+    ],
+    "branches": 3
+  },
+  {
+    "id": "h-flow-helpdesk-password",
+    "type": "flowchart",
+    "text": "An employee calls the help desk because they forgot their password. The agent verifies their identity with two security questions. If both answers are right, the agent sends a reset link. If not, the employee must visit the IT office in person.",
+    "keywords": [
+      "help desk",
+      "identity",
+      "security questions",
+      "reset link",
+      "IT office"
+    ],
+    "branches": 1
+  },
+  {
+    "id": "h-flow-states-badge",
+    "type": "flowchart",
+    "text": "A visitor badge is Issued at reception. When the visitor scans it at the door it becomes Active. When the visitor leaves and hands it back it becomes Returned. An Active badge that is not handed back by 8 pm becomes Expired.",
+    "keywords": [
+      "Issued",
+      "Active",
+      "Returned",
+      "Expired",
+      "8 pm"
+    ],
+    "branches": 1
+  },
+  {
+    "id": "h-flow-before-surgery",
+    "type": "flowchart",
+    "text": "The patient goes into surgery. Before that, the nurse confirms the patient's name and the consent form, and the anesthetist checks allergies. After surgery, the patient is moved to the recovery room.",
+    "keywords": [
+      "name",
+      "consent",
+      "allergies",
+      "surgery",
+      "recovery room"
+    ],
+    "branches": 0
+  },
+  {
+    "id": "h-flow-camera-return",
+    "type": "flowchart",
+    "text": "When a rental camera comes back, staff check whether it is late. If it is, a late fee is charged. Then they look for scratches: if there are any, it goes to the repair desk; if not, it is cleaned and put back in stock.",
+    "keywords": [
+      "late",
+      "late fee",
+      "scratches",
+      "repair desk",
+      "cleaned",
+      "stock"
+    ],
+    "branches": 2
+  },
+  {
+    "id": "h-flow-bullets-closing",
+    "type": "flowchart",
+    "text": "Closing the shop at night:\n- Count the cash in the register\n- Turn off the lights\n- Lock the back door\n- Set the alarm\n- Lock the front door",
+    "keywords": [
+      "cash",
+      "lights",
+      "back door",
+      "alarm",
+      "front door"
+    ],
+    "branches": 0
+  },
+  {
+    "id": "h-flow-job-retry",
+    "type": "flowchart",
+    "text": "The nightly import job reads the files from the shared folder. If a file is missing, it waits ten minutes and tries again, up to three times. After the third failure it emails the data team. When all files are there, it loads them into the database.",
+    "keywords": [
+      "import",
+      "missing",
+      "ten minutes",
+      "three times",
+      "data team",
+      "database"
+    ],
+    "branches": 2
+  },
+  {
+    "id": "h-seq-parking-spots",
+    "type": "sequence",
+    "text": "A driver opens the parking app and asks for a free spot near the stadium. The app asks the parking server, and the server asks the street sensors for their latest status. The sensors report back, the server returns a list of free spots, and the app shows a map to the driver.",
+    "keywords": [
+      "free spot",
+      "parking server",
+      "sensors",
+      "status",
+      "map"
+    ],
+    "participants": 4
+  },
+  {
+    "id": "h-seq-museum-guide",
+    "type": "sequence",
+    "text": "In the museum, a beacon next to a painting signals the visitor's audio guide app. The app asks the content server for that painting's description, and the server returns an audio file. The app plays it for the visitor, then sends the visit log to the analytics service.",
+    "keywords": [
+      "beacon",
+      "content server",
+      "description",
+      "audio file",
+      "visit log",
+      "analytics"
+    ],
+    "participants": 4
+  },
+  {
+    "id": "h-seq-search-index",
+    "type": "sequence",
+    "text": "The browser sends a search query to the web server. The web server asks the search index for matching IDs, then asks the database for the details of those IDs. The database returns the rows, and the web server returns the results page to the browser.",
+    "keywords": [
+      "query",
+      "search index",
+      "IDs",
+      "database",
+      "results page"
+    ],
+    "participants": 4
+  },
+  {
+    "id": "h-seq-loop-chunks",
+    "type": "sequence",
+    "text": "The client starts an upload, and the storage service returns an upload ID. For each chunk, the client sends the chunk and the service confirms it. At the end the client asks the service to complete the upload, and the service returns the file URL.",
+    "keywords": [
+      "upload ID",
+      "chunk",
+      "confirm",
+      "complete",
+      "file URL"
+    ],
+    "participants": 2
+  },
+  {
+    "id": "h-seq-alt-booking",
+    "type": "sequence",
+    "text": "A guest asks the booking site for a room. The site asks the hotel system whether a room is free. If it is, the hotel system holds the room and the site asks the guest to pay. If not, the site shows other dates.",
+    "keywords": [
+      "room",
+      "hotel system",
+      "free",
+      "hold",
+      "pay",
+      "other dates"
+    ],
+    "participants": 3
+  },
+  {
+    "id": "h-seq-arrow-lab",
+    "type": "sequence",
+    "text": "Student -> Professor: sends the draft\nProfessor -> Student: returns comments\nStudent -> Lab manager: books the equipment\nLab manager -> Student: confirms the slot",
+    "keywords": [
+      "draft",
+      "comments",
+      "equipment",
+      "slot"
+    ],
+    "participants": 3
+  },
+  {
+    "id": "h-seq-plant-watering",
+    "type": "sequence",
+    "text": "The soil sensor sends its moisture reading to the garden hub. The hub asks the weather service whether rain is expected. The weather service says no rain, so the hub tells the valve to open for ten minutes, and the valve reports when it has closed.",
+    "keywords": [
+      "moisture",
+      "garden hub",
+      "weather service",
+      "valve",
+      "ten minutes"
+    ],
+    "participants": 4
+  },
+  {
+    "id": "h-seq-quote-approval",
+    "type": "sequence",
+    "text": "A sales rep asks the pricing tool for a quote. The tool returns a price. If the discount is above 20%, the rep sends the quote to the sales manager for approval and the manager returns a decision. The rep then sends the final quote to the customer.",
+    "keywords": [
+      "quote",
+      "price",
+      "20%",
+      "approval",
+      "decision",
+      "customer"
+    ],
+    "participants": 4
+  },
+  {
+    "id": "h-gantt-conference-talk",
+    "type": "gantt",
+    "text": "Preparing a conference talk. Write the outline from 2027-05-03 for 4 days, then make the slides for 10 days. After the slides, do two practice runs over 3 days. The talk itself is on 2027-05-27.",
+    "keywords": [
+      "outline",
+      "slides",
+      "practice",
+      "talk"
+    ],
+    "tasks": 4
+  },
+  {
+    "id": "h-gantt-festival-booth",
+    "type": "gantt",
+    "text": "Food booth for a summer festival, starting 2027-06-07. Getting the permit takes 5 days. After the permit, build the booth (4 days) and order the ingredients (2 days) at the same time. When both are done, hold a 1-day test run. The festival is on 2027-06-26.",
+    "keywords": [
+      "permit",
+      "booth",
+      "ingredients",
+      "test run",
+      "festival"
+    ],
+    "tasks": 5
+  },
+  {
+    "id": "h-gantt-two-squads",
+    "type": "gantt",
+    "text": "Release plan. The backend squad builds the API from 2027-02-01 for 2 weeks, then writes load tests for 1 week. The frontend squad builds the screens from 2027-02-08 for 3 weeks. The release is on 2027-03-08.",
+    "keywords": [
+      "API",
+      "load tests",
+      "screens",
+      "release"
+    ],
+    "tasks": 4
+  }
+]
