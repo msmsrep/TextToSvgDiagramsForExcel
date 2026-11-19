@@ -7,6 +7,10 @@ for, as in MermaidPrompt.cs) and learns to answer with one ```mermaid block. No
 instructions or examples are given, so the app sends the tuned model the short
 conversation (MermaidPrompt.TunedMessages).
 
+With --teacher (a trained model's merged folder, same vocabulary), the model also learns
+the teacher's whole choice of next token (knowledge distillation), not only the token in
+the data. Used to train a model with fewer layers (drop_layers.py) from the 24-layer one.
+
 <out>/adapter is the LoRA adapter, <out>/merged the base model with it merged in,
 ready for the ONNX Runtime GenAI model builder (see README.md), and <out>/log.json
 the losses. Everything runs on this PC.
@@ -68,6 +72,15 @@ def batches(items: list[dict], size: int, pad_id: int, rng: random.Random | None
         yield ids, labels, mask
 
 
+def distill_loss(student_logits, teacher_logits, labels, temperature: float):
+    """KL(teacher || student) over the answer tokens, as in Hinton et al. (scaled by T^2)."""
+    keep = labels[:, 1:] != -100
+    s = student_logits[:, :-1][keep].float() / temperature
+    t = teacher_logits[:, :-1][keep].float() / temperature
+    kl = torch.nn.functional.kl_div(torch.log_softmax(s, -1), torch.log_softmax(t, -1), log_target=True, reduction="batchmean")
+    return kl * temperature * temperature
+
+
 def evaluate(model, items, size, pad_id, device) -> float:
     model.eval()
     total, count = 0.0, 0
@@ -96,6 +109,9 @@ def main() -> int:
     parser.add_argument("--val", type=float, default=0.05, help="share of pairs kept aside to measure the loss")
     parser.add_argument("--seed", type=int, default=1)
     parser.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
+    parser.add_argument("--teacher", help="merged folder of a trained model to learn from (knowledge distillation)")
+    parser.add_argument("--kd-weight", type=float, default=0.5, help="share of the distillation loss (the rest is the data's)")
+    parser.add_argument("--kd-temp", type=float, default=1.0)
     parser.add_argument("--max-steps", type=int, default=0, help="stop after this many optimizer steps (0: no limit), for a quick check")
     args = parser.parse_args()
 
@@ -125,6 +141,11 @@ def main() -> int:
     model = get_peft_model(model, LoraConfig(r=args.rank, lora_alpha=args.rank * 2, lora_dropout=0.05,
                                              target_modules="all-linear", task_type="CAUSAL_LM"))
     model.print_trainable_parameters()
+    teacher = None
+    if args.teacher:
+        teacher = AutoModelForCausalLM.from_pretrained(args.teacher, dtype=dtype).to(args.device).eval()
+        for p in teacher.parameters():
+            p.requires_grad_(False)
 
     steps_per_epoch = math.ceil(len(train) / args.batch / args.grad_accum)
     total_steps = steps_per_epoch * args.epochs
@@ -141,8 +162,16 @@ def main() -> int:
     for epoch in range(1, args.epochs + 1):
         running, seen = 0.0, 0
         for i, (ids, labels, mask) in enumerate(batches(train, args.batch, pad_id, rng)):
-            out_ = model(input_ids=ids.to(args.device), attention_mask=mask.to(args.device), labels=labels.to(args.device))
-            (out_.loss / args.grad_accum).backward()
+            ids, labels, mask = ids.to(args.device), labels.to(args.device), mask.to(args.device)
+            out_ = model(input_ids=ids, attention_mask=mask, labels=labels)
+            loss = out_.loss
+            if teacher is not None:
+                with torch.no_grad():
+                    teacher_logits = teacher(input_ids=ids, attention_mask=mask).logits
+                kd = distill_loss(out_.logits, teacher_logits, labels, args.kd_temp)
+                loss = (1 - args.kd_weight) * loss + args.kd_weight * kd
+                del teacher_logits
+            (loss / args.grad_accum).backward()
             running += float(out_.loss.detach())
             seen += 1
             if (i + 1) % args.grad_accum == 0:

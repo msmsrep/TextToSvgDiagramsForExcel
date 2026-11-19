@@ -1,5 +1,5 @@
 // Measures text-to-Mermaid on a set of cases (cases.ja.json, or cases.en.json with --cases):
-//   dotnet run --project desktop/tools/TextToMermaidEval -- [--model <folder>] [--repairs 2] [--kind auto|given] [--grammar on|off] [--cases <file>] [--references <file>] [--out <folder>]
+//   dotnet run --project desktop/tools/TextToMermaidEval -- [--model <folder>] [--repairs 2] [--kind auto|given] [--grammar on|off] [--ff on|off] [--cases <file>] [--references <file>] [--out <folder>]
 //   dotnet run --project desktop/tools/TextToMermaidEval -- --compare <before .json> <after .json>
 //   dotnet run --project desktop/tools/TextToMermaidEval -- --rescore <saved .json>
 // --kind given asks the model for each case's diagram type, as when the user picks one in the app.
@@ -85,7 +85,7 @@ async Task<List<CaseResult>> RunModel(string modelDir)
 {
     Console.Error.WriteLine($"Loading {modelDir} ...");
     var load = Stopwatch.StartNew();
-    using var model = new OnnxChatModel(modelDir);
+    using var model = new OnnxChatModel(modelDir) { FastForward = options.GetValueOrDefault("ff") == "on" };
     Console.Error.WriteLine($"Loaded in {load.Elapsed.TotalSeconds:F1}s");
     var generator = new MermaidGenerator(model, (code, _) => mermaid.CheckAsync(code))
     {

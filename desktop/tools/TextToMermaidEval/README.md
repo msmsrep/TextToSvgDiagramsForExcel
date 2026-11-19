@@ -12,16 +12,16 @@
 dotnet run --project desktop/tools/TextToMermaidEval
 
 # ローカルモデルも測る（作り直しは最大 2 回）
-dotnet run --project desktop/tools/TextToMermaidEval -c Release -- --model desktop/models/mermaid-0.8b-jaen4 --repairs 2
+dotnet run --project desktop/tools/TextToMermaidEval -c Release -- --model desktop/models/mermaid-0.8b-jaen4-qat128 --repairs 2
 ```
 
 英語のケースで測るときは `--cases` を付ける。正解は、同じフォルダの `references.en.txt` を使う（`cases.<言語>.json` に `references.<言語>.txt` が対応する）。
 
 ```bash
-dotnet run --project desktop/tools/TextToMermaidEval -c Release -- --cases desktop/tools/TextToMermaidEval/cases.en.json --model desktop/models/mermaid-0.8b-jaen4 --repairs 0
+dotnet run --project desktop/tools/TextToMermaidEval -c Release -- --cases desktop/tools/TextToMermaidEval/cases.en.json --model desktop/models/mermaid-0.8b-jaen4-qat128 --repairs 0
 ```
 
-使うモデルは、この用途に学習させた `mermaid-0.8b-jaen4`（作り方は `desktop/tools/MermaidTraining/README.md`）。フォルダに `text-to-mermaid.json` があれば、指示や例を付けずに文章だけを送る。
+使うモデルは、この用途に学習させた `mermaid-0.8b-jaen4-qat128`（作り方は `desktop/tools/MermaidTraining/README.md`）。フォルダに `text-to-mermaid.json` があれば、指示や例を付けずに文章だけを送る。
 
 ## 指標
 
@@ -66,6 +66,7 @@ dotnet run --project desktop/tools/TextToMermaidEval -c Release -- --rescore des
 - 英語のケースは 90 件（フローチャート 50、シーケンス 28、ガント 12）。日本語のケースの翻訳ではなく、同じ型（分岐のある業務、システムや担当者が出てくる手順、機器の動きや状態の移り変わり、主語のない短い手順、矢印・箇条書き・番号つき、階層、やり取り、日程）を英語で書き起こした。正解の書き方は日本語と同じで、分岐は "Yes" / "No"。
 - 日本語のケースは 150 件（フローチャート 82、シーケンス 48、ガント 20）。2026-11-13 に足した 50 件は、小さいモデルが種類を取り違えやすい文章（システムや担当者が出てくる手順、機器の動き、状態の移り変わり、矢印や箇条書き、手順のように読めるやり取り）。
 - `--grammar off` を付けると、学習済みのモデルを `MermaidGrammar` で縛らずに作らせる（既定は縛る。アプリと同じ）。
+- `--ff on` を付けると、文法が 1 通りしか許さないトークンを早送りする（既定は切。アプリと同じ）。
 
 ## 誤差の幅と、2 つの結果の比べ方
 
