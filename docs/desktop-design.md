@@ -629,7 +629,7 @@ Excel 16.0（ビルド 20527、Microsoft 365）と WebView2 で、テスト用�
 | 方式 | 状態 | 内容 |
 |---|---|---|
 | ルールベース | 実装済み（[新規] > [文章から]） | `src/core/textToMermaid.ts`。手順（1 行か 1 文ごと）→ 一直線のフローチャート、矢印（`A → B`、`A → B: ラベル`）→ フローチャート、字下げした箇条書き → 木構造、すべての行がメッセージ（`A → B: 内容`、`AがBに〇〇する`）→ シーケンス図。エンジンの `fromText` で呼ぶ。分岐は作れない |
-| ローカル LLM | 画面につないだ（Debug ビルドのみ） | ONNX Runtime GenAI（NuGet `Microsoft.ML.OnnxRuntimeGenAI`）でモデルをプロセス内で動かす（`desktop/src/TextToSvgDiagramsForExcel.Generation`）。使うモデルは学習済みの 0.8B（`mermaid-0.8b-jaen3`、§14.5）に決めた。画面は §14.6 |
+| ローカル LLM | 画面につないだ（Debug ビルドのみ） | ONNX Runtime GenAI（NuGet `Microsoft.ML.OnnxRuntimeGenAI`）でモデルをプロセス内で動かす（`desktop/src/TextToSvgDiagramsForExcel.Generation`）。使うモデルは学習済みの 0.8B（`mermaid-0.8b-jaen4`、§14.5）に決めた。画面は §14.6 |
 
 Foundry Local や Ollama は localhost にサーバーを立てるため使わない。Phi Silica（Copilot+ PC 専用）は対象外とした。
 
@@ -732,6 +732,8 @@ Foundry Local や Ollama は localhost にサーバーを立てるため使わ�
 - 種類をモデルに選ばせると、日本語のガント 20 件中 3 件が int4 への変換で崩れた（変換前は崩れない）。種類を指定すれば崩れないので、読めない答えは、その答えが選んだ種類を付けて作り直すようにした（§14.6）。これで日本語は 150 件すべて読め、`content` は 0.822。
 - 採用を `mermaid-0.8b-jaen3` に変えた。数字は `desktop/tools/MermaidTraining/README.md` の「英語で測る」「英語の学習データを足し、自分あての矢印を消す」。
 
+2026-11-19 に、学習データの質を上げた版（`mermaid-0.8b-jaen4`、410MB）に変えた。4B の組からアプリの文法で書けないものと、はっきりした崩れのあるものを落とし（`filter_pairs.py --strict`）、弱い型を狙った手書きの組を 160 組足した。全体の点は `jaen3` と誤差の範囲で同じ（日本語 0.827、英語 0.875、取り置き 0.846・0.888）だが、狙った型のケースが上がった。数字は `desktop/tools/MermaidTraining/README.md` の「データの質を上げる」。
+
 3. 出力の形: Mermaid を直接出させる形で十分な結果が出た。
 
 ### 14.6 画面（[新規] > [文章から]）
@@ -744,11 +746,11 @@ Foundry Local や Ollama は localhost にサーバーを立てるため使わ�
 - 学習済みのモデルには、アプリの書き方の文法（`MermaidGrammar`、Lark）を ONNX Runtime GenAI のガイダンスとして渡し、文法から外れるトークンを選べないようにする（ID のないノード、`dateFormat` のないガント、`as` の後の空白の抜けなどが出なくなる）。種類を指定したとき、または種類を付けて作り直すときは、その種類だけの文法にする。汎用のモデルには渡さない。
 - 答えは、確かめる前に決まった直しをかける（`MermaidTidy`）: 空行と行末の空白を消し、シーケンス図では `as` の後に空白を入れ、自分あての矢印を消す。
 - モデルの読み込みや生成に失敗したときは、ダイアログの中に「AI で作れませんでした: …」と出し、ダイアログは開いたままにする。
-- ビルド: `desktop/models/mermaid-0.8b-jaen3` があれば、Debug ビルドで `models\text-to-mermaid` にコピーする（`TextModelFolder`、`IncludeTextModel`）。Release と Store 用のパッケージには、配り方が決まるまで入れない（`-p:IncludeTextModel=true` で入れられる）。
+- ビルド: `desktop/models/mermaid-0.8b-jaen4` があれば、Debug ビルドで `models\text-to-mermaid` にコピーする（`TextModelFolder`、`IncludeTextModel`）。Release と Store 用のパッケージには、配り方が決まるまで入れない（`-p:IncludeTextModel=true` で入れられる）。
 - 2026-11-13 にアプリで確かめた: 分岐のあるフローチャート、「両方が終わったら」のあるガントを正しく作れた（1 回目はモデルの読み込みを含めて 3.5 秒、2 回目は 1.6 秒）。作成中の取り消しで図は変わらない。
 
 ### 14.7 未決定
 
 - モデルの配り方（MSIX に同梱する／利用者がフォルダを指定する／同意を得てダウンロードする）。ダウンロードにする場合はプライバシーポリシーと審査用メモを直す。
-- CPU 版か DirectML 版か。使うモデルは 2026-11-13 に、学習済みの Qwen3.5-0.8B（`mermaid-0.8b-jaen3`、int4 CPU 版で 410MB、Apache 2.0）に決めた（§14.5）。汎用の 2B・4B は使わない。
+- CPU 版か DirectML 版か。使うモデルは 2026-11-19 に、学習済みの Qwen3.5-0.8B（`mermaid-0.8b-jaen4`、int4 CPU 版で 410MB、Apache 2.0）に決めた（§14.5）。汎用の 2B・4B は使わない。
 - 画面（ダイアログに「AI で作成」を足し、生成中の進み具合と取り消しを出す）。

@@ -18,7 +18,10 @@ public static class MermaidGrammar
     // lost the line's form cannot run on to the token limit.
     private const string GanttTask =
         "[^:\\n]{0,39}[^: \\n] :((crit|milestone|done|active), )*([a-z][a-z0-9_]*, )?"
-        + "([0-9]{4}-[0-9]{2}-[0-9]{2}|after [a-z][a-z0-9_]*( [a-z][a-z0-9_]*)*), ([0-9]+[dwh]|[0-9]{4}-[0-9]{2}-[0-9]{2})";
+        + "(" + GanttDate + "|after [a-z][a-z0-9_]*( [a-z][a-z0-9_]*)*), ([0-9]+[dwhm]|" + GanttDate + ")";
+
+    // A day, or a day and a time in a chart of hours (dateFormat YYYY-MM-DD HH:mm).
+    private const string GanttDate = "[0-9]{4}-[0-9]{2}-[0-9]{2}( [0-9]{2}:[0-9]{2})?";
 
     // A task named like a setting ("dateFormat …") is not a task: without this, a model that
     // starts a second dateFormat line keeps writing it until the token limit.
@@ -38,7 +41,7 @@ public static class MermaidGrammar
             start: "```mermaid\n" diagram "\n```"
             diagram: {{diagram}}
 
-            flowchart: "flowchart TD" ("\n    " fline)+
+            flowchart: "flowchart " ("TD" | "LR") ("\n    " fline)+
             fline: fnode (fedge fnode)*
             fnode: ID fshape?
             fshape: "[\"" LABEL "\"]" | "{\"" LABEL "\"}" | "([\"" LABEL "\"])" | "((\"" LABEL "\"))" | "[(\"" LABEL "\")]"
@@ -51,7 +54,7 @@ public static class MermaidGrammar
             block: ("alt" | "opt" | "loop" | "par" | "and" | "critical" | "break") " " TEXT
             note: "Note " ("over " ID ("," ID)? | "right of " ID | "left of " ID) ": " TEXT
 
-            gantt: "gantt" ("\n    title " TEXT)? "\n    dateFormat YYYY-MM-DD" ("\n    " (GSETTING | GTASK))+
+            gantt: "gantt" ("\n    title " TEXT)? "\n    dateFormat YYYY-MM-DD" " HH:mm"? ("\n    " (GSETTING | GTASK))+
 
             ID: /[A-Za-z][A-Za-z0-9_]*/
             LABEL: /[^"\n]+/

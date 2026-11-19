@@ -1,0 +1,248 @@
+=== gantt
+修士論文の予定。2027年4月5日から先行研究を読むのに4週間、続けて実験の準備を2週間。実験は6月14日から8月6日まで行い、そのあと3週間でまとめを書く。
+---
+gantt
+    title 修士論文の予定
+    dateFormat YYYY-MM-DD
+    section 準備
+    先行研究を読む :a1, 2027-04-05, 28d
+    実験の準備 :a2, after a1, 14d
+    section 実験とまとめ
+    実験 :a3, 2027-06-14, 2027-08-06
+    まとめを書く :a4, after a3, 21d
+=== gantt
+社内の研修。2027年5月10日から教材づくりを10日。教材ができたら講師の練習を3日。研修は6月1日から3日間で、最後の日の翌日にアンケートを集める。
+---
+gantt
+    title 社内の研修
+    dateFormat YYYY-MM-DD
+    section 準備
+    教材づくり :a1, 2027-05-10, 10d
+    講師の練習 :a2, after a1, 3d
+    section 研修
+    研修 :a3, 2027-06-01, 3d
+    アンケートを集める :a4, after a3, 1d
+=== gantt
+ホームページの多言語化。翻訳チームは2027年7月1日から英語の翻訳を15日、中国語の翻訳を同じ日から20日、並行して進める。開発チームは7月5日から切り替えの仕組みを10日で作る。すべて終わったら確認を5日して、7月30日に公開する。
+---
+gantt
+    title ホームページの多言語化
+    dateFormat YYYY-MM-DD
+    section 翻訳チーム
+    英語の翻訳 :a1, 2027-07-01, 15d
+    中国語の翻訳 :a2, 2027-07-01, 20d
+    section 開発チーム
+    切り替えの仕組み :b1, 2027-07-05, 10d
+    section 公開
+    確認 :c1, after a2, 5d
+    公開 :milestone, c2, 2027-07-30, 0d
+=== gantt
+文化祭のクラスの出し物。2027年9月1日から台本を1週間で書き、続けて2週間練習する。大道具は9月6日から10日間で作る。練習と大道具が両方終わったら通しのリハーサルを2日、文化祭は9月25日。
+---
+gantt
+    title 文化祭の出し物
+    dateFormat YYYY-MM-DD
+    section 劇
+    台本 :a1, 2027-09-01, 7d
+    練習 :a2, after a1, 14d
+    section 大道具
+    大道具づくり :b1, 2027-09-06, 10d
+    section 本番
+    通しのリハーサル :c1, after a2, 2d
+    文化祭 :milestone, c2, 2027-09-25, 0d
+=== gantt
+キッチンのリフォーム。2027年10月4日から古い設備の撤去を2日、そのあと配管工事を3日と電気工事を3日、同時に行う。両方が終わったらシステムキッチンを2日で取り付け、最後に1日かけて掃除をする。
+---
+gantt
+    title キッチンのリフォーム
+    dateFormat YYYY-MM-DD
+    section 工事
+    撤去 :a1, 2027-10-04, 2d
+    配管工事 :a2, after a1, 3d
+    電気工事 :a3, after a1, 3d
+    システムキッチンの取り付け :a4, after a2, 2d
+    掃除 :a5, after a4, 1d
+=== gantt
+新入社員の受け入れ。2027年3月1日から配属先を決めるのに5日、続けて机とPCの用意に5日。入社式は4月1日で、その日から2週間は全体研修、続けて1週間は部署での研修。
+---
+gantt
+    title 新入社員の受け入れ
+    dateFormat YYYY-MM-DD
+    section 準備
+    配属先を決める :a1, 2027-03-01, 5d
+    机とPCの用意 :a2, after a1, 5d
+    section 入社後
+    入社式 :milestone, b1, 2027-04-01, 0d
+    全体研修 :b2, 2027-04-01, 14d
+    部署での研修 :b3, after b2, 7d
+=== gantt
+料理教室の申し込み受付。2027年6月7日から6月20日まで申し込みを受け付け、締め切りの翌日から3日で抽選と連絡をする。教室は7月3日。
+---
+gantt
+    title 料理教室
+    dateFormat YYYY-MM-DD
+    section 受付
+    申し込みの受付 :a1, 2027-06-07, 2027-06-20
+    抽選と連絡 :a2, after a1, 3d
+    section 教室
+    料理教室 :milestone, b1, 2027-07-03, 0d
+=== gantt
+アプリの不具合の修正。2027年2月15日から原因の調査に3日、修正に4日。修正が終わったらテストを2日して、2月26日に配信する。
+---
+gantt
+    title 不具合の修正
+    dateFormat YYYY-MM-DD
+    section 作業
+    原因の調査 :a1, 2027-02-15, 3d
+    修正 :a2, after a1, 4d
+    テスト :a3, after a2, 2d
+    配信 :milestone, a4, 2027-02-26, 0d
+=== gantt
+商店街の夏祭り。実行委員会は2027年6月1日から出店の募集を3週間、続けて配置を決めるのに1週間。警備会社との契約は6月14日に1日で済ませる。祭りは7月24日と25日の2日間。
+---
+gantt
+    title 商店街の夏祭り
+    dateFormat YYYY-MM-DD
+    section 実行委員会
+    出店の募集 :a1, 2027-06-01, 21d
+    配置を決める :a2, after a1, 7d
+    警備会社との契約 :a3, 2027-06-14, 1d
+    section 祭り
+    夏祭り :b1, 2027-07-24, 2d
+=== gantt
+データセンターの引っ越し。2027年11月1日から新しい場所の設備点検を5日。点検が終わったら機器を3回に分けて運ぶ。1回目と2回目はそれぞれ2日、3回目は3日。最後に全体の動作確認を2日。
+---
+gantt
+    title データセンターの引っ越し
+    dateFormat YYYY-MM-DD
+    section 準備
+    設備点検 :a1, 2027-11-01, 5d
+    section 移設
+    1回目の移設 :a2, after a1, 2d
+    2回目の移設 :a3, after a2, 2d
+    3回目の移設 :a4, after a3, 3d
+    section 確認
+    全体の動作確認 :a5, after a4, 2d
+=== gantt
+英語の資格の勉強。毎日の単語は2027年1月4日から試験の前日の3月13日まで続ける。文法は1月4日から4週間、そのあと長文を4週間。試験は3月14日。
+---
+gantt
+    title 英語の資格の勉強
+    dateFormat YYYY-MM-DD
+    section 毎日
+    単語 :a1, 2027-01-04, 2027-03-13
+    section 順番に
+    文法 :b1, 2027-01-04, 28d
+    長文 :b2, after b1, 28d
+    section 試験
+    試験 :milestone, c1, 2027-03-14, 0d
+=== gantt
+展示会への出展。営業部は2027年8月2日から招待状の送付に5日、続けて来場の予約の受付を2週間。デザイン部は8月2日からパネルの制作を10日、そのあと印刷に3日。展示会は9月8日から3日間。
+---
+gantt
+    title 展示会への出展
+    dateFormat YYYY-MM-DD
+    section 営業部
+    招待状の送付 :a1, 2027-08-02, 5d
+    予約の受付 :a2, after a1, 14d
+    section デザイン部
+    パネルの制作 :b1, 2027-08-02, 10d
+    印刷 :b2, after b1, 3d
+    section 展示会
+    展示会 :c1, 2027-09-08, 3d
+=== gantt
+畑の米づくり。2027年4月20日に種をまき、苗を25日育てる。5月20日から3日で田植え。8月25日から9月5日まで稲刈り。
+---
+gantt
+    title 米づくり
+    dateFormat YYYY-MM-DD
+    section 春
+    種まき :milestone, a1, 2027-04-20, 0d
+    苗を育てる :a2, 2027-04-20, 25d
+    田植え :a3, 2027-05-20, 3d
+    section 秋
+    稲刈り :b1, 2027-08-25, 2027-09-05
+=== gantt
+会社の決算。2027年4月1日から各部署の締めを5日。締めが終わったら経理が集計を7日、監査法人の監査を10日。監査が終わったら取締役会で承認し、5月14日に発表する。
+---
+gantt
+    title 会社の決算
+    dateFormat YYYY-MM-DD
+    section 締めと集計
+    各部署の締め :a1, 2027-04-01, 5d
+    経理の集計 :a2, after a1, 7d
+    section 監査
+    監査法人の監査 :a3, after a2, 10d
+    取締役会の承認 :a4, after a3, 1d
+    決算の発表 :milestone, a5, 2027-05-14, 0d
+=== gantt
+Office move plan. From 2027-06-07, pack the files for 5 days. Movers take 2 days after that. IT sets up the network from 2027-06-09 for 4 days, in parallel. The new office opens on 2027-06-16.
+---
+gantt
+    title Office move
+    dateFormat YYYY-MM-DD
+    section Facilities
+    Pack the files :a1, 2027-06-07, 5d
+    Movers :a2, after a1, 2d
+    section IT
+    Network setup :b1, 2027-06-09, 4d
+    section Opening
+    New office opens :milestone, c1, 2027-06-16, 0d
+=== gantt
+Podcast season two. Book the guests over 3 weeks from 2027-01-11. Record the episodes for 2 weeks after that, then edit for 2 weeks. The first episode goes out on 2027-02-26.
+---
+gantt
+    title Podcast season two
+    dateFormat YYYY-MM-DD
+    section Production
+    Book the guests :a1, 2027-01-11, 21d
+    Record the episodes :a2, after a1, 14d
+    Edit :a3, after a2, 14d
+    First episode :milestone, a4, 2027-02-26, 0d
+=== gantt
+A new shed in the yard: the concrete base is poured on 2027-04-03 and needs 2 days to set. Once it has set, the walls go up over 3 days while the electrician runs the cable over 2 days. The roof takes 2 days and starts when the walls are finished.
+---
+gantt
+    title New shed
+    dateFormat YYYY-MM-DD
+    section Build
+    Pour the base :a1, 2027-04-03, 2d
+    Walls :a2, after a1, 3d
+    Cable :a3, after a1, 2d
+    Roof :a4, after a2, 2d
+=== gantt
+Charity run. Registration is open from 2027-03-01 to 2027-04-15. The volunteers are trained for 2 days starting 2027-04-20. Race day is 2027-05-02, and the results go online the next day.
+---
+gantt
+    title Charity run
+    dateFormat YYYY-MM-DD
+    section Before the race
+    Registration :a1, 2027-03-01, 2027-04-15
+    Volunteer training :a2, 2027-04-20, 2d
+    section Race
+    Race day :milestone, b1, 2027-05-02, 0d
+    Results online :b2, 2027-05-03, 1d
+=== gantt
+Translating the user manual into three languages. Starting 2027-09-06, French takes 10 days, German takes 14 days and Spanish takes 12 days, all at once. Proofreading takes 4 days and can only start after German, the longest one, is done. The manual is published on 2027-09-30.
+---
+gantt
+    title Manual translation
+    dateFormat YYYY-MM-DD
+    section Translation
+    French :a1, 2027-09-06, 10d
+    German :a2, 2027-09-06, 14d
+    Spanish :a3, 2027-09-06, 12d
+    section Finish
+    Proofreading :b1, after a2, 4d
+    Published :milestone, b2, 2027-09-30, 0d
+=== gantt
+Annual report. Collect the numbers from 2027-01-04 for 2 weeks. Write the text for 10 days after that, then the designer lays it out in 5 days. Print on 2027-02-10.
+---
+gantt
+    title Annual report
+    dateFormat YYYY-MM-DD
+    section Report
+    Collect the numbers :a1, 2027-01-04, 14d
+    Write the text :a2, after a1, 10d
+    Layout :a3, after a2, 5d
+    Print :milestone, a4, 2027-02-10, 0d

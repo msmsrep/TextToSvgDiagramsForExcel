@@ -1,6 +1,6 @@
 """Keeps the tidier of the teacher model's pairs (make_data.py's data.jsonl).
 
-    python filter_pairs.py desktop/out/train-data/qwen4b/data.jsonl desktop/out/train-data/qwen4b/filtered.jsonl
+    python filter_pairs.py desktop/out/train-data/qwen4b/data.jsonl desktop/out/train-data/qwen4b/filtered.jsonl [--strict]
 
 The local teacher's code is valid but often untidy, and the small model copies what
 it sees. A pair is kept only when it is written the way the app's instructions and
@@ -12,6 +12,9 @@ the hand-written pairs are:
 - gantt: `dateFormat YYYY-MM-DD`, at most 10 tasks
 - labels mostly from the text: grounding 0.65 or more (0.5 for sequence diagrams)
 - text at most 300 characters (600 for text written with spaces between words)
+
+With --strict, a pair is also dropped when its code has a line MermaidGrammar.cs does not
+allow, or something surely wrong (app_style.py): the app holds the model to that grammar.
 """
 
 from __future__ import annotations
@@ -24,6 +27,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))  # also when run with python -I
 
+from app_style import problems as style_problems, tidy  # noqa: E402
 from make_data import drop_self_messages  # noqa: E402
 
 UNQUOTED_NODE = re.compile(r"\b\w+(\[(?!\")|\{(?!\")|\((?!\"))")
@@ -69,7 +73,9 @@ def problem(r: dict) -> str | None:
 
 
 def main() -> int:
-    src, dst = Path(sys.argv[1]), Path(sys.argv[2])
+    args = [a for a in sys.argv[1:] if a != "--strict"]
+    strict = "--strict" in sys.argv[1:]
+    src, dst = Path(args[0]), Path(args[1])
     records = [json.loads(l) for l in src.read_text(encoding="utf-8").splitlines() if l.strip()]
     reasons = collections.Counter()
     kept = []
@@ -77,8 +83,11 @@ def main() -> int:
         p = problem(r)
         if p:
             reasons[(r["type"], p)] += 1
-        elif r["type"] == "sequence":
-            kept.append(r | {"code": drop_self_messages(r["code"])})
+            continue
+        r = r | {"code": tidy(r["type"], drop_self_messages(r["code"]) if r["type"] == "sequence" else r["code"])}
+        style = style_problems(r["type"], r["code"], soft=False) if strict else []
+        if style:
+            reasons[(r["type"], "app style: " + style[0].split(":")[0])] += 1
         else:
             kept.append(r)
     dst.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in kept), encoding="utf-8")

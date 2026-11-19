@@ -1,0 +1,175 @@
+=== flowchart
+申請書は「下書き」から始まる。提出すると「審査中」になり、承認されると「承認済み」、差し戻されると「下書き」に戻る。承認済みの申請は取り消すと「取消」になる。
+---
+flowchart TD
+    A["下書き"] -->|"提出する"| B["審査中"]
+    B -->|"承認される"| C["承認済み"]
+    B -->|"差し戻される"| A
+    C -->|"取り消す"| D["取消"]
+=== flowchart
+洗濯機は「待機」の状態でスタートを押すと「洗い」になる。洗いが終わると「すすぎ」、すすぎが終わると「脱水」に進み、脱水が終わると「待機」に戻る。どの状態でもふたを開けると「一時停止」になる。
+---
+flowchart TD
+    A["待機"] -->|"スタートを押す"| B["洗い"]
+    B -->|"洗いが終わる"| C["すすぎ"]
+    C -->|"すすぎが終わる"| D["脱水"]
+    D -->|"脱水が終わる"| A
+    B -->|"ふたを開ける"| E["一時停止"]
+    C -->|"ふたを開ける"| E
+    D -->|"ふたを開ける"| E
+=== flowchart
+タスクの状態。作られたタスクは「未着手」。担当者が始めると「作業中」になり、レビューを頼むと「レビュー待ち」、レビューで直しが出ると「作業中」に戻る。レビューが通ると「完了」になる。
+---
+flowchart TD
+    A["未着手"] -->|"担当者が始める"| B["作業中"]
+    B -->|"レビューを頼む"| C["レビュー待ち"]
+    C -->|"直しが出る"| B
+    C -->|"レビューが通る"| D["完了"]
+=== flowchart
+自動販売機は「待機中」にお金を入れると「選択待ち」になる。商品のボタンを押すと「販売中」になり、商品が出ると「待機中」に戻る。選択待ちで返却レバーを引くと、お金を返して「待機中」に戻る。売り切れの商品しかなければ「売り切れ」を表示する。
+---
+flowchart TD
+    A["待機中"] -->|"お金を入れる"| B["選択待ち"]
+    B -->|"ボタンを押す"| C["販売中"]
+    C -->|"商品が出る"| A
+    B -->|"返却レバーを引く"| A
+    A -->|"売り切れの商品しかない"| D["売り切れ"]
+=== flowchart
+宅配便の荷物は「集荷済み」から「輸送中」になり、配達店に着くと「配達中」になる。届けられれば「配達完了」。留守なら「持ち戻り」になり、再配達の依頼を受けると「配達中」に戻る。
+---
+flowchart TD
+    A["集荷済み"] -->|"出発する"| B["輸送中"]
+    B -->|"配達店に着く"| C["配達中"]
+    C -->|"届ける"| D["配達完了"]
+    C -->|"留守"| E["持ち戻り"]
+    E -->|"再配達の依頼"| C
+=== flowchart
+会議室の予約は「仮予約」で入る。前日までに確定すると「確定」、確定しないまま前日を過ぎると「自動取消」になる。確定した予約は、当日に使い始めると「使用中」、終わると「終了」になる。
+---
+flowchart TD
+    A["仮予約"] -->|"前日までに確定する"| B["確定"]
+    A -->|"前日を過ぎる"| C["自動取消"]
+    B -->|"使い始める"| D["使用中"]
+    D -->|"終わる"| E["終了"]
+=== flowchart
+信号機の歩行者用のボタン。ふだんは車が「青」。ボタンを押すと車が「黄」、続いて「赤」になり、歩行者が「青」になる。30秒たつと歩行者の青が点滅し、そのあと車が「青」に戻る。
+---
+flowchart TD
+    A["車が青"] -->|"ボタンを押す"| B["車が黄"]
+    B --> C["車が赤"]
+    C --> D["歩行者が青"]
+    D -->|"30秒たつ"| E["歩行者の青が点滅"]
+    E --> A
+=== flowchart
+会員のアカウントは、登録すると「仮登録」になり、メールのリンクを押すと「有効」になる。1年ログインしないと「休眠」、休眠からログインすると「有効」に戻る。退会すると「削除済み」になる。
+---
+flowchart TD
+    A["仮登録"] -->|"メールのリンクを押す"| B["有効"]
+    B -->|"1年ログインしない"| C["休眠"]
+    C -->|"ログインする"| B
+    B -->|"退会する"| D["削除済み"]
+=== flowchart
+炊飯器は、スイッチを押すと「炊飯」になり、炊き上がると「保温」になる。保温中に取り消しボタンを押すと「停止」になる。予約を入れたときは、まず「予約待ち」になり、時刻が来ると「炊飯」になる。
+---
+flowchart TD
+    A["停止"] -->|"スイッチを押す"| B["炊飯"]
+    B -->|"炊き上がる"| C["保温"]
+    C -->|"取り消しボタンを押す"| A
+    A -->|"予約を入れる"| D["予約待ち"]
+    D -->|"時刻が来る"| B
+=== flowchart
+注文は「受付」から始まる。支払いが確認されると「準備中」、発送すると「発送済み」になる。準備中まではキャンセルでき、キャンセルすると「キャンセル」になる。発送済みのあと返品されると「返品」になる。
+---
+flowchart TD
+    A["受付"] -->|"支払いが確認される"| B["準備中"]
+    B -->|"発送する"| C["発送済み"]
+    A -->|"キャンセルする"| D["キャンセル"]
+    B -->|"キャンセルする"| D
+    C -->|"返品される"| E["返品"]
+=== flowchart
+エレベーターの扉。「閉」の状態で呼ばれると「開く途中」、開ききると「開」になる。5秒たつと「閉じる途中」になり、閉じきると「閉」に戻る。閉じる途中に人を感知すると「開く途中」に戻る。
+---
+flowchart TD
+    A["閉"] -->|"呼ばれる"| B["開く途中"]
+    B -->|"開ききる"| C["開"]
+    C -->|"5秒たつ"| D["閉じる途中"]
+    D -->|"閉じきる"| A
+    D -->|"人を感知する"| B
+=== flowchart
+不具合の報告は「新規」で登録される。担当が決まると「調査中」、原因が分かって直すと「修正済み」になる。確認担当が確かめて直っていれば「クローズ」、直っていなければ「調査中」に戻す。再現しないときは「保留」にする。
+---
+flowchart TD
+    A["新規"] -->|"担当が決まる"| B["調査中"]
+    B -->|"直す"| C["修正済み"]
+    C -->|"直っている"| D["クローズ"]
+    C -->|"直っていない"| B
+    B -->|"再現しない"| E["保留"]
+=== flowchart
+駐車場の区画は「空き」から、車が入ると「使用中」になる。車が出ると「空き」に戻る。予約が入った区画は「予約済み」になり、予約の時刻を15分過ぎても来なければ「空き」に戻る。予約した車が来ると「使用中」になる。
+---
+flowchart TD
+    A["空き"] -->|"車が入る"| B["使用中"]
+    B -->|"車が出る"| A
+    A -->|"予約が入る"| C["予約済み"]
+    C -->|"15分過ぎても来ない"| A
+    C -->|"予約した車が来る"| B
+=== flowchart
+レンタルの自転車は「貸出可能」から、貸し出すと「貸出中」になる。返されたら点検をして、問題なければ「貸出可能」、壊れていれば「修理中」にする。修理が終わると「貸出可能」に戻る。
+---
+flowchart TD
+    A["貸出可能"] -->|"貸し出す"| B["貸出中"]
+    B -->|"返される"| C{"点検で問題がある？"}
+    C -->|"いいえ"| A
+    C -->|"はい"| D["修理中"]
+    D -->|"修理が終わる"| A
+=== flowchart
+採用の応募者は「書類選考」から始まる。書類が通ると「一次面接」、一次面接が通ると「最終面接」、最終面接が通ると「内定」になる。どの段階でも落ちれば「不採用」になる。
+---
+flowchart TD
+    A["書類選考"] -->|"通る"| B["一次面接"]
+    B -->|"通る"| C["最終面接"]
+    C -->|"通る"| D["内定"]
+    A -->|"落ちる"| E["不採用"]
+    B -->|"落ちる"| E
+    C -->|"落ちる"| E
+=== flowchart
+A purchase order starts as Draft. When it is sent to the supplier it becomes Sent, and when the supplier confirms it becomes Confirmed. If the supplier rejects it, it goes back to Draft. When the goods arrive, a Confirmed order becomes Received.
+---
+flowchart TD
+    A["Draft"] -->|"Sent to the supplier"| B["Sent"]
+    B -->|"Supplier confirms"| C["Confirmed"]
+    B -->|"Supplier rejects"| A
+    C -->|"Goods arrive"| D["Received"]
+=== flowchart
+A support chat is Waiting until an agent picks it up, then it is Active. If the customer does not reply for 10 minutes, it becomes Idle; a reply makes it Active again. When the agent ends the chat, it becomes Closed.
+---
+flowchart TD
+    A["Waiting"] -->|"Agent picks it up"| B["Active"]
+    B -->|"No reply for 10 minutes"| C["Idle"]
+    C -->|"Customer replies"| B
+    B -->|"Agent ends the chat"| D["Closed"]
+=== flowchart
+The washing machine door is Locked while a program runs. When the program ends, the door stays Locked for two minutes and then becomes Unlocked. Opening it makes it Open, and closing it makes it Unlocked again. Starting a program locks it.
+---
+flowchart TD
+    A["Locked"] -->|"Program ends, two minutes pass"| B["Unlocked"]
+    B -->|"Open the door"| C["Open"]
+    C -->|"Close the door"| B
+    B -->|"Start a program"| A
+=== flowchart
+A library card is Active when it is issued. If a book is more than 30 days late, the card becomes Suspended; returning the book makes it Active again. A card that is not used for three years becomes Expired.
+---
+flowchart TD
+    A["Active"] -->|"Book more than 30 days late"| B["Suspended"]
+    B -->|"Book is returned"| A
+    A -->|"Not used for three years"| C["Expired"]
+=== flowchart
+A job in the print queue is Queued. When the printer takes it, it becomes Printing. If the paper runs out, it becomes Paused until paper is added, then Printing again. When all pages are done, it becomes Done; if the user cancels, it becomes Cancelled.
+---
+flowchart TD
+    A["Queued"] -->|"Printer takes it"| B["Printing"]
+    B -->|"Paper runs out"| C["Paused"]
+    C -->|"Paper is added"| B
+    B -->|"All pages done"| D["Done"]
+    A -->|"User cancels"| E["Cancelled"]
+    B -->|"User cancels"| E

@@ -12,16 +12,16 @@
 dotnet run --project desktop/tools/TextToMermaidEval
 
 # ローカルモデルも測る（作り直しは最大 2 回）
-dotnet run --project desktop/tools/TextToMermaidEval -c Release -- --model desktop/models/mermaid-0.8b-jaen3 --repairs 2
+dotnet run --project desktop/tools/TextToMermaidEval -c Release -- --model desktop/models/mermaid-0.8b-jaen4 --repairs 2
 ```
 
 英語のケースで測るときは `--cases` を付ける。正解は、同じフォルダの `references.en.txt` を使う（`cases.<言語>.json` に `references.<言語>.txt` が対応する）。
 
 ```bash
-dotnet run --project desktop/tools/TextToMermaidEval -c Release -- --cases desktop/tools/TextToMermaidEval/cases.en.json --model desktop/models/mermaid-0.8b-jaen3 --repairs 0
+dotnet run --project desktop/tools/TextToMermaidEval -c Release -- --cases desktop/tools/TextToMermaidEval/cases.en.json --model desktop/models/mermaid-0.8b-jaen4 --repairs 0
 ```
 
-使うモデルは、この用途に学習させた `mermaid-0.8b-jaen3`（作り方は `desktop/tools/MermaidTraining/README.md`）。フォルダに `text-to-mermaid.json` があれば、指示や例を付けずに文章だけを送る。
+使うモデルは、この用途に学習させた `mermaid-0.8b-jaen4`（作り方は `desktop/tools/MermaidTraining/README.md`）。フォルダに `text-to-mermaid.json` があれば、指示や例を付けずに文章だけを送る。
 
 ## 指標
 

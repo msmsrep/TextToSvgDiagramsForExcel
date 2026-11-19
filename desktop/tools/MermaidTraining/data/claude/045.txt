@@ -1,0 +1,253 @@
+=== sequence
+店員が発注端末で商品を発注する。発注端末は本部のシステムに注文を送り、本部のシステムは物流センターに出荷を指示する。物流センターは出荷の予定日を本部のシステムに返し、本部のシステムがそれを発注端末に返す。
+---
+sequenceDiagram
+    participant C as 店員
+    participant T as 発注端末
+    participant H as 本部のシステム
+    participant L as 物流センター
+    C->>T: 商品を発注
+    T->>H: 注文を送る
+    H->>L: 出荷を指示
+    L-->>H: 出荷の予定日
+    H-->>T: 出荷の予定日
+=== sequence
+住民が区役所の窓口で住民票を頼む。窓口の職員は住民記録システムで本人を確かめ、システムが記録を返すと、職員は印刷機に印刷を指示する。印刷機が住民票を出し、職員が住民に渡す。
+---
+sequenceDiagram
+    participant R as 住民
+    participant W as 窓口の職員
+    participant S as 住民記録システム
+    participant P as 印刷機
+    R->>W: 住民票を頼む
+    W->>S: 本人を確かめる
+    S-->>W: 記録
+    W->>P: 印刷を指示
+    P-->>W: 住民票
+    W->>R: 住民票を渡す
+=== sequence
+旅行者が旅行会社にツアーを申し込む。旅行会社は航空会社に座席を、ホテルに部屋をそれぞれ頼み、航空会社とホテルがそれぞれ確保できたと返す。旅行会社は旅行者に旅程表を送る。
+---
+sequenceDiagram
+    participant T as 旅行者
+    participant A as 旅行会社
+    participant F as 航空会社
+    participant H as ホテル
+    T->>A: ツアーを申し込む
+    A->>F: 座席を頼む
+    A->>H: 部屋を頼む
+    F-->>A: 座席を確保
+    H-->>A: 部屋を確保
+    A-->>T: 旅程表を送る
+=== sequence
+営業が見積もりシステムに条件を入れると、見積もりシステムは価格表サーバーに単価を問い合わせる。価格表サーバーが単価を返すと、見積もりシステムは金額を計算して営業に見積書を返す。営業はその見積書をお客様に送る。
+---
+sequenceDiagram
+    participant S as 営業
+    participant E as 見積もりシステム
+    participant P as 価格表サーバー
+    participant C as お客様
+    S->>E: 条件を入れる
+    E->>P: 単価を問い合わせる
+    P-->>E: 単価
+    E-->>S: 見積書
+    S->>C: 見積書を送る
+=== sequence
+社員がヘルプデスクにパソコンの故障を伝える。ヘルプデスクは修理業者に修理を頼み、修理業者は直し終わったことをヘルプデスクに知らせる。ヘルプデスクが社員に受け取りの連絡をする。
+---
+sequenceDiagram
+    participant E as 社員
+    participant H as ヘルプデスク
+    participant R as 修理業者
+    E->>H: パソコンの故障を伝える
+    H->>R: 修理を頼む
+    R-->>H: 直し終わった
+    H-->>E: 受け取りの連絡
+=== sequence
+スマートウォッチが心拍数をスマホのアプリに送る。アプリはクラウドにデータを上げ、クラウドが心拍数の異常を見つけると、アプリに警告を返す。アプリは利用者に通知を出す。
+---
+sequenceDiagram
+    participant W as スマートウォッチ
+    participant A as スマホのアプリ
+    participant C as クラウド
+    participant U as 利用者
+    W->>A: 心拍数を送る
+    A->>C: データを上げる
+    C-->>A: 異常の警告
+    A->>U: 通知を出す
+=== sequence
+学生が教務課に成績証明書を申し込む。教務課は成績システムから成績を取り出し、学部長に押印を頼む。学部長が押印した証明書を教務課に戻すと、教務課が学生に渡す。
+---
+sequenceDiagram
+    participant S as 学生
+    participant K as 教務課
+    participant G as 成績システム
+    participant D as 学部長
+    S->>K: 成績証明書を申し込む
+    K->>G: 成績を取り出す
+    G-->>K: 成績
+    K->>D: 押印を頼む
+    D-->>K: 押印した証明書
+    K->>S: 証明書を渡す
+=== sequence
+お客様がコールセンターに注文の取り消しを頼む。オペレーターは注文システムで取り消しを入れ、注文システムは決済会社に返金を頼む。決済会社が返金を終えたことを注文システムに返し、オペレーターがお客様に返金の完了を伝える。
+---
+sequenceDiagram
+    participant C as お客様
+    participant O as オペレーター
+    participant S as 注文システム
+    participant P as 決済会社
+    C->>O: 注文の取り消しを頼む
+    O->>S: 取り消しを入れる
+    S->>P: 返金を頼む
+    P-->>S: 返金完了
+    S-->>O: 返金完了
+    O-->>C: 返金の完了を伝える
+=== sequence
+編集部が翻訳会社に記事の翻訳を頼む。翻訳会社は翻訳者に原稿を回し、翻訳者は訳した原稿を翻訳会社に戻す。翻訳会社はチェックをしてから編集部に納める。
+---
+sequenceDiagram
+    participant E as 編集部
+    participant T as 翻訳会社
+    participant P as 翻訳者
+    E->>T: 記事の翻訳を頼む
+    T->>P: 原稿を回す
+    P-->>T: 訳した原稿
+    T-->>E: チェックした原稿を納める
+=== sequence
+工場の製造ラインで、検査カメラが製品の画像を検査サーバーに送る。検査サーバーは傷を見つけると制御盤に止めるよう指示し、制御盤はラインを止めて、現場の班長に知らせる。
+---
+sequenceDiagram
+    participant K as 検査カメラ
+    participant S as 検査サーバー
+    participant C as 制御盤
+    participant H as 班長
+    K->>S: 製品の画像を送る
+    S->>C: 止めるよう指示
+    C->>H: ラインを止めたと知らせる
+=== sequence
+患者が薬局に処方箋を出す。薬剤師は処方の内容に疑問があったので病院の医師に問い合わせ、医師が量を直すと答える。薬剤師は直した量で薬を出し、患者に飲み方を説明する。
+---
+sequenceDiagram
+    participant P as 患者
+    participant Y as 薬剤師
+    participant D as 医師
+    P->>Y: 処方箋を出す
+    Y->>D: 処方の内容を問い合わせる
+    D-->>Y: 量を直す
+    Y->>P: 薬を出して飲み方を説明する
+=== sequence
+購入者がフリマアプリで商品を買うと、アプリは出品者に発送を頼む。出品者が配送業者に荷物を渡すと、配送業者はアプリに追跡番号を送り、アプリが購入者に知らせる。
+---
+sequenceDiagram
+    participant B as 購入者
+    participant A as フリマアプリ
+    participant S as 出品者
+    participant D as 配送業者
+    B->>A: 商品を買う
+    A->>S: 発送を頼む
+    S->>D: 荷物を渡す
+    D->>A: 追跡番号を送る
+    A->>B: 追跡番号を知らせる
+=== sequence
+現場の作業員が無線で監督に資材の不足を伝える。監督は資材会社に追加の注文を電話し、資材会社は届ける時間を監督に答える。監督はその時間を作業員に伝える。
+---
+sequenceDiagram
+    participant W as 作業員
+    participant K as 監督
+    participant M as 資材会社
+    W->>K: 資材の不足を伝える
+    K->>M: 追加の注文
+    M-->>K: 届ける時間
+    K-->>W: 届ける時間を伝える
+=== sequence
+1. 利用者がチャットボットに質問する
+2. チャットボットが社内の資料検索に問い合わせる
+3. 資料検索が関係する資料を返す
+4. チャットボットが資料をもとに答えを返す
+---
+sequenceDiagram
+    participant U as 利用者
+    participant B as チャットボット
+    participant S as 資料検索
+    U->>B: 質問する
+    B->>S: 問い合わせる
+    S-->>B: 関係する資料
+    B-->>U: 答え
+=== sequence
+申請者 → 受付窓口：パスポートの申請書を出す
+受付窓口 → 審査係：書類を回す
+審査係 → 受付窓口：審査済みを返す
+受付窓口 → 申請者：受け取りの日を知らせる
+---
+sequenceDiagram
+    participant A as 申請者
+    participant U as 受付窓口
+    participant S as 審査係
+    A->>U: パスポートの申請書を出す
+    U->>S: 書類を回す
+    S-->>U: 審査済み
+    U-->>A: 受け取りの日を知らせる
+=== sequence
+ピッキング用のロボットが倉庫管理システムに次の仕事を聞く。倉庫管理システムは棚の番号を返す。ロボットは棚から商品を取ると、梱包台の作業者に渡し、倉庫管理システムに終わったことを伝える。
+---
+sequenceDiagram
+    participant R as ロボット
+    participant W as 倉庫管理システム
+    participant P as 梱包台の作業者
+    R->>W: 次の仕事を聞く
+    W-->>R: 棚の番号
+    R->>P: 商品を渡す
+    R->>W: 終わったと伝える
+=== sequence
+社員が経理に出張の仮払いを頼む。経理は部長に確認を取り、部長が認めると、経理は銀行に振り込みを指示する。銀行が振り込み完了を経理に返し、経理が社員に振り込んだと伝える。
+---
+sequenceDiagram
+    participant E as 社員
+    participant K as 経理
+    participant B as 部長
+    participant G as 銀行
+    E->>K: 出張の仮払いを頼む
+    K->>B: 確認を取る
+    B-->>K: 認める
+    K->>G: 振り込みを指示
+    G-->>K: 振り込み完了
+    K-->>E: 振り込んだと伝える
+=== sequence
+ブラウザがCDNに画像を頼む。CDNに画像がなければ、CDNは元のサーバーから画像を取り寄せ、それをブラウザに返す。画像があれば、CDNがそのまま返す。
+---
+sequenceDiagram
+    participant B as ブラウザ
+    participant C as CDN
+    participant O as 元のサーバー
+    B->>C: 画像を頼む
+    alt 画像がない
+        C->>O: 画像を取り寄せる
+        O-->>C: 画像
+        C-->>B: 画像
+    else 画像がある
+        C-->>B: 画像
+    end
+=== sequence
+保護者が学童の連絡アプリでお迎えの時間を変えると、アプリは学童の先生の端末に知らせる。先生が受け取ったと返すと、アプリは保護者に確認済みと表示する。
+---
+sequenceDiagram
+    participant P as 保護者
+    participant A as 連絡アプリ
+    participant T as 先生の端末
+    P->>A: お迎えの時間を変える
+    A->>T: 変更を知らせる
+    T-->>A: 受け取った
+    A-->>P: 確認済みと表示
+=== sequence
+記者が広報部に社長への取材を申し込む。広報部は秘書に社長の予定を聞き、秘書が空いている日を答える。広報部はその日を記者に伝え、記者が承諾する。
+---
+sequenceDiagram
+    participant R as 記者
+    participant K as 広報部
+    participant S as 秘書
+    R->>K: 社長への取材を申し込む
+    K->>S: 社長の予定を聞く
+    S-->>K: 空いている日
+    K-->>R: 日にちを伝える
+    R->>K: 承諾する
