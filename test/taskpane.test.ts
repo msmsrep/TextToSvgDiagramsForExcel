@@ -1206,6 +1206,21 @@ describe("ribbon commands", () => {
     expect(m.insertImageShape).toHaveBeenCalledWith(RASTER, "graph TD\nnew", undefined);
   });
 
+  it("does not insert the previous diagram with code typed during its render", async () => {
+    const pending = deferred<string>();
+    m.renderMermaid.mockReturnValueOnce(pending.promise);
+    type("graph TD\nnew");
+    const run = runCommand("insertPng");
+    await flush();
+    // Typed while the render for the insert is in progress.
+    type("graph TD\nnewer");
+    pending.resolve("<svg><text>new</text></svg>");
+    await run;
+
+    expect(m.insertImageShape).not.toHaveBeenCalled();
+    expect(errorText()).toBe("Diagram changed. Try again.");
+  });
+
   it("keeps the render error instead of inserting", async () => {
     m.renderMermaid.mockRejectedValue(new Error("Parse error"));
     type("bad");

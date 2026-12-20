@@ -370,6 +370,12 @@ Office.onReady(() => {
       } else {
         window.clearTimeout(renderDebounceTimer);
         await renderPreview();
+        if (!actionsEnabled && preview.querySelector("svg")) {
+          // Typed during the render, which was discarded: the preview still
+          // shows the previous code's diagram, which must not go out with the new code.
+          errDiv.textContent = t("diagramChanged");
+          return;
+        }
       }
       const svgEl = preview.querySelector<SVGSVGElement>("svg");
       if (!svgEl) {

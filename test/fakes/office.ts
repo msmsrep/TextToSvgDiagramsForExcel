@@ -78,6 +78,10 @@ export function createFakeOffice(init: Partial<ShapeState>[] = []) {
     ...s,
   }));
   const ops: Op[] = [];
+  /** Shapes on the other sheet ("sheet-2"); `shapes` is "sheet-1"'s. */
+  const otherShapes: ShapeState[] = [];
+  const sheets: Record<string, ShapeState[]> = { "sheet-1": shapes, "sheet-2": otherShapes };
+  let activeSheetId = "sheet-1";
   /** Connection site counts reported by the fake, by geometric shape type. */
   const siteCounts: Record<string, number> = { Rectangle: 4, Diamond: 4, Ellipse: 8 };
   /** Every shape ever added, including grouped and deleted ones. */
@@ -180,70 +184,72 @@ export function createFakeOffice(init: Partial<ShapeState>[] = []) {
       load: vi.fn(),
       delete() {
         ops.push({ op: "delete", id: state.id, batch: syncCount });
-        const i = shapes.indexOf(state);
-        if (i >= 0) shapes.splice(i, 1);
+        for (const list of Object.values(sheets)) {
+          const i = list.indexOf(state);
+          if (i >= 0) list.splice(i, 1);
+        }
       },
     };
   }
 
-  function find(id: string) {
-    return shapes.find((s) => s.id === id);
-  }
-
-  const shapeCollection = {
-    get items() { return shapes.map(shapeProxy); },
-    load: vi.fn(),
-    getItem(id: string) {
-      const s = find(id);
-      if (!s) throw new Error(`ItemNotFound: ${id}`);
-      return shapeProxy(s);
-    },
-    getItemOrNullObject(id: string) {
-      const s = find(id);
-      return s ? shapeProxy(s) : { isNullObject: true, load: vi.fn(), delete: vi.fn() };
-    },
-    addImage(base64: string) {
-      const id = newId();
-      const state: ShapeState = {
-        id, name: `Default ${id}`, type: "Image",
-        altTextTitle: "", altTextDescription: "",
-        left: 0, top: 0, width: 50, height: 50, base64,
-      };
-      shapes.push(state);
-      ops.push({ op: "addImage", id: state.id, batch: syncCount });
-      return shapeProxy(state);
-    },
-    addGeometricShape(geometricShapeType: string) {
-      const state = addShape("GeometricShape", { geometricShapeType });
-      ops.push({ op: "addGeometricShape", id: state.id, batch: syncCount });
-      return shapeProxy(state);
-    },
-    addLine(startLeft: number, startTop: number, endLeft: number, endTop: number, connectorType?: string) {
-      const state = addShape("Line", {
-        line: { connectorType, begin: { left: startLeft, top: startTop }, end: { left: endLeft, top: endTop } },
-      });
-      ops.push({ op: "addLine", id: state.id, batch: syncCount });
-      return shapeProxy(state);
-    },
-    addTextBox(text?: string) {
-      const state = addShape("TextBox", { textFrame: { text } });
-      ops.push({ op: "addTextBox", id: state.id, batch: syncCount });
-      return shapeProxy(state);
-    },
-    /** Grouped shapes leave the sheet's top-level collection, as in Excel. */
-    addGroup(values: Array<string | { id: string }>) {
-      const members = values.map((v) => (typeof v === "string" ? v : v.id));
-      for (const id of members) {
-        const i = shapes.findIndex((s) => s.id === id);
-        if (i >= 0) shapes.splice(i, 1);
-      }
-      const state = addShape("Group", { members });
-      ops.push({ op: "addGroup", id: state.id, batch: syncCount });
-      return shapeProxy(state);
-    },
+  /** A sheet's shapes; a collection keeps its sheet when another is activated, as Office.js proxies. */
+  const shapeCollection = (shapes: ShapeState[]) => {
+    const find = (id: string) => shapes.find((s) => s.id === id);
+    return {
+      get items() { return shapes.map(shapeProxy); },
+      load: vi.fn(),
+      getItem(id: string) {
+        const s = find(id);
+        if (!s) throw new Error(`ItemNotFound: ${id}`);
+        return shapeProxy(s);
+      },
+      getItemOrNullObject(id: string) {
+        const s = find(id);
+        return s ? shapeProxy(s) : { isNullObject: true, load: vi.fn(), delete: vi.fn() };
+      },
+      addImage(base64: string) {
+        const id = newId();
+        const state: ShapeState = {
+          id, name: `Default ${id}`, type: "Image",
+          altTextTitle: "", altTextDescription: "",
+          left: 0, top: 0, width: 50, height: 50, base64,
+        };
+        shapes.push(state);
+        ops.push({ op: "addImage", id: state.id, batch: syncCount });
+        return shapeProxy(state);
+      },
+      addGeometricShape(geometricShapeType: string) {
+        const state = addShape(shapes, "GeometricShape", { geometricShapeType });
+        ops.push({ op: "addGeometricShape", id: state.id, batch: syncCount });
+        return shapeProxy(state);
+      },
+      addLine(startLeft: number, startTop: number, endLeft: number, endTop: number, connectorType?: string) {
+        const state = addShape(shapes, "Line", {
+          line: { connectorType, begin: { left: startLeft, top: startTop }, end: { left: endLeft, top: endTop } },
+        });
+        ops.push({ op: "addLine", id: state.id, batch: syncCount });
+        return shapeProxy(state);
+      },
+      addTextBox(text?: string) {
+        const state = addShape(shapes, "TextBox", { textFrame: { text } });
+        ops.push({ op: "addTextBox", id: state.id, batch: syncCount });
+        return shapeProxy(state);
+      },
+      /** Grouped shapes leave the sheet's top-level collection, as in Excel. */
+      addGroup(values: Array<string | { id: string }>) {
+        const members = values.map((v) => (typeof v === "string" ? v : v.id));
+        for (const id of members) {
+          const i = shapes.findIndex((s) => s.id === id);
+          if (i >= 0) shapes.splice(i, 1);
+        }
+        const state = addShape(shapes, "Group", { members });
+        ops.push({ op: "addGroup", id: state.id, batch: syncCount });
+        return shapeProxy(state);
+      },
+    };
   };
 
-  function addShape(type: string, extra: Partial<ShapeState>): ShapeState {
+  function addShape(shapes: ShapeState[], type: string, extra: Partial<ShapeState>): ShapeState {
     const id = newId();
     const state: ShapeState = {
       id, name: `Default ${id}`, type,
@@ -256,10 +262,17 @@ export function createFakeOffice(init: Partial<ShapeState>[] = []) {
     return state;
   }
 
+  function worksheet(id: string) {
+    const list = sheets[id];
+    if (!list) throw new Error(`ItemNotFound: ${id}`);
+    return { id, shapes: shapeCollection(list), load: vi.fn() };
+  }
+
   const ctx = {
     workbook: {
       worksheets: {
-        getActiveWorksheet: () => ({ shapes: shapeCollection }),
+        getActiveWorksheet: () => worksheet(activeSheetId),
+        getItem: (id: string) => worksheet(id),
         onActivated: { add: vi.fn((h: () => unknown) => { activatedHandlers.push(h); }) },
       },
       getActiveCell: () => ({ ...activeCell, load: vi.fn() }),
@@ -329,7 +342,7 @@ export function createFakeOffice(init: Partial<ShapeState>[] = []) {
             }
             for (let i = 0; i < svgInsert.addShapes; i++) {
               const id = newId();
-              shapes.push({
+              sheets[activeSheetId].push({
                 id, name: `Default ${id}`, type: "Image",
                 altTextTitle: "", altTextDescription: "",
                 left: 300, top: 300, width: 80, height: 80, base64: data,
@@ -347,6 +360,7 @@ export function createFakeOffice(init: Partial<ShapeState>[] = []) {
     Office,
     ctx,
     shapes,
+    otherShapes,
     allShapes,
     ops,
     siteCounts,
@@ -359,6 +373,8 @@ export function createFakeOffice(init: Partial<ShapeState>[] = []) {
       for (const h of shapeHandlers.get(id) ?? []) await h({ shapeId: id });
     },
     get syncCount() { return syncCount; },
+    /** Activates "sheet-1" (`shapes`) or "sheet-2" (`otherShapes`), as the user switching sheets. */
+    activateSheet(id: "sheet-1" | "sheet-2") { activeSheetId = id; },
     setSvgSupported(v: boolean) { svgSupported = v; },
     setSelection(s: typeof selection) { selection = s; },
     setDate1904(v: boolean) { date1904 = v; },
