@@ -9,7 +9,8 @@
 import { Tokenizer } from "@huggingface/tokenizers";
 import * as ort from "onnxruntime-web/webgpu";
 import { isComplete } from "../core/textModel";
-import type { ModelEntry, ModelFile, WorkerRequest, WorkerResponse } from "./textModelProtocol";
+import { ORT_ASSETS } from "./textModelAssets";
+import type { ModelEntry, WorkerRequest, WorkerResponse } from "./textModelProtocol";
 
 
 const CACHE_NAME = "text-to-mermaid-model";
@@ -36,126 +37,131 @@ const fileUrl = (baseUrl: string, model: ModelEntry, file: string) => new URL(`m
 
 let loaded: Loaded | undefined;
 
-// Chromium's Cache Storage refuses an entry of about 290 MB ("Unexpected
-// internal error"; 260 MB is fine), so a large file is kept in parts.
-const PART_SIZE = 64 * 1024 * 1024;
+/** A file to download and keep: one of the model's, or ONNX Runtime Web's WASM. */
+type Item = { url: string; size: number; name: string };
 
-/** The cache keys of a file: itself, or ?part=N for each part of a large one. */
-function partUrls(baseUrl: string, model: ModelEntry, file: ModelFile): string[] {
-  const url = fileUrl(baseUrl, model, file.name);
-  const parts = Math.ceil(file.size / PART_SIZE);
-  return parts <= 1 ? [url] : Array.from({ length: parts }, (_, k) => `${url}?part=${k}`);
+function items(model: ModelEntry, baseUrl: string): Item[] {
+  const files = model.files.map((f) => ({ url: fileUrl(baseUrl, model, f.name), size: f.size, name: f.name }));
+  const { dir, wasm } = ORT_ASSETS;
+  // build.js puts ONNX Runtime Web beside this worker's script.
+  return [...files, { url: new URL(dir + wasm.name, location.href).href, size: wasm.size, name: wasm.name }];
 }
+
+/**
+ * The URLs an item is served and cached under: itself, or <file>.partN for a
+ * file over webPartSize (scripts/model-parts.js). The site serves files of at
+ * most 25 MiB, and Chromium's Cache Storage refuses an entry of about 290 MB.
+ */
+function partUrls(model: ModelEntry, item: Item): string[] {
+  const parts = Math.ceil(item.size / model.webPartSize);
+  return parts <= 1 ? [item.url] : Array.from({ length: parts }, (_, k) => `${item.url}.part${k}`);
+}
+
+const partSize = (model: ModelEntry, item: Item, k: number) => Math.min(model.webPartSize, item.size - k * model.webPartSize);
 
 async function isDownloaded(model: ModelEntry, baseUrl: string): Promise<boolean> {
   const cache = await caches.open(CACHE_NAME);
-  for (const file of model.files) {
-    for (const url of partUrls(baseUrl, model, file)) {
+  for (const item of items(model, baseUrl)) {
+    for (const url of partUrls(model, item)) {
       if (!(await cache.match(url))) return false;
     }
   }
   return true;
 }
 
-/** Puts every file in the cache, reporting the bytes as they come, and drops other models' files. */
+/**
+ * Puts every item in the cache, part by part, reporting the bytes as they
+ * come, and drops what no longer belongs (another model, another version of
+ * ONNX Runtime Web). A part is stored only once complete and of the right
+ * size, so an interrupted download leaves only whole parts.
+ */
 async function download(model: ModelEntry, baseUrl: string) {
+  const all = items(model, baseUrl);
   const cache = await caches.open(CACHE_NAME);
-  const keep = new Set(model.files.flatMap((f) => partUrls(baseUrl, model, f)));
+  const keep = new Set(all.flatMap((item) => partUrls(model, item)));
   for (const request of await cache.keys()) {
     if (!keep.has(request.url)) await cache.delete(request);
   }
-  const total = model.files.reduce((sum, f) => sum + f.size, 0);
+  const total = all.reduce((sum, item) => sum + item.size, 0);
   let done = 0;
-  for (const file of model.files) {
-    const urls = partUrls(baseUrl, model, file);
-    const missing = [];
-    for (const url of urls) {
-      if (!(await cache.match(url))) missing.push(url);
+  let lastPercent = -1;
+  const progress = (loaded: number) => {
+    const percent = Math.floor((loaded / total) * 100);
+    if (percent !== lastPercent) {
+      lastPercent = percent;
+      post({ type: "progress", loaded, total });
     }
-    if (missing.length === 0) {
-      done += file.size;
-      post({ type: "progress", loaded: done, total });
-      continue;
-    }
-    const response = await fetch(fileUrl(baseUrl, model, file.name));
-    if (!response.ok || !response.body) {
-      throw new Error(`${file.name}: HTTP ${response.status}`);
-    }
-    // Each part is stored once it is complete, so an interrupted download
-    // leaves only whole parts, and the file is checked by its size.
-    const reader = response.body.getReader();
-    let received = 0;
-    let lastPercent = -1;
-    // Bytes of the last chunk read that belong to the next part.
-    let rest = new Uint8Array(0);
-    const tooLong = async () => {
-      await reader.cancel();
-      for (const url of urls) await cache.delete(url);
-      return new Error(`${file.name}: more than the expected ${file.size} bytes`);
-    };
-    for (const [k, url] of urls.entries()) {
-      const part = new Uint8Array(Math.min(PART_SIZE, file.size - k * PART_SIZE));
-      let filled = 0;
-      while (filled < part.length) {
-        let chunk = rest;
-        if (chunk.length === 0) {
-          const { done: end, value } = await reader.read();
-          if (end) {
-            throw new Error(`${file.name}: expected ${file.size} bytes, got ${received}`);
-          }
-          chunk = value;
-        }
-        const take = Math.min(chunk.length, part.length - filled);
-        part.set(chunk.subarray(0, take), filled);
-        rest = chunk.subarray(take);
-        filled += take;
-        received += take;
-        const percent = Math.floor(((done + received) / total) * 100);
-        if (percent !== lastPercent) {
-          lastPercent = percent;
-          post({ type: "progress", loaded: done + received, total });
-        }
+  };
+  for (const item of all) {
+    for (const [k, url] of partUrls(model, item).entries()) {
+      const size = partSize(model, item, k);
+      if (await cache.match(url)) {
+        done += size;
+        progress(done);
+        continue;
       }
-      if (k === urls.length - 1 && rest.length > 0) throw await tooLong();
+      // Not through the HTTP cache: the model would be kept twice.
+      const response = await fetch(url, { cache: "no-store" });
+      if (!response.ok || !response.body) {
+        throw new Error(`${item.name}: HTTP ${response.status}`);
+      }
+      const part = new Uint8Array(size);
+      let filled = 0;
+      const reader = response.body.getReader();
+      for (;;) {
+        const { done: end, value } = await reader.read();
+        if (end) break;
+        if (filled + value.length > size) {
+          await reader.cancel();
+          throw new Error(`${item.name}: more than the expected ${item.size} bytes`);
+        }
+        part.set(value, filled);
+        filled += value.length;
+        progress(done + filled);
+      }
+      if (filled !== size) {
+        throw new Error(`${item.name}: expected ${item.size} bytes, got less`);
+      }
       await cache.put(url, new Response(part));
+      done += size;
     }
-    if (!(await reader.read()).done) throw await tooLong();
-    done += file.size;
   }
 }
 
-/** A file from the cache, put back together from its parts. */
-async function cachedBytes(model: ModelEntry, baseUrl: string, name: string): Promise<Uint8Array> {
-  const file = model.files.find((f) => f.name === name);
-  if (!file) throw new Error(`models.json lists no ${name}.`);
+/** An item from the cache, put back together from its parts. */
+async function cachedBytes(model: ModelEntry, item: Item): Promise<Uint8Array> {
   const cache = await caches.open(CACHE_NAME);
-  const bytes = new Uint8Array(file.size);
+  const bytes = new Uint8Array(item.size);
   let offset = 0;
-  for (const url of partUrls(baseUrl, model, file)) {
+  for (const url of partUrls(model, item)) {
     const response = await cache.match(url);
-    if (!response) throw new Error(`${name} is not downloaded.`);
+    if (!response) throw new Error(`${item.name} is not downloaded.`);
     const part = new Uint8Array(await response.arrayBuffer());
+    if (offset + part.length > item.size) break;
     bytes.set(part, offset);
     offset += part.length;
   }
-  if (offset !== file.size) throw new Error(`${name} is damaged; download it again.`);
+  if (offset !== item.size) throw new Error(`${item.name} is damaged; download it again.`);
   return bytes;
 }
 
-const cachedJson = async (model: ModelEntry, baseUrl: string, name: string) =>
-  JSON.parse(new TextDecoder().decode(await cachedBytes(model, baseUrl, name)));
-
 async function load(model: ModelEntry, baseUrl: string): Promise<Loaded> {
   await download(model, baseUrl);
-  const [graph, data, tokenizerJson, tokenizerConfig, config] = await Promise.all([
-    cachedBytes(model, baseUrl, "model.onnx"),
-    cachedBytes(model, baseUrl, "model.onnx.data"),
-    cachedJson(model, baseUrl, "tokenizer.json"),
-    cachedJson(model, baseUrl, "tokenizer_config.json"),
-    cachedJson(model, baseUrl, "genai_config.json") as Promise<GenAiConfig>,
+  const all = items(model, baseUrl);
+  const bytes = (name: string) => cachedBytes(model, all.find((item) => item.name === name)!);
+  const json = async (name: string) => JSON.parse(new TextDecoder().decode(await bytes(name)));
+  const [graph, data, wasm, tokenizerJson, tokenizerConfig, config] = await Promise.all([
+    bytes("model.onnx"),
+    bytes("model.onnx.data"),
+    bytes(ORT_ASSETS.wasm.name),
+    json("tokenizer.json"),
+    json("tokenizer_config.json"),
+    json("genai_config.json") as Promise<GenAiConfig>,
   ]);
-  // The WASM files sit next to this worker's script (build.js copies them).
-  ort.env.wasm.wasmPaths = new URL("./", location.href).href;
+  // The WASM comes from the cache (the site serves it in parts); its small
+  // loader is fetched from beside this worker's script.
+  ort.env.wasm.wasmBinary = wasm;
+  ort.env.wasm.wasmPaths = { mjs: new URL(ORT_ASSETS.dir + ORT_ASSETS.loader, location.href).href };
   // Outputs that become the next step's inputs (KV cache, conv and recurrent
   // states) stay on the GPU: copying them back is 6 times slower (§14.8).
   const session = await ort.InferenceSession.create(graph, {

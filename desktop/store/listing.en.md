@@ -92,8 +92,8 @@ First release.
 
 | Field | Value |
 |---|---|
-| Privacy policy URL | https://msmsrep.github.io/TextToSvgDiagramsForExcel/#privacy |
-| Website | https://msmsrep.github.io/TextToSvgDiagramsForExcel/ |
+| Privacy policy URL | https://text-to-svg-diagrams-for-excel.msmsrep.workers.dev/#privacy |
+| Website | https://text-to-svg-diagrams-for-excel.msmsrep.workers.dev/ |
 | Support contact info | https://github.com/msmsrep/TextToSvgDiagramsForExcel/issues |
 | Copyright and trademark info | © msmsrep |
 | Category | Productivity |

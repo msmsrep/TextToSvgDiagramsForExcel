@@ -1,0 +1,16 @@
+// The site on Cloudflare Workers: static assets only, no Worker script.
+// .github/workflows/deploy.yml builds _site/ (site/ at the root, the add-in
+// under /dist/, the text model under /dist/models/<name>/ in parts of at most
+// 25 MiB) and runs `wrangler deploy`. Requests for static assets are free.
+{
+  "name": "text-to-svg-diagrams-for-excel",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./_site",
+    // Serve /dist/taskpane.html as it is: by default it would redirect to
+    // /dist/taskpane, and the manifest names the .html.
+    "html_handling": "none"
+  },
+  // No preview URLs or observability for a static site.
+  "preview_urls": false
+}

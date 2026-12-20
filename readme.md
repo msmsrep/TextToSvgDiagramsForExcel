@@ -6,7 +6,7 @@ An Office Add-in that creates diagrams using Mermaid syntax and inserts them as 
 
 Quickly draw flowcharts, sequence diagrams, ER diagrams, and more using text-based notation, then insert them as PNG/JPEG/SVG images into the active sheet. All processing happens locally — your input is never sent to external servers.
 
-Landing page and install guide: https://msmsrep.github.io/TextToSvgDiagramsForExcel/?lang=en
+Landing page and install guide: https://text-to-svg-diagrams-for-excel.msmsrep.workers.dev/?lang=en
 
 This is an unofficial tool and is not affiliated with the Mermaid project. It was formerly named "Mermaid for Excel"; see [docs/migration.md](./docs/migration.md) for moving from the old name.
 
@@ -35,7 +35,7 @@ TextToSvgDiagramsForExcel/
   tsconfig.json
   assets/                  ← Icon directory
   scripts/sync-version.js  ← Syncs the package.json version to the manifest, installer and desktop app
-  site/index.html          ← Landing page served at the GitHub Pages root (includes install guide)
+  site/index.html          ← Landing page served at the site root (includes install guide)
   src/core/                ← Code shared by the add-in and the desktop app
     render.ts              ← Mermaid rendering
     image.ts               ← SVG → PNG/JPEG conversion

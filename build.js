@@ -14,9 +14,22 @@ const PORT = 3000;
 // system code page, which garbles UTF-8 Japanese.
 
 const DEV_BASE_URL = "https://localhost:3000";
-const PROD_BASE_URL = "https://msmsrep.github.io/TextToSvgDiagramsForExcel/dist";
-// The WASM build that onnxruntime-web/webgpu loads, and its loader.
-const ORT_FILES = ["ort-wasm-simd-threaded.asyncify.wasm", "ort-wasm-simd-threaded.asyncify.mjs"];
+// The site on Cloudflare Workers (wrangler.jsonc): the add-in is under /dist/.
+const PROD_BASE_URL = "https://text-to-svg-diagrams-for-excel.msmsrep.workers.dev/dist";
+// The WASM build that onnxruntime-web/webgpu loads, and its loader. They go
+// in dist/ort/<version>/, so a cached WASM never meets another version's
+// loader, and the WASM (28 MB) in parts like the model's large files: the
+// site serves files of at most 25 MiB (scripts/model-parts.js).
+const ORT_DIST = path.join(ROOT, "node_modules", "onnxruntime-web", "dist");
+const ORT_WASM = "ort-wasm-simd-threaded.asyncify.wasm";
+const ORT_LOADER = "ort-wasm-simd-threaded.asyncify.mjs";
+const ORT_DIR = `ort/${JSON.parse(fs.readFileSync(path.join(ORT_DIST, "..", "package.json"), "utf8")).version}/`;
+/** What the task pane and the worker need to know of it (textModelAssets.ts). */
+const ORT_ASSETS = {
+  dir: ORT_DIR,
+  loader: ORT_LOADER,
+  wasm: { name: ORT_WASM, size: fs.statSync(path.join(ORT_DIST, ORT_WASM)).size },
+};
 
 // ── 静的ファイルのコピー ───────────────────────────────────────────────────────
 function copyStatics() {
@@ -35,38 +48,29 @@ function copyStatics() {
     fs.copyFileSync(path.join(srcAssets, f), path.join(dstAssets, f));
   }
 
-  // ONNX Runtime Web's WASM for the text model's worker (textModelWorker.ts
-  // looks for it next to its script).
-  const ortDist = path.join(ROOT, "node_modules", "onnxruntime-web", "dist");
-  for (const f of ORT_FILES) {
-    fs.copyFileSync(path.join(ortDist, f), path.join(DIST, f));
-  }
+  // ONNX Runtime Web for the text model's worker.
+  const ortOut = path.join(DIST, ORT_DIR);
+  fs.mkdirSync(ortOut, { recursive: true });
+  fs.copyFileSync(path.join(ORT_DIST, ORT_LOADER), path.join(ortOut, ORT_LOADER));
+  const { webPartSize } = JSON.parse(fs.readFileSync(path.join(ROOT, "models.json"), "utf8")).textModel;
+  require("./scripts/model-parts").writeParts(ORT_DIST, ortOut, { webPartSize, files: [ORT_ASSETS.wasm] });
 }
 
 // ── 文章から図を作るモデル（開発用） ──────────────────────────────────────────
 /**
- * Links the local model (npm run fetch-model) into dist/models/<name> for the
- * development server. The production site gets it from the GitHub Release
- * (.github/workflows/pages.yml), so `build` leaves it out.
+ * Lays the local model (npm run fetch-model) out in dist/models/<name> as the
+ * site serves it, large files in parts (scripts/model-parts.js), for the
+ * development server. The production site gets it in the deploy workflow
+ * (.github/workflows/deploy.yml), so `build` leaves it out.
  */
 function linkModel() {
-  const { name, files } = JSON.parse(fs.readFileSync(path.join(ROOT, "models.json"), "utf8")).textModel;
-  const src = path.join(ROOT, "desktop", "models", name);
+  const model = JSON.parse(fs.readFileSync(path.join(ROOT, "models.json"), "utf8")).textModel;
+  const src = path.join(ROOT, "desktop", "models", model.name);
   if (!fs.existsSync(src)) {
-    console.log(`  (No local model ${name}: From text has no AI. Run "npm run fetch-model".)`);
+    console.log(`  (No local model ${model.name}: From text has no AI. Run "npm run fetch-model".)`);
     return;
   }
-  const dst = path.join(DIST, "models", name);
-  fs.mkdirSync(dst, { recursive: true });
-  for (const { name: file } of files) {
-    const to = path.join(dst, file);
-    if (fs.existsSync(to)) continue;
-    try {
-      fs.linkSync(path.join(src, file), to);
-    } catch {
-      fs.copyFileSync(path.join(src, file), to);
-    }
-  }
+  require("./scripts/model-parts").writeParts(src, path.join(DIST, "models", model.name), model);
 }
 
 // ── manifest.xml の URL を書き換えて dist/ へ出力 ────────────────────────────
@@ -88,6 +92,7 @@ const BUNDLE = {
   format: "iife",
   target: "es2017",
   sourcemap: true,
+  define: { __ORT_ASSETS__: JSON.stringify(ORT_ASSETS) },
 };
 
 /**

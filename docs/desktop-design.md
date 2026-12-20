@@ -753,7 +753,7 @@ Foundry Local や Ollama は localhost にサーバーを立てるため使わ�
 
 ### 14.7 未決定
 
-- ~~モデルの配り方~~ 2026-12-20 に決めた: MSIX とインストーラに同梱する。アドイン版は同じモデルを GitHub Pages から読み込む（§14.8）。
+- ~~モデルの配り方~~ 2026-12-20 に決めた: MSIX とインストーラに同梱する。アドイン版は同じモデルをアドインのサイト（Cloudflare Workers）から読み込む（§14.8）。
 - CPU 版か DirectML 版か。使うモデルは 2026-11-19 に、学習済みの Qwen3.5-0.8B（`mermaid-0.8b-jaen4-qat128`、int4 CPU 版で 284MB、Apache 2.0）に決めた（§14.5）。汎用の 2B・4B は使わない。
 - 画面（ダイアログに「AI で作成」を足し、生成中の進み具合と取り消しを出す）。
 
@@ -779,7 +779,7 @@ Foundry Local や Ollama は localhost にサーバーを立てるため使わ�
 
 アドインへの組み込み（仕様は specification.md §4.14）:
 - 手順と作り直しは `src/core/textModel.ts` に移し、C# と同じ試験データ（`test/fixtures/textModel.json`）を両方のテストで読む。モデルは Web Worker（`src/taskpane/textModelWorker.ts`）で動かし、作業ウィンドウを止めない。
-- Cache Storage には、約 290MB の項目を入れられなかった（`Cache.put` が「Unexpected internal error」。260MB までは入る。Claude のアプリの Chromium で確認）。`model.onnx.data`（294MB）は 64MiB ずつに分けて保存する。
+- Cache Storage には、約 290MB の項目を入れられなかった（`Cache.put` が「Unexpected internal error」。260MB までは入る。Claude のアプリの Chromium で確認）。サイトが配る部品（24 MiB）のまま保存する。
 - 2 回目以降はキャッシュから読み、セッションの作成に約 1.6 秒。生成はフローチャート・シーケンス・ガントとも 1〜4 秒（同じ GPU）。
-- 配布: モデルは GitHub Pages に置く。Pages の帯域の目安は月 100GB で、1 人あたり 1 回約 300MB なので、月に数百人の初回ダウンロードで目安に届く。利用が増えたら、置き場所（Release のファイルを直接読むなど。CORS の確認が要る）を考え直す。
+- 配布: 2026-12-21 に、サイトごと GitHub Pages から Cloudflare Workers の静的アセットに移した。Pages の帯域の目安は月 100GB で、1 人あたり 1 回約 330MB（モデルと onnxruntime-web の WASM）なので、月に数百人の初回ダウンロードで目安に届くため。Workers の静的アセットは無料で回数の制限もないが、1 ファイル 25 MiB までなので、モデルと WASM は 24 MiB ずつのファイルに分けて置き（`scripts/model-parts.js`）、Worker が部品ごとに取ってキャッシュする。R2 は使わない（公開には独自ドメインか Worker のスクリプトが要る）。Release のファイルはブラウザーから直接読めない（CORS を許していない）ので、Release はデプロイ時の取り元として残す。
 

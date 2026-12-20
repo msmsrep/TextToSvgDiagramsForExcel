@@ -3,13 +3,15 @@
 
 import models from "../../models.json";
 import type { CompleteFn } from "../core/textModel";
+import { ORT_ASSETS } from "./textModelAssets";
 import type { ModelEntry, WorkerRequest, WorkerResponse } from "./textModelProtocol";
 
 /** The model the add-in uses: models.json, as for the desktop app. */
 export const TEXT_MODEL: ModelEntry = models.textModel;
 
-/** The model's download size in bytes. */
-export const textModelSize = (model: ModelEntry = TEXT_MODEL) => model.files.reduce((sum, f) => sum + f.size, 0);
+/** The download size in bytes: the model and ONNX Runtime Web's WASM. */
+export const textModelSize = (model: ModelEntry = TEXT_MODEL) =>
+  model.files.reduce((sum, f) => sum + f.size, ORT_ASSETS.wasm.size);
 
 type NavigatorGpu = { gpu?: { requestAdapter(): Promise<unknown | null> } };
 

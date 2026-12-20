@@ -2,6 +2,7 @@
   "textModel": {
     "name": "mermaid-0.8b-jaen4-qat128",
     "release": "model-mermaid-0.8b-jaen4-qat128",
+    "webPartSize": 25165824,
     "files": [
       {
         "name": "chat_template.jinja",

@@ -23,7 +23,7 @@ const MANIFEST = path.join(ROOT, "models.json");
 const RELEASE_URL = "https://github.com/msmsrep/TextToSvgDiagramsForExcel/releases/download";
 
 /** @typedef {{ name: string, size: number, sha256: string }} ModelFile */
-/** @typedef {{ name: string, release: string, files: ModelFile[] }} ModelEntry */
+/** @typedef {{ name: string, release: string, webPartSize: number, files: ModelFile[] }} ModelEntry */
 
 /** @returns {ModelEntry} */
 function readManifest() {
@@ -112,6 +112,8 @@ function writeManifest(dir) {
   json.textModel = {
     name,
     release: `model-${name}`,
+    // The site serves larger files in parts (scripts/model-parts.js).
+    webPartSize: json.textModel?.webPartSize ?? 24 * 1024 * 1024,
     files: fs
       .readdirSync(dir)
       .filter((f) => fs.statSync(path.join(dir, f)).isFile())

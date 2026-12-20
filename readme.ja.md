@@ -8,7 +8,7 @@ Mermaid記法でダイアグラムを作成し、Excelのシートに画像と�
 テキストベースの記法でフローチャート・シーケンス図・ER図などを素早く描き、PNG/JPEG/SVG画像として現在のシートに貼り付けられます。
 ローカル完結処理のため、入力内容が外部に送信されることはありません。
 
-紹介ページと導入方法: https://msmsrep.github.io/TextToSvgDiagramsForExcel/
+紹介ページと導入方法: https://text-to-svg-diagrams-for-excel.msmsrep.workers.dev/
 
 Mermaid プロジェクトとは関係のない非公式のツールです。旧名は「Mermaid for Excel」です。旧名の版からの移行は [docs/migration.md](./docs/migration.md) を参照してください。
 
@@ -37,7 +37,7 @@ TextToSvgDiagramsForExcel/
   tsconfig.json
   assets/                  ← アイコン置き場
   scripts/sync-version.js  ← package.json のバージョンをマニフェスト・インストーラ・デスクトップ版に反映
-  site/index.html          ← GitHub Pages のトップに置く紹介ページ（導入方法を含む）
+  site/index.html          ← サイトのトップに置く紹介ページ（導入方法を含む）
   src/core/                ← アドインとデスクトップ版で共通のコード
     render.ts              ← Mermaid のレンダリング
     image.ts               ← SVG → PNG/JPEG 変換

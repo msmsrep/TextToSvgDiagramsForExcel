@@ -92,8 +92,8 @@ Excel 図形
 
 | 項目 | 値 |
 |---|---|
-| プライバシー ポリシーの URL | https://msmsrep.github.io/TextToSvgDiagramsForExcel/#privacy |
-| Web サイト | https://msmsrep.github.io/TextToSvgDiagramsForExcel/ |
+| プライバシー ポリシーの URL | https://text-to-svg-diagrams-for-excel.msmsrep.workers.dev/#privacy |
+| Web サイト | https://text-to-svg-diagrams-for-excel.msmsrep.workers.dev/ |
 | サポート連絡先 | https://github.com/msmsrep/TextToSvgDiagramsForExcel/issues |
 | 著作権と商標の情報 | © msmsrep |
 | カテゴリ | 生産性（Productivity） |

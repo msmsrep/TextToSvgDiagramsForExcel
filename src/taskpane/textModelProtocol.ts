@@ -7,8 +7,8 @@
 
 /** A model file, as models.json lists it. */
 export type ModelFile = { name: string; size: number; sha256: string };
-/** models.json's textModel. */
-export type ModelEntry = { name: string; release: string; files: ModelFile[] };
+/** models.json's textModel; files over webPartSize are served in parts (scripts/model-parts.js). */
+export type ModelEntry = { name: string; release: string; webPartSize: number; files: ModelFile[] };
 
 export type WorkerRequest =
   | { type: "status"; model: ModelEntry; baseUrl: string }
