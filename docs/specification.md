@@ -51,6 +51,7 @@ ImageCoercion 1.2 をマニフェストに宣言しないのは、非対応環�
 | Editor | ボタン「Editor」（`OpenPaneButton`） | タスクペイン `MermaidPane` を表示 |
 | New | メニュー「Template」 | 項目は `templates.ts` のテンプレートと同じ順・同じ名前。選んだひな形を入力欄に入れる（§4.13） |
 | New | メニュー「From cells」 | `Auto` / `Flowchart` / `Gantt` / `Pie`。選択セルからコードを生成する（§4.10） |
+| New | ボタン「From text」（`FromTextButton`、関数 `fromText`） | タスクペインに「文章から作る」欄を開く（§4.14） |
 | Output | メニュー「Insert as」 | 形式選択（§3 #7）と同じ 5 形式。選んだ形式で挿入する（§4.4） |
 | Output | メニュー「Download」 | `Shapes (editable)` を除く 4 形式。選んだ形式でダウンロードする（§4.5） |
 
@@ -378,6 +379,23 @@ mermaid が報告する行は、mermaid が前処理した後のコードの行�
 
 テンプレートは数行の最小構成で、Flowchart は入力欄の初期値（§3.1）と同じ内容を `graph TD` で書いたもの。
 
+### 4.14 文章からの作成（`textToMermaid.ts` / `textModel.ts` / `textModelClient.ts` / `textModelWorker.ts`）
+
+リボンの「From text」で、入力欄の上に「文章から作る」欄（`#from-text`）を開き、文章の入力欄にフォーカスする。欄には文章の入力欄、種類（`Auto` / `Flowchart` / `Sequence`、AI を使うときは `Gantt` も）、[Create]、[Close] がある。
+
+- [Create] は文章が空白だけのあいだ押せない。Ctrl+Enter（Mac は Cmd+Enter）で作成、Escape で閉じる。文章は次に開いたときも残る。
+- 作ったコードの扱いは §4.10 と同じ（入力欄を置き換えてすぐ描画し、シート図形選択を `(No diagram selected)` に戻す）。作れたら欄を閉じる。
+
+**ルールで作る**（AI を使わないとき）: `textToMermaid` で、矢印（`A -> B`）、インデントした箇条書き、やり取り（`A -> B: 内容`）、文や行ごとの手順をコードにする。作れないときは `Generate error: <メッセージ>` を表示し、入力欄も欄も変えない。
+
+**AI で作る**:
+- `navigator.gpu.requestAdapter()` がアダプターを返し、Worker と Cache Storage があるときだけ、[Use AI (runs in this browser)] を表示する。既定はオンで、選択は localStorage（`fromText.useAi`）に保存する。オフにすると種類から `Gantt` を外し（選んでいたら `Auto` に戻す）、説明文をルール用に戻す。
+- モデルは `models.json` の `textModel`（`mermaid-0.8b-jaen4-qat128`）。アドインと同じサイトの `models/<名前>/` から Web Worker（`textModelWorker.js`）が読み、Cache Storage（`text-to-mermaid-model`）に保存する。Chromium の Cache Storage は約 290MB の項目を受け付けないため、64MiB を超えるファイルは 64MiB ずつに分けて保存する。他の名前のモデルの項目は削除する。
+- 初回（保存されていないとき）は、大きさ（MB）と「文章は送信しない」ことを示して [Download] を出し、押されたときだけダウンロードする。ダウンロード中は進み具合（%）を、生成中は `Creating with AI...` を表示し、[Cancel] で止められる（Worker を終了する）。そのあいだ文章・種類・AI の選択は変えられない。欄を閉じても止める。
+- 生成は ONNX Runtime Web の WebGPU で行い、KV キャッシュと conv / recurrent の状態は GPU に置いたまま次のトークンに渡す。手順と作り直しはデスクトップ版の `MermaidGenerator`（学習済みモデルの場合）と同じ（`textModel.ts`、共有の試験データ `test/fixtures/textModel.json`）: ChatML（考えない形式）で依頼し、閉じたコードブロックで止め、`MermaidTidy` と同じ整形のあと `mermaid.parse` で確かめる。読めないときや種類が違うときは最大 2 回作り直す（種類が `Auto` なら最初は答えが選んだ種類を付けて温度 0、その後は温度 0.7、top-p 0.9）。
+- 読めないままのコードもそのまま入力欄に入れ、エディターのエラー表示に任せる。コードが空のときやモデルが動かないときは、欄に `AI could not create a diagram: <メッセージ>` を表示し、入力欄は変えない。
+- 文章は Worker の外へ送らない。通信はモデルのファイルの GET だけ。
+
 ---
 
 ## 5. データ仕様
@@ -393,7 +411,7 @@ mermaid が報告する行は、mermaid が前処理した後のコードの行�
 
 §4.10 で読み込むセルの値はコード生成にだけ使い、保存・変更しない。
 
-Cookie、localStorage、外部送信は使用しない。
+Cookie と外部送信は使用しない。ブラウザーに保存するのは、§4.14 の AI のモデル（Cache Storage）と、AI を使うかどうかの選択（localStorage の `fromText.useAi`）だけ。
 
 ---
 
@@ -425,7 +443,8 @@ Cookie、localStorage、外部送信は使用しない。
    | `build` | `https://msmsrep.github.io/TextToSvgDiagramsForExcel/dist` |
    | `dev` / `watch` / `serve` | `https://localhost:3000` |
 
-3. esbuild で `src/taskpane/taskpane.ts` を `dist/taskpane.js` にバンドルする（IIFE、ターゲット ES2017、ソースマップあり）。
+3. esbuild で `src/taskpane/taskpane.ts` を `dist/taskpane.js` にバンドルする（IIFE、ターゲット ES2017、ソースマップあり）。`src/taskpane/textModelWorker.ts` は `dist/textModelWorker.js`（ES モジュール、ES2022）にし、onnxruntime-web の `ort-wasm-simd-threaded.asyncify.wasm` / `.mjs` を `dist/` にコピーする。
+   - `dev` / `watch` / `serve` では、`npm run fetch-model` で取ったモデル（`desktop/models/<名前>/`）を `dist/models/<名前>/` にハードリンク（できなければコピー）する。ないときはその旨を出して続ける。`build` ではモデルを入れない（§6.3）。
 4. `serve` では `office-addin-dev-certs` の証明書で esbuild の HTTPS サーバを起動する。証明書が無い場合はエラーメッセージを出して終了する。
 5. `engine` モードでは `dist/` を作らず、`src/engine/engine.html`・`engine.css` をコピーし、`src/engine/engine.ts` を `engine.js`（IIFE、ES2020、mermaid を含む）にバンドルする。
 6. 未知のモードを指定した場合はエラー終了する。
@@ -434,6 +453,7 @@ Cookie、localStorage、外部送信は使用しない。
 
 - 本番資産は GitHub Pages（`https://msmsrep.github.io/TextToSvgDiagramsForExcel/dist/`）でホストする。
 - `main` への push 時に GitHub Actions（`.github/workflows/pages.yml`）が型チェック・テスト・本番ビルドを行い、`dist/` を `/dist/` 配下としてデプロイする。`dist/` はリポジトリにコミットしない。
+- §4.14 の AI のモデルは git に入れず、GitHub Release（タグ `model-<名前>`）に置く。`pages.yml` は `node scripts/fetch-model.js --out _site/dist/models/<名前>` で Release から取り、SHA-256 を確かめてから `/dist/models/<名前>/` に置く。
 - サイトのルート（`https://msmsrep.github.io/TextToSvgDiagramsForExcel/`）には `site/` の内容（紹介ページ `index.html`。機能・導入方法・使い方・プライバシーを日英併記）を配置する。
 
 ### 6.4 テスト

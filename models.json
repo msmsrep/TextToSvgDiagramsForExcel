@@ -1,0 +1,43 @@
+{
+  "textModel": {
+    "name": "mermaid-0.8b-jaen4-qat128",
+    "release": "model-mermaid-0.8b-jaen4-qat128",
+    "files": [
+      {
+        "name": "chat_template.jinja",
+        "size": 7908,
+        "sha256": "306abaf09cf3a6c0d14128373a72925bda3d7de2616a5642804d9768c7d2f78c"
+      },
+      {
+        "name": "genai_config.json",
+        "size": 1948,
+        "sha256": "65710f7bcdb5577489a07712bc2d1046b75fa8be62c8184399d0a193e7774d8c"
+      },
+      {
+        "name": "model.onnx",
+        "size": 380021,
+        "sha256": "f986adce3700d0d2c0364fef798fd098d00d67ba6b6e51c638c14a84d5ab0830"
+      },
+      {
+        "name": "model.onnx.data",
+        "size": 293750272,
+        "sha256": "4223bd25db73e0552f9c663c7a269ed2a14843982c1f5d7f5a4400b17e93573a"
+      },
+      {
+        "name": "text-to-mermaid.json",
+        "size": 1114,
+        "sha256": "cafcc3c65c06aebb7421e351a07cb0cd158b0adf7d48bb2ce8fc58256b3f8ba0"
+      },
+      {
+        "name": "tokenizer.json",
+        "size": 2901790,
+        "sha256": "501a50ed4ea1688dae4efcdc9a14280935097cecb2b5e100ac83e087651be6e7"
+      },
+      {
+        "name": "tokenizer_config.json",
+        "size": 1511,
+        "sha256": "e4b16931f30e4a5871ffee926b444025c066f3a07c4fbace7cf5ce3df489386b"
+      }
+    ]
+  }
+}

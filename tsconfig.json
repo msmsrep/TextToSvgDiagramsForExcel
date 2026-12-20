@@ -11,10 +11,16 @@
             "office-js"
         ],
         "strict": true,
+        // models.json names the text model (textModelClient.ts).
+        "resolveJsonModule": true,
         "skipLibCheck": true,
         "noEmit": true
     },
     "include": [
         "src/**/*"
+    ],
+    // Checked with tsconfig.worker.json (WebWorker, ES2022).
+    "exclude": [
+        "src/taskpane/textModelWorker.ts"
     ]
 }

@@ -6,9 +6,10 @@
     "build": "node build.js",
     "build:dev": "node build.js dev",
     "build:engine": "node build.js engine",
+    "fetch-model": "node scripts/fetch-model.js",
     "watch": "node build.js watch",
     "dev-server": "node build.js serve",
-    "typecheck": "tsc && tsc -p test",
+    "typecheck": "tsc && tsc -p tsconfig.worker.json && tsc -p test",
     "test": "vitest run",
     "test:watch": "vitest",
     "version": "node scripts/sync-version.js && git add manifest.xml Installer/TextToSvgDiagramsForExcel.iss desktop/src/TextToSvgDiagramsForExcel.Desktop/TextToSvgDiagramsForExcel.Desktop.csproj desktop/package/Package.appxmanifest",
@@ -26,6 +27,8 @@
     "vitest": "^5.0.5"
   },
   "dependencies": {
-    "mermaid": "^11.0.0"
+    "@huggingface/tokenizers": "^0.2.0",
+    "mermaid": "^11.0.0",
+    "onnxruntime-web": "^1.31.1"
   }
 }

@@ -1,5 +1,6 @@
 // @vitest-environment node
 import { spawnSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -90,11 +91,69 @@ describe("scripts/sync-version.js", () => {
   });
 });
 
+describe("scripts/fetch-model.js", () => {
+  /** A project with a two-file model in `source/m1`, recorded in models.json. */
+  function modelFixture() {
+    const dir = fixture(["scripts/fetch-model.js"]);
+    fs.writeFileSync(path.join(dir, "models.json"), "{}\n");
+    const source = path.join(dir, "source", "m1");
+    fs.mkdirSync(source, { recursive: true });
+    fs.writeFileSync(path.join(source, "genai_config.json"), '{"model":{}}');
+    fs.writeFileSync(path.join(source, "model.onnx"), "weights");
+    expect(run(dir, "scripts/fetch-model.js", "--write-manifest", source).status).toBe(0);
+    return { dir, source };
+  }
+
+  it("records the model's files with their size and SHA-256", () => {
+    const { dir } = modelFixture();
+    expect(JSON.parse(read(dir, "models.json")).textModel).toEqual({
+      name: "m1",
+      release: "model-m1",
+      files: [
+        { name: "genai_config.json", size: 12, sha256: expect.stringMatching(/^[0-9a-f]{64}$/) },
+        { name: "model.onnx", size: 7, sha256: createHash("sha256").update("weights").digest("hex") },
+      ],
+    });
+  });
+
+  it("puts the files in desktop/models/<name> and skips them once they are there", () => {
+    const { dir, source } = modelFixture();
+
+    const first = run(dir, "scripts/fetch-model.js", "--from", source);
+    expect(first.status, first.stderr).toBe(0);
+    expect(read(dir, "desktop/models/m1/model.onnx")).toBe("weights");
+    expect(first.stdout).toContain("model.onnx: ok");
+
+    const second = run(dir, "scripts/fetch-model.js", "--from", source);
+    expect(second.status, second.stderr).toBe(0);
+    expect(second.stdout).toContain("model.onnx: up to date");
+  });
+
+  it("replaces a file that does not match models.json", () => {
+    const { dir, source } = modelFixture();
+    fs.mkdirSync(path.join(dir, "desktop/models/m1"), { recursive: true });
+    fs.writeFileSync(path.join(dir, "desktop/models/m1/model.onnx"), "old weights");
+
+    expect(run(dir, "scripts/fetch-model.js", "--from", source).status).toBe(0);
+    expect(read(dir, "desktop/models/m1/model.onnx")).toBe("weights");
+  });
+
+  it("fails on a file that does not match, leaving nothing under its name", () => {
+    const { dir, source } = modelFixture();
+    fs.writeFileSync(path.join(source, "model.onnx"), "changed");
+
+    const result = run(dir, "scripts/fetch-model.js", "--from", source, "--out", "out");
+    expect(result.status).not.toBe(0);
+    expect(result.stderr).toContain("model.onnx: size or SHA-256 does not match models.json");
+    expect(fs.readdirSync(path.join(dir, "out"))).toEqual(["genai_config.json"]);
+  });
+});
+
 describe("build.js", () => {
   const BUILD_TIMEOUT = 120_000;
 
   function buildFixture() {
-    const dir = fixture(["build.js", "manifest.xml", "assets", "src/taskpane", "src/core"]);
+    const dir = fixture(["build.js", "manifest.xml", "models.json", "assets", "src/taskpane", "src/core"]);
     // Resolve esbuild and the bundled packages from the repo.
     fs.symlinkSync(path.join(REPO, "node_modules"), path.join(dir, "node_modules"), "junction");
     return dir;
@@ -102,7 +161,10 @@ describe("build.js", () => {
 
   function expectDistFiles(dir: string) {
     const dist = path.join(dir, "dist");
-    for (const f of ["taskpane.html", "taskpane.css", "taskpane.js", "taskpane.js.map", "manifest.xml"]) {
+    const files = ["taskpane.html", "taskpane.css", "taskpane.js", "taskpane.js.map", "manifest.xml",
+      // The text model's worker and ONNX Runtime Web's WASM, which it loads from beside itself.
+      "textModelWorker.js", "ort-wasm-simd-threaded.asyncify.wasm", "ort-wasm-simd-threaded.asyncify.mjs"];
+    for (const f of files) {
       expect(fs.existsSync(path.join(dist, f)), f).toBe(true);
     }
     expect(fs.readdirSync(path.join(dist, "assets")).sort()).toEqual(

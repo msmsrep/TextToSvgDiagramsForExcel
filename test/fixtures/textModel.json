@@ -1,0 +1,163 @@
+{
+  "_comment": "Shared by src/core/textModel.ts (test/textModel.test.ts) and the desktop app's TextToSvgDiagramsForExcel.Generation (TextModelFixtureTests.cs), so the add-in and the desktop app read the model's answers the same way.",
+  "extractCode": [
+    [
+      "Here:\n```mermaid\nflowchart TD\n  A-->B\n```\nDone.",
+      "flowchart TD\n  A-->B"
+    ],
+    [
+      "```\nsequenceDiagram\n  A->>B: hi\n```",
+      "sequenceDiagram\n  A->>B: hi"
+    ],
+    [
+      "```mermaid\nflowchart TD\n  A-->B",
+      "flowchart TD\n  A-->B"
+    ],
+    [
+      "Sure.\nflowchart TD\n  A-->B",
+      "flowchart TD\n  A-->B"
+    ],
+    [
+      "```mermaid",
+      ""
+    ],
+    [
+      "no code at all",
+      "no code at all"
+    ]
+  ],
+  "isComplete": [
+    [
+      "```mermaid\nA",
+      false
+    ],
+    [
+      "```mermaid\nA\n```",
+      true
+    ],
+    [
+      "no code",
+      false
+    ]
+  ],
+  "kindOf": [
+    [
+      "flowchart TD\n A-->B",
+      "flowchart"
+    ],
+    [
+      "graph LR\n A-->B",
+      "flowchart"
+    ],
+    [
+      "  sequenceDiagram\n A->>B: x",
+      "sequence"
+    ],
+    [
+      "gantt\n title x",
+      "gantt"
+    ],
+    [
+      "pie\n \"a\": 1",
+      null
+    ],
+    [
+      "",
+      null
+    ]
+  ],
+  "matchesKind": [
+    [
+      "flowchart",
+      "flowchart-v2",
+      true
+    ],
+    [
+      "flowchart",
+      "sequence",
+      false
+    ],
+    [
+      "sequence",
+      "sequence",
+      true
+    ],
+    [
+      "gantt",
+      "gantt",
+      true
+    ],
+    [
+      "gantt",
+      "flowchart",
+      false
+    ],
+    [
+      "auto",
+      "pie",
+      true
+    ]
+  ],
+  "tidy": [
+    [
+      "sequenceDiagram\n    participant P asプリントサーバー",
+      "sequenceDiagram\n    participant P as プリントサーバー"
+    ],
+    [
+      "sequenceDiagram\n    actor U as利用者",
+      "sequenceDiagram\n    actor U as 利用者"
+    ],
+    [
+      "sequenceDiagram\n    participant S as Assistant",
+      "sequenceDiagram\n    participant S as Assistant"
+    ],
+    [
+      "sequenceDiagram\n    participant assets",
+      "sequenceDiagram\n    participant assets"
+    ],
+    [
+      "sequenceDiagram\n    A->>B: x\n    B->>B: 保存する\n    B-->>A: y",
+      "sequenceDiagram\n    A->>B: x\n    B-->>A: y"
+    ],
+    [
+      "sequenceDiagram\n    alt ok\n        S-->>S: 記録\n        S-->>U: 完了\n    end",
+      "sequenceDiagram\n    alt ok\n        S-->>U: 完了\n    end"
+    ],
+    [
+      "flowchart TD\n    A[\"as手順\"] --> A\n\n    B --> C   ",
+      "flowchart TD\n    A[\"as手順\"] --> A\n    B --> C"
+    ],
+    [
+      "",
+      ""
+    ]
+  ],
+  "tunedRequest": [
+    [
+      "手順",
+      "auto",
+      "手順"
+    ],
+    [
+      "手順",
+      "flowchart",
+      "手順\n\n(Use a flowchart.)"
+    ],
+    [
+      "手順",
+      "sequence",
+      "手順\n\n(Use a sequenceDiagram.)"
+    ],
+    [
+      "手順",
+      "gantt",
+      "手順\n\n(Use a gantt chart.)"
+    ]
+  ],
+  "chatPrompt": [
+    [
+      "手順",
+      "<|im_start|>user\n手順<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n"
+    ]
+  ]
+}

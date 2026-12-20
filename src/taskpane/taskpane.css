@@ -250,6 +250,51 @@ button {
   padding: 0 8px;
 }
 
+/* ── Diagram from text (ribbon: From text) ── */
+#from-text {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex-shrink: 0;
+  padding: 8px;
+  border: 1px solid var(--color-border);
+  border-radius: 4px;
+}
+#from-text[hidden] {
+  display: none;
+}
+/* Plain text, unlike the code editor's textarea. */
+#from-text-input {
+  height: 80px;
+  font-family: inherit;
+}
+#from-text-hint {
+  color: var(--color-muted);
+  font-size: 12px;
+}
+.from-text-row,
+#from-text-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+#from-text-status {
+  font-size: 12px;
+}
+#from-text-status[hidden],
+#from-text-ai-option[hidden] {
+  display: none;
+}
+#from-text-status-text {
+  flex: 1 1 160px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+#from-text-status.error {
+  color: var(--color-error);
+}
+
 /* ── Confirmation before loading a diagram over edited code ── */
 #load-confirm {
   display: flex;

@@ -53,6 +53,20 @@ const EN = {
   insertedShapeUnknown: "Could not identify the inserted shape.",
   selectCellRange: "Select a cell range on the sheet.",
   selectionTooManyRows: "The selection has more than {max} rows.",
+  fromTextTitle: "Diagram from text",
+  fromTextHint: "Write steps (one per line or sentence), arrows (A -> B), an indented list, or messages (A -> B: message).",
+  fromTextKind: "Diagram",
+  fromTextAuto: "Auto",
+  buttonCreate: "Create",
+  buttonClose: "Close",
+  buttonCancel: "Cancel",
+  fromTextUseAi: "Use AI (runs in this browser)",
+  fromTextHintAi: "Write what the diagram should show in plain sentences: steps and branches, who sends what to whom, or tasks with dates. A small AI model in this browser makes the diagram; nothing is sent anywhere.",
+  aiDownloadConfirm: "The AI model ({size} MB) is downloaded once from this add-in's site and kept in this browser. Your text is never sent.",
+  aiDownloading: "Downloading the AI model... {percent}%",
+  aiGenerating: "Creating with AI...",
+  aiError: "AI could not create a diagram: {message}",
+  aiNoCode: "The answer had no Mermaid code.",
 };
 
 export type MessageId = keyof typeof EN;
@@ -105,6 +119,20 @@ const JA: Record<MessageId, string> = {
   insertedShapeUnknown: "挿入した図形を特定できませんでした。",
   selectCellRange: "シートでセル範囲を選択してください。",
   selectionTooManyRows: "選択範囲が {max} 行を超えています。",
+  fromTextTitle: "文章から図を作成",
+  fromTextHint: "手順（1 行か 1 文ごと）、矢印（A → B）、字下げした箇条書き、メッセージ（AがBに〇〇する、A → B: メッセージ）を図にします。",
+  fromTextKind: "図の種類",
+  fromTextAuto: "自動",
+  buttonCreate: "作成",
+  buttonClose: "閉じる",
+  buttonCancel: "キャンセル",
+  fromTextUseAi: "AI で作る（このブラウザーの中で動きます）",
+  fromTextHintAi: "図にしたい内容を普通の文章で書いてください。手順と分岐、誰が誰に何を送るか、日付つきの作業などを図にします。このブラウザーの中の小さな AI が作り、外へは何も送りません。",
+  aiDownloadConfirm: "AI のモデル（{size} MB）を、このアドインのサイトから一度だけダウンロードし、このブラウザーに保存します。入力した文章は送信しません。",
+  aiDownloading: "AI のモデルをダウンロード中... {percent}%",
+  aiGenerating: "AI で作成中...",
+  aiError: "AI で作れませんでした: {message}",
+  aiNoCode: "答えに Mermaid のコードがありませんでした。",
 };
 
 export const MESSAGES: Record<Locale, Record<MessageId, string>> = { en: EN, ja: JA };

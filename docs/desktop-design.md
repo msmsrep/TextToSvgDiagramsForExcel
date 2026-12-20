@@ -753,6 +753,33 @@ Foundry Local や Ollama は localhost にサーバーを立てるため使わ�
 
 ### 14.7 未決定
 
-- モデルの配り方（MSIX に同梱する／利用者がフォルダを指定する／同意を得てダウンロードする）。ダウンロードにする場合はプライバシーポリシーと審査用メモを直す。
+- ~~モデルの配り方~~ 2026-12-20 に決めた: MSIX とインストーラに同梱する。アドイン版は同じモデルを GitHub Pages から読み込む（§14.8）。
 - CPU 版か DirectML 版か。使うモデルは 2026-11-19 に、学習済みの Qwen3.5-0.8B（`mermaid-0.8b-jaen4-qat128`、int4 CPU 版で 284MB、Apache 2.0）に決めた（§14.5）。汎用の 2B・4B は使わない。
 - 画面（ダイアログに「AI で作成」を足し、生成中の進み具合と取り消しを出す）。
+
+### 14.8 アドイン（ブラウザ）で動かす
+
+2026-12-20 に、同じモデル（`mermaid-0.8b-jaen4-qat128`）を onnxruntime-web 1.31.1 で動かせるかを確かめた。検証のスクリプトは `desktop/out/web-spike/`（コミットしない）。文章は「注文を受けたら在庫を確認し、在庫があれば発送する。なければ取り寄せる。」、greedy、50 トークン。
+
+| 実行環境 | 1 トークン | ネイティブ版と同じトークン |
+|---|---|---|
+| ONNX Runtime GenAI 0.19.0（ネイティブ、CPU） | 10 ms | — |
+| onnxruntime-node 1.31.1（CPU） | 18 ms | 50/50 |
+| onnxruntime-web（WASM、1 スレッド） | 1,153 ms | 50/50 |
+| onnxruntime-web（WASM、4 スレッド） | 314 ms | 50/50 |
+| onnxruntime-web（WebGPU、状態を CPU に戻す） | 132 ms | 32/50 |
+| onnxruntime-web（WebGPU、状態を GPU に置いたまま） | 23 ms | 32/50 |
+
+- Qwen3.5 用の contrib 演算（`LinearAttention`、`CausalConvWithState`、`GatedRMSNorm`、`MRotaryEmbedding` など）は、WASM にも WebGPU にも実装がある。モデルを作り直す必要はない。
+- WebGPU の答えは 33 トークン目から変わった（「発送」→「発送する」）。GPU の計算の誤差によるもので、図としては正しい。評価の 100 件で差を測る。
+- 状態（KV、conv、recurrent）は `preferredOutputLocation: "gpu-buffer"` で GPU に置いたまま次の計算に渡す。CPU に戻すと 6 倍遅い。
+- WASM は遅すぎる（200 トークンで 4 分）。GitHub Pages は COOP/COEP を付けられず、複数スレッドも使えない。アドインの AI は WebGPU があるときだけ出し、ないときはルールだけにする。
+- `ort.webgpu` の bundle の WASM 側には `GatherBlockQuantized` がない。WebGPU で作れないときに WASM へ落とす作りにはしない。
+- トークナイザーは transformers.js（`@huggingface/transformers` 4.3.2）の `PreTrainedTokenizer` でも、その中身だけの `@huggingface/tokenizers` 0.2.0 の `Tokenizer` でも、`tokenizer.json` と `tokenizer_config.json` を渡せば、プロンプトと 4 つの例文（日本語、英語、日付、絵文字・丸数字）でネイティブ版と同じトークン列になった。アドインには小さい `@huggingface/tokenizers` を使う。
+
+アドインへの組み込み（仕様は specification.md §4.14）:
+- 手順と作り直しは `src/core/textModel.ts` に移し、C# と同じ試験データ（`test/fixtures/textModel.json`）を両方のテストで読む。モデルは Web Worker（`src/taskpane/textModelWorker.ts`）で動かし、作業ウィンドウを止めない。
+- Cache Storage には、約 290MB の項目を入れられなかった（`Cache.put` が「Unexpected internal error」。260MB までは入る。Claude のアプリの Chromium で確認）。`model.onnx.data`（294MB）は 64MiB ずつに分けて保存する。
+- 2 回目以降はキャッシュから読み、セッションの作成に約 1.6 秒。生成はフローチャート・シーケンス・ガントとも 1〜4 秒（同じ GPU）。
+- 配布: モデルは GitHub Pages に置く。Pages の帯域の目安は月 100GB で、1 人あたり 1 回約 300MB なので、月に数百人の初回ダウンロードで目安に届く。利用が増えたら、置き場所（Release のファイルを直接読むなど。CORS の確認が要る）を考え直す。
+

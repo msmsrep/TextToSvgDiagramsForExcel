@@ -18,6 +18,7 @@ KEY FEATURES
 • Five ways to insert: PNG / JPEG / SVG / SVG for shape conversion / Excel shapes (flowcharts become editable shapes and connectors)
 • Edit inserted diagrams again: select one on the sheet to load it, then replace it in the same place, with the same name and size
 • Build diagrams from the selected cells: flowcharts (parent, child), Gantt charts (task, start, end or days) and pie charts (label, value)
+• Build diagrams from plain text: a small AI model on your PC turns steps, exchanges or dated tasks into a flowchart, sequence diagram or Gantt chart
 • Nine templates: flowchart, sequence, class, state, entity relationship, Gantt, pie, mindmap and timeline
 • Choose the output size as a percentage or a width in points; save image files or copy to the clipboard
 • Open and save .mmd files
@@ -25,7 +26,7 @@ KEY FEATURES
 • English and Japanese user interface
 
 PRIVACY
-Diagrams are drawn entirely on your PC. Your code and cell values are never sent anywhere, and the app works offline.
+Diagrams are drawn entirely on your PC, and the AI model for diagrams from text runs on your PC too. Your text, code and cell values are never sent anywhere, and the app works offline.
 
 WORKS WITH THE ADD-IN
 The app is compatible with the Office add-in of the same name: diagrams inserted with either one can be loaded and replaced with the other.
@@ -51,6 +52,7 @@ Live preview next to the Mermaid code as you type
 Insert as PNG, JPEG or SVG images, or as shapes you can edit in Excel
 Select an inserted diagram to load its code and replace it in the same place and size
 Build flowcharts, Gantt charts and pie charts from the selected cells
+Turn plain text into a diagram with a small AI model that runs on your PC
 Nine templates, including flowchart and sequence diagram
 Highlights the line of a syntax error and jumps to it
 Output size as a percentage or a width; save to a file or copy to the clipboard

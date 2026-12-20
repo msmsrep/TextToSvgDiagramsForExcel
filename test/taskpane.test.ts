@@ -3,6 +3,7 @@ import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { DiagramItem } from "../src/taskpane/excelShapes";
 import { TEMPLATES } from "../src/core/templates";
+import { textToMermaid } from "../src/core/textToMermaid";
 import { MESSAGES } from "../src/core/messages";
 
 const m = vi.hoisted(() => ({
@@ -21,6 +22,12 @@ const m = vi.hoisted(() => ({
   toOfficeSvg: vi.fn(),
   extractFlowchart: vi.fn(),
   readSelection: vi.fn(),
+  parseMermaid: vi.fn(),
+  isTextModelSupported: vi.fn(),
+  modelIsDownloaded: vi.fn(),
+  modelLoad: vi.fn(),
+  modelComplete: vi.fn(),
+  modelCancel: vi.fn(),
 }));
 
 vi.mock("../src/taskpane/excelShapes", () => ({
@@ -38,7 +45,22 @@ vi.mock("../src/core/render", () => ({
   initMermaid: m.initMermaid,
   renderMermaid: m.renderMermaid,
   getFlowchartData: m.getFlowchartData,
+  parseMermaid: m.parseMermaid,
 }));
+vi.mock("../src/taskpane/textModelClient", async (importOriginal) => {
+  const { CanceledError } = await importOriginal<typeof import("../src/taskpane/textModelClient")>();
+  return {
+    CanceledError,
+    isTextModelSupported: m.isTextModelSupported,
+    textModelSize: () => 297_000_000,
+    BrowserTextModel: class {
+      isDownloaded = m.modelIsDownloaded;
+      load = m.modelLoad;
+      complete = m.modelComplete;
+      cancel = m.modelCancel;
+    },
+  };
+});
 vi.mock("../src/core/officeSvg", () => ({ toOfficeSvg: m.toOfficeSvg }));
 vi.mock("../src/core/flowchartModel", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../src/core/flowchartModel")>()),
@@ -172,6 +194,9 @@ beforeEach(() => {
   m.toOfficeSvg.mockReturnValue(OFFICE_SVG);
   m.getFlowchartData.mockResolvedValue(FLOW_DATA);
   m.extractFlowchart.mockReturnValue(SHAPE_MODEL);
+  // Without WebGPU, as in most tests: From text uses the rules.
+  m.isTextModelSupported.mockResolvedValue(false);
+  localStorage.clear();
 
   downloads = [];
   commands = new Map();
@@ -737,6 +762,272 @@ describe("code from selected cells (ribbon)", () => {
 
     expect(errorText()).toBe("Generate error: Select a cell range on the sheet.");
     expect(input().value).toBe("mine");
+  });
+});
+
+describe("diagram from text (ribbon)", () => {
+  const panel = () => $<HTMLElement>("from-text");
+  const textInput = () => $<HTMLTextAreaElement>("from-text-input");
+  const kindSelect = () => $<HTMLSelectElement>("from-text-kind");
+  const createBtn = () => $<HTMLButtonElement>("from-text-create");
+
+  function typeText(text: string) {
+    textInput().value = text;
+    textInput().dispatchEvent(new Event("input"));
+  }
+
+  function pressKey(key: string, init: KeyboardEventInit = {}) {
+    textInput().dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true, ...init }));
+  }
+
+  beforeEach(async () => {
+    m.listDiagrams.mockResolvedValue(DIAGRAMS);
+    await start();
+  });
+
+  it("is hidden until the ribbon command shows it, with the text box focused", async () => {
+    expect(panel().hidden).toBe(true);
+    await runCommand("fromText");
+
+    expect(panel().hidden).toBe(false);
+    expect(document.activeElement).toBe(textInput());
+    expect(showAsTaskpane).toHaveBeenCalled();
+  });
+
+  it("enables Create only when there is text", async () => {
+    await runCommand("fromText");
+    expect(createBtn().disabled).toBe(true);
+    typeText("  ");
+    expect(createBtn().disabled).toBe(true);
+    typeText("A -> B");
+    expect(createBtn().disabled).toBe(false);
+  });
+
+  it("puts the code for the text in the input as a new diagram, renders it and closes", async () => {
+    selectDiagram("id-1");
+    await flush();
+    await runCommand("fromText");
+    typeText("Order -> Pay -> Ship");
+    m.renderMermaid.mockClear();
+    await click(createBtn());
+
+    const code = textToMermaid("Order -> Pay -> Ship");
+    expect(input().value).toBe(code);
+    expect(m.renderMermaid).toHaveBeenCalledWith(code);
+    expect(diagramSelect().value).toBe("");
+    expect(panel().hidden).toBe(true);
+  });
+
+  it("makes the chosen diagram type", async () => {
+    await runCommand("fromText");
+    typeText("Client -> Server: request");
+    kindSelect().value = "sequence";
+    await click(createBtn());
+
+    expect(input().value).toBe(textToMermaid("Client -> Server: request", "sequence"));
+  });
+
+  it("creates with Ctrl+Enter and closes with Escape", async () => {
+    await runCommand("fromText");
+    typeText("A -> B");
+    pressKey("Enter", { ctrlKey: true });
+    await flush();
+    expect(input().value).toBe(textToMermaid("A -> B"));
+    expect(panel().hidden).toBe(true);
+
+    await runCommand("fromText");
+    pressKey("Escape");
+    expect(panel().hidden).toBe(true);
+  });
+
+  it("keeps the text for the next time", async () => {
+    await runCommand("fromText");
+    typeText("A -> B");
+    await click(createBtn());
+    await runCommand("fromText");
+
+    expect(textInput().value).toBe("A -> B");
+  });
+
+  it("reports text it cannot turn into the chosen type and leaves the code alone", async () => {
+    type("mine");
+    await runCommand("fromText");
+    typeText("just a sentence");
+    kindSelect().value = "sequence";
+    await click(createBtn());
+
+    expect(errorText()).toMatch(/^Generate error: Line 1: /);
+    expect(input().value).toBe("mine");
+    expect(panel().hidden).toBe(false);
+  });
+});
+
+describe("diagram from text with AI", () => {
+  const panel = () => $<HTMLElement>("from-text");
+  const textInput = () => $<HTMLTextAreaElement>("from-text-input");
+  const kindSelect = () => $<HTMLSelectElement>("from-text-kind");
+  const createBtn = () => $<HTMLButtonElement>("from-text-create");
+  const aiOption = () => $<HTMLElement>("from-text-ai-option");
+  const aiBox = () => $<HTMLInputElement>("from-text-ai");
+  const status = () => $<HTMLElement>("from-text-status");
+  const statusText = () => $<HTMLElement>("from-text-status-text").textContent;
+  const downloadBtn = () => $<HTMLButtonElement>("from-text-download");
+  const cancelBtn = () => $<HTMLButtonElement>("from-text-cancel");
+  const ganttOption = () => kindSelect().querySelector<HTMLOptionElement>('option[value="gantt"]')!;
+  const FLOW = "flowchart TD\n    A --> B";
+  const block = (code: string) => "```mermaid\n" + code + "\n```";
+
+  function typeText(text: string) {
+    textInput().value = text;
+    textInput().dispatchEvent(new Event("input"));
+  }
+
+  beforeEach(() => {
+    m.isTextModelSupported.mockResolvedValue(true);
+    m.modelIsDownloaded.mockResolvedValue(true);
+    m.modelLoad.mockResolvedValue(undefined);
+    m.modelComplete.mockResolvedValue(block(FLOW));
+    m.parseMermaid.mockResolvedValue("flowchart-v2");
+  });
+
+  it("is offered, on by default, only where the model can run", async () => {
+    m.isTextModelSupported.mockResolvedValue(false);
+    await start();
+    expect(aiOption().hidden).toBe(true);
+    expect(ganttOption().hidden).toBe(true);
+
+    m.isTextModelSupported.mockResolvedValue(true);
+    await start();
+    expect(aiOption().hidden).toBe(false);
+    expect(aiBox().checked).toBe(true);
+    expect(ganttOption().hidden).toBe(false);
+    expect($("from-text-hint").textContent).toBe(MESSAGES.en.fromTextHintAi);
+  });
+
+  it("remembers turning it off, which brings back the rules and their kinds", async () => {
+    await start();
+    await runCommand("fromText");
+    kindSelect().value = "gantt";
+    aiBox().checked = false;
+    aiBox().dispatchEvent(new Event("change"));
+
+    expect(ganttOption().hidden).toBe(true);
+    expect(kindSelect().value).toBe("auto");
+    expect($("from-text-hint").textContent).toBe(MESSAGES.en.fromTextHint);
+
+    await start();
+    expect(aiBox().checked).toBe(false);
+    typeText("A -> B");
+    await click(createBtn());
+    expect(m.modelComplete).not.toHaveBeenCalled();
+    expect(input().value).toBe(textToMermaid("A -> B"));
+  });
+
+  it("puts the model's code in the input as a new diagram and closes", async () => {
+    await start();
+    await runCommand("fromText");
+    typeText("注文を受けて発送する");
+    kindSelect().value = "gantt";
+    m.parseMermaid.mockResolvedValue("gantt");
+    m.modelComplete.mockResolvedValue(block("gantt\n    a :2026-01-01, 1d"));
+    await click(createBtn());
+
+    expect(m.modelComplete).toHaveBeenCalledWith(
+      expect.stringContaining("注文を受けて発送する\n\n(Use a gantt chart.)"),
+      { maxTokens: 768, temperature: 0 },
+    );
+    expect(input().value).toBe("gantt\n    a :2026-01-01, 1d");
+    expect(m.renderMermaid).toHaveBeenLastCalledWith("gantt\n    a :2026-01-01, 1d");
+    expect(panel().hidden).toBe(true);
+    expect(status().hidden).toBe(true);
+  });
+
+  it("asks before the first download and downloads only when told to", async () => {
+    m.modelIsDownloaded.mockResolvedValue(false);
+    await start();
+    await runCommand("fromText");
+    typeText("A then B");
+    await click(createBtn());
+
+    expect(statusText()).toBe(MESSAGES.en.aiDownloadConfirm.replace("{size}", "297"));
+    expect(downloadBtn().hidden).toBe(false);
+    expect(m.modelLoad).not.toHaveBeenCalled();
+
+    m.modelLoad.mockImplementation(async (onProgress: (l: number, t: number) => void) => onProgress(50, 200));
+    await click(downloadBtn());
+    expect(m.modelLoad).toHaveBeenCalled();
+    expect(input().value).toBe(FLOW);
+  });
+
+  it("shows the progress, keeps the text as it is meanwhile and can be canceled", async () => {
+    await start();
+    await runCommand("fromText");
+    typeText("A then B");
+    let reject!: (e: Error) => void;
+    m.modelLoad.mockImplementation((onProgress: (l: number, t: number) => void) => {
+      onProgress(1, 4);
+      return new Promise((_, r) => (reject = r));
+    });
+    m.modelCancel.mockImplementation(async () => {
+      const { CanceledError } = await import("../src/taskpane/textModelClient");
+      reject(new CanceledError());
+    });
+    type("mine");
+    void click(createBtn());
+    await flush();
+
+    expect(statusText()).toBe(MESSAGES.en.aiDownloading.replace("{percent}", "25"));
+    expect(cancelBtn().hidden).toBe(false);
+    expect(textInput().readOnly).toBe(true);
+    expect(createBtn().disabled).toBe(true);
+
+    await click(cancelBtn());
+    await flush();
+    expect(status().hidden).toBe(true);
+    expect(textInput().readOnly).toBe(false);
+    expect(createBtn().disabled).toBe(false);
+    expect(input().value).toBe("mine");
+    expect(panel().hidden).toBe(false);
+  });
+
+  it("puts in code mermaid cannot read, so the editor shows the error", async () => {
+    await start();
+    await runCommand("fromText");
+    typeText("A then B");
+    m.parseMermaid.mockRejectedValue(new Error("Parse error"));
+    m.modelComplete.mockResolvedValue(block("flowchart TD\n    A -->"));
+    await click(createBtn());
+
+    expect(m.modelComplete).toHaveBeenCalledTimes(3);
+    expect(input().value).toBe("flowchart TD\n    A -->");
+    expect(panel().hidden).toBe(true);
+  });
+
+  it("reports a failure of the model and keeps the panel", async () => {
+    await start();
+    await runCommand("fromText");
+    typeText("A then B");
+    m.modelLoad.mockRejectedValue(new Error("no available backend"));
+    type("mine");
+    await click(createBtn());
+
+    expect(statusText()).toBe(MESSAGES.en.aiError.replace("{message}", "no available backend"));
+    expect(status().classList.contains("error")).toBe(true);
+    expect(input().value).toBe("mine");
+    expect(panel().hidden).toBe(false);
+  });
+
+  it("stops the model when the panel is closed", async () => {
+    await start();
+    await runCommand("fromText");
+    typeText("A then B");
+    m.modelLoad.mockReturnValue(new Promise(() => {}));
+    void click(createBtn());
+    await flush();
+    $<HTMLButtonElement>("from-text-close").click();
+
+    expect(m.modelCancel).toHaveBeenCalled();
+    expect(panel().hidden).toBe(true);
   });
 });
 

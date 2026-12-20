@@ -15,6 +15,8 @@ const PORT = 3000;
 
 const DEV_BASE_URL = "https://localhost:3000";
 const PROD_BASE_URL = "https://msmsrep.github.io/TextToSvgDiagramsForExcel/dist";
+// The WASM build that onnxruntime-web/webgpu loads, and its loader.
+const ORT_FILES = ["ort-wasm-simd-threaded.asyncify.wasm", "ort-wasm-simd-threaded.asyncify.mjs"];
 
 // ── 静的ファイルのコピー ───────────────────────────────────────────────────────
 function copyStatics() {
@@ -31,6 +33,39 @@ function copyStatics() {
   fs.mkdirSync(dstAssets, { recursive: true });
   for (const f of fs.readdirSync(srcAssets)) {
     fs.copyFileSync(path.join(srcAssets, f), path.join(dstAssets, f));
+  }
+
+  // ONNX Runtime Web's WASM for the text model's worker (textModelWorker.ts
+  // looks for it next to its script).
+  const ortDist = path.join(ROOT, "node_modules", "onnxruntime-web", "dist");
+  for (const f of ORT_FILES) {
+    fs.copyFileSync(path.join(ortDist, f), path.join(DIST, f));
+  }
+}
+
+// ── 文章から図を作るモデル（開発用） ──────────────────────────────────────────
+/**
+ * Links the local model (npm run fetch-model) into dist/models/<name> for the
+ * development server. The production site gets it from the GitHub Release
+ * (.github/workflows/pages.yml), so `build` leaves it out.
+ */
+function linkModel() {
+  const { name, files } = JSON.parse(fs.readFileSync(path.join(ROOT, "models.json"), "utf8")).textModel;
+  const src = path.join(ROOT, "desktop", "models", name);
+  if (!fs.existsSync(src)) {
+    console.log(`  (No local model ${name}: From text has no AI. Run "npm run fetch-model".)`);
+    return;
+  }
+  const dst = path.join(DIST, "models", name);
+  fs.mkdirSync(dst, { recursive: true });
+  for (const { name: file } of files) {
+    const to = path.join(dst, file);
+    if (fs.existsSync(to)) continue;
+    try {
+      fs.linkSync(path.join(src, file), to);
+    } catch {
+      fs.copyFileSync(path.join(src, file), to);
+    }
   }
 }
 
@@ -55,6 +90,19 @@ const BUNDLE = {
   sourcemap: true,
 };
 
+/**
+ * The text model's worker: an ES module (it is started with type "module"),
+ * and it runs only where WebGPU is, so newer syntax is fine.
+ * @type {import('esbuild').BuildOptions}
+ */
+const WORKER_BUNDLE = {
+  ...BUNDLE,
+  entryPoints: [path.join(ROOT, "src/taskpane/textModelWorker.ts")],
+  outfile: path.join(DIST, "textModelWorker.js"),
+  format: "esm",
+  target: "es2022",
+};
+
 /** @type {import('esbuild').BuildOptions} */
 const ENGINE_BUNDLE = {
   ...BUNDLE,
@@ -72,15 +120,20 @@ const ENGINE_BUNDLE = {
  */
 async function buildOnce(baseUrl) {
   copyManifest(baseUrl);
-  await esbuild.build(BUNDLE);
+  if (baseUrl === DEV_BASE_URL) {
+    linkModel();
+  }
+  await Promise.all([esbuild.build(BUNDLE), esbuild.build(WORKER_BUNDLE)]);
   console.log("  Build done -> dist/");
 }
 
 /** ファイル監視モード */
 async function watch() {
   copyManifest(DEV_BASE_URL);
-  const ctx = await esbuild.context({ ...BUNDLE, sourcemap: "inline" });
-  await ctx.watch();
+  linkModel();
+  for (const options of [BUNDLE, WORKER_BUNDLE]) {
+    await (await esbuild.context({ ...options, sourcemap: "inline" })).watch();
+  }
   console.log("  Watching for changes (Ctrl+C to stop)");
 }
 
@@ -102,6 +155,9 @@ async function serve() {
     process.exit(1);
   }
 
+  linkModel();
+  // The worker is rebuilt into dist/, which the server serves.
+  await (await esbuild.context(WORKER_BUNDLE)).watch();
   const ctx = await esbuild.context(BUNDLE);
   await ctx.serve({
     servedir: DIST,

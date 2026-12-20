@@ -1,0 +1,17 @@
+{
+    // The text model's worker runs only where WebGPU is (Chromium, Safari 26),
+    // so it may use newer syntax and APIs (BigInt) than the task pane.
+    "extends": "./tsconfig.json",
+    "compilerOptions": {
+        "target": "ES2022",
+        "lib": [
+            "ES2022",
+            "WebWorker"
+        ],
+        "types": []
+    },
+    "include": [
+        "src/taskpane/textModelWorker.ts"
+    ],
+    "exclude": []
+}

@@ -675,6 +675,13 @@
               </p>
             </div>
             <div class="card">
+              <h3><span class="ja">文章から図を作成</span><span class="en">Diagrams from text</span></h3>
+              <p>
+                <span class="ja">手順ややり取りを普通の文章で書くと、ブラウザーの中で動く小さな AI がフローチャート・シーケンス図・ガントチャートにします（[Diagrams] → [From text]）。</span>
+                <span class="en">Describe steps or exchanges in plain sentences, and a small AI running in your browser turns them into a flowchart, sequence diagram or Gantt chart (Diagrams → From text).</span>
+              </p>
+            </div>
+            <div class="card">
               <h3><span class="ja">PNG / JPEG / SVG</span><span class="en">PNG / JPEG / SVG</span></h3>
               <p>
                 <span class="ja">形式を選んで挿入、またはファイルとしてダウンロードできます。</span>
@@ -1027,12 +1034,16 @@
               <span class="en">Cell values read to generate code from a table are used only to build the code inside the task pane.</span>
             </li>
             <li>
-              <span class="ja">通信はアドイン本体（HTML / JavaScript）をこのサイトから読み込むときだけで、ユーザーのデータは含みません。</span>
-              <span class="en">The only network traffic is loading the add-in itself (HTML / JavaScript) from this site, and it contains none of your data.</span>
+              <span class="ja">「From text」の AI はタスクペインの中で動き、入力した文章を送信しません。</span>
+              <span class="en">The AI in From text runs inside the task pane; the text you write is never sent.</span>
             </li>
             <li>
-              <span class="ja">Cookie、ローカルストレージ、トラッキング技術は使いません。</span>
-              <span class="en">No cookies, local storage or tracking technologies are used.</span>
+              <span class="ja">通信は、アドイン本体（HTML / JavaScript）と、初めて AI を使うときの AI のモデル（約300MB、確認のうえ）をこのサイトから読み込むときだけで、ユーザーのデータは含みません。</span>
+              <span class="en">The only network traffic is loading the add-in itself (HTML / JavaScript) and, the first time you use AI and after asking, its model (about 300 MB) from this site. It contains none of your data.</span>
+            </li>
+            <li>
+              <span class="ja">Cookie やトラッキング技術は使いません。ブラウザーに保存するのは、AI のモデルと、AI を使うかどうかの選択だけです。</span>
+              <span class="en">No cookies or tracking technologies are used. The browser keeps only the AI model and whether you chose to use AI.</span>
             </li>
           </ul>
           <p class="sub">

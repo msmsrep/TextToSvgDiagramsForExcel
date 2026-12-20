@@ -73,10 +73,12 @@ if (Test-Path $Out) {
 }
 New-Item -ItemType Directory -Force $Out | Out-Null
 
-# 1. The rendering engine (web/).
+# 1. The rendering engine (web/) and the model for From text (design section 14.7),
+#    fetched from its GitHub Release and checked against models.json.
 Push-Location $Root
 try {
     Invoke-Checked 'npm' @('run', 'build:engine')
+    Invoke-Checked 'npm' @('run', 'fetch-model')
 } finally {
     Pop-Location
 }
@@ -85,7 +87,11 @@ try {
 $folders = foreach ($a in $Arch) {
     $folder = Join-Path $Out $a
     Invoke-Checked 'dotnet' @('publish', $Project, '-c', $configuration, '-r', "win-$a", '--self-contained',
-        '-p:SkipEngineBuild=true', '-o', $folder)
+        '-p:SkipEngineBuild=true', '-p:IncludeTextModel=true', '-o', $folder)
+    # A package without the model would ship From text without its AI.
+    if (-not (Test-Path (Join-Path $folder 'models\text-to-mermaid\genai_config.json'))) {
+        throw "The model is missing from $folder (models\text-to-mermaid)."
+    }
     Copy-Item (Join-Path $PSScriptRoot 'Images') (Join-Path $folder 'Images') -Recurse -Force
     $folder
 }
