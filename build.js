@@ -10,6 +10,8 @@ const DIST = path.join(ROOT, "dist");
 // The desktop app (WPF) loads the engine from its web/ folder.
 const ENGINE_OUT = path.join(ROOT, "desktop/src/TextToSvgDiagramsForExcel.Desktop/web");
 const PORT = 3000;
+// Console output is in English: MSBuild (build:engine) reads it in the
+// system code page, which garbles UTF-8 Japanese.
 
 const DEV_BASE_URL = "https://localhost:3000";
 const PROD_BASE_URL = "https://msmsrep.github.io/TextToSvgDiagramsForExcel/dist";
@@ -71,7 +73,7 @@ const ENGINE_BUNDLE = {
 async function buildOnce(baseUrl) {
   copyManifest(baseUrl);
   await esbuild.build(BUNDLE);
-  console.log("  build 完了 → dist/");
+  console.log("  Build done -> dist/");
 }
 
 /** ファイル監視モード */
@@ -79,7 +81,7 @@ async function watch() {
   copyManifest(DEV_BASE_URL);
   const ctx = await esbuild.context({ ...BUNDLE, sourcemap: "inline" });
   await ctx.watch();
-  console.log("  watch モード開始 (Ctrl+C で停止)");
+  console.log("  Watching for changes (Ctrl+C to stop)");
 }
 
 /** esbuild の HTTPS 開発サーバ */
@@ -94,7 +96,7 @@ async function serve() {
     certs = require("office-addin-dev-certs/lib/defaults");
   } catch {
     console.error(
-      "\n  [エラー] HTTPS 証明書が見つかりません。先に以下を実行してください:",
+      "\n  [Error] No HTTPS certificate found. Run this first:",
     );
     console.error("  npx office-addin-dev-certs install\n");
     process.exit(1);
@@ -110,7 +112,7 @@ async function serve() {
   console.log(`\n  Text-to-SVG Diagrams for Excel:`);
   console.log(`  ${DEV_BASE_URL}/taskpane.html`);
   console.log(
-    `\n  Excel の [挿入] → [アドイン] → [アドインをアップロード] で manifest.xml を選択\n`,
+    `\n  In Excel, choose manifest.xml from Insert > Add-ins > Upload My Add-in\n`,
   );
 }
 
@@ -121,7 +123,7 @@ async function buildEngine() {
     fs.copyFileSync(path.join(ROOT, "src/engine", f), path.join(ENGINE_OUT, f));
   }
   await esbuild.build(ENGINE_BUNDLE);
-  console.log("  engine build 完了 → desktop/src/TextToSvgDiagramsForExcel.Desktop/web/");
+  console.log("  Engine build done -> desktop/src/TextToSvgDiagramsForExcel.Desktop/web/");
 }
 
 /** @type {Record<string, () => Promise<void>>} */

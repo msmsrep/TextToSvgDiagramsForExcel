@@ -335,7 +335,12 @@ public sealed class ExcelGateway : IExcelGateway
         return new Placement((double)target.Left, (double)target.Top, (string)target.Name);
     }
 
-    /// <summary>Marks the new diagram and, when replacing, deletes the old one and takes its name.</summary>
+    /// <summary>
+    /// Marks the new diagram and, when replacing, takes the old one's name and
+    /// deletes it. Deleting comes last: the callers delete the new diagram when
+    /// anything here fails, which must not leave the user with neither.
+    /// (Excel allows two shapes with one name, as the add-in relies on too.)
+    /// </summary>
     private static void Finish(ComScope s, dynamic shapes, dynamic diagram, Placement placement, string code, string? replaceId)
     {
         diagram.Left = placement.Left;
@@ -344,8 +349,8 @@ public sealed class ExcelGateway : IExcelGateway
         diagram.AlternativeText = code;
         if (replaceId is not null)
         {
-            FindShape(s, shapes, replaceId)?.Delete();
             diagram.Name = placement.Name;
+            FindShape(s, shapes, replaceId)?.Delete();
         }
     }
 
