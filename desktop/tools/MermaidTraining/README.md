@@ -12,6 +12,7 @@
 - `data/claude/*.txt`: Claude が書いた組（Git で管理する）。`check_pairs.py` で確かめて `desktop/out/train-data/claude.jsonl` にする。
 - `make_data.py`: 教師モデルに文章を書かせ、それを Mermaid にさせ、`mermaid.parse` で確かめた組だけを残す。
 - `seeds.ja.json`: `make_data.py` が使う題材・構造・書き方の候補。
+- `experiments/`: 試して採らなかった方法の道具（層を減らす `drop_layers.py`、層ごとに変換を変える `mix_models.py`、重みを平均する `average_models.py`）。今の手順では使わない。経緯は下の「試した結果」以降。
 - どちらも、評価用の `desktop/tools/TextToMermaidEval/cases.*.json`（日本語と英語）と同じ題材は避け、似た文章は落とす。
 
 ## Claude が書いた組
@@ -225,13 +226,13 @@ desktop/out/venv-train/Scripts/python -I desktop/tools/MermaidTraining/eval_merg
 - 「構造」は 142〜148 で、変換が粗いほど下がる（分岐が 1 つ足りない、参加者が 1 人足りない）。数件の差は誤差の範囲でもある。
 - 作り直し（同じ依頼を温度 0.7 でもう一度、最大 2 回）は、素の int4 の読めない 5 件のうち 2 件を直した。`k_quant` の 3 件は 1 つも直らなかった（最初の語から外れてしまう型で、引き直しても同じところで外れる）。
 
-### 層を減らす（`drop_layers.py`、いったん採用して取り消し）
+### 層を減らす（`experiments/drop_layers.py`、いったん採用して取り消し）
 
 24 層のうち、抜いても損の少ない 4 層（線形注意 3 ＋ 全注意 1 の 1 組）を抜き、同じデータで学習し直す。これを繰り返す。
 
 ```bash
 # 学習済みモデルの元の形（export.py が作る <out>/full）から 8〜11 層目を抜く
-desktop/out/venv-train/Scripts/python -I desktop/tools/MermaidTraining/drop_layers.py --base desktop/out/mermaid-0.8b-jaen2/full --out desktop/out/hf/mermaid-jaen2-20 --drop 8-11
+desktop/out/venv-train/Scripts/python -I desktop/tools/MermaidTraining/experiments/drop_layers.py --base desktop/out/mermaid-0.8b-jaen2/full --out desktop/out/hf/mermaid-jaen2-20 --drop 8-11
 # 学習し直す（抜いた分を埋めるので rank は 64）。そのあとは export.py と評価
 desktop/out/venv-train/Scripts/python -I desktop/tools/MermaidTraining/train.py --base desktop/out/hf/mermaid-jaen2-20 --data desktop/out/train-data/claude.jsonl desktop/out/train-data/claude.jsonl desktop/out/train-data/qwen4b/filtered.jsonl --out desktop/out/mermaid-0.8b-jaen2-20 --rank 64
 ```
@@ -297,12 +298,12 @@ desktop/out/venv-train/Scripts/python -I desktop/tools/MermaidTraining/train.py 
 - 検証用の損失は下がるが、`content` は上がらない（0.692 → 0.668）。差は 150 件では誤差の範囲で、良くなったとは言えない。16 層の損は、学習の止めどころでは埋まらない。
 - 検証用の損失は、中身の良し悪しの目安にならない。モデルを選ぶときは `content` で比べる。
 
-### 層ごとに変換を変える（`mix_models.py`、不採用）
+### 層ごとに変換を変える（`experiments/mix_models.py`、不採用）
 
 ブロック 16 と 32 の 2 つの変換から、層の種類ごとにどちらかを選んで 1 つのモデルにする。24 層の `jaen2` で測った（種類は自動）。
 
 ```bash
-desktop/out/venv-train/Scripts/python -I desktop/tools/MermaidTraining/mix_models.py --fine desktop/models/mermaid-0.8b-jaen2 --coarse desktop/models/mermaid-0.8b-jaen2-b32 --out desktop/out/mix/attn16 --coarse-nodes /mlp/ /lm_head/
+desktop/out/venv-train/Scripts/python -I desktop/tools/MermaidTraining/experiments/mix_models.py --fine desktop/models/mermaid-0.8b-jaen2 --coarse desktop/models/mermaid-0.8b-jaen2-b32 --out desktop/out/mix/attn16 --coarse-nodes /mlp/ /lm_head/
 ```
 
 Git Bash では `/mlp/` がパスに書き換えられるので、`MSYS_NO_PATHCONV=1` を付ける。
@@ -449,7 +450,7 @@ Git Bash では `/mlp/` がパスに書き換えられるので、`MSYS_NO_PATHC
 | `jaen4-12kd`（12 層、同じく蒸留） | 222MB | 0.659 | 0.688 | — | — |
 
 - シードを変えるだけで、150 件中 70〜80 件の点が動く。それでも平均は ±0.01 ほどしか動かない（日本語 0.822〜0.837、英語 0.875〜0.879）。`jaen3` → `jaen4` のようなデータの違いによる差は、このばらつきより小さい。今のデータと 24 層では、日本語 0.83、英語 0.88 あたりが頭打ち。
-- 重みの平均（`average_models.py`）は、どの評価でも誤差の範囲（`jaen4` との差は日本語 −0.006（−0.029〜+0.018））。1 件ずつのばらつきは平均で消えるが、点は上がらない。
+- 重みの平均（`experiments/average_models.py`）は、どの評価でも誤差の範囲（`jaen4` との差は日本語 −0.006（−0.029〜+0.018））。1 件ずつのばらつきは平均で消えるが、点は上がらない。
 - 蒸留（`train.py --teacher`）: 24 層の `jaen4` から 8 層（4〜11 層目）を抜き、`jaen4` の次のトークンの分布も学ばせた（`--kd-weight 0.5`、rank 64）。検証用の損失は 0.26（以前の 16 層は 0.34）まで下がったが、`content` は 0.707 で、蒸留なしの 16 層（0.692、データは `jaen2`）とほとんど変わらない。16 層の損は、LoRA での蒸留では埋まらない。12 層（222MB）は 1 件 0.8 秒（24 層の約半分）と速いが、`content` は 0.659。
 
 速度:

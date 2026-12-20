@@ -1,6 +1,6 @@
 """Averages the weights of models trained the same way with different seeds (a "model soup").
 
-    python average_models.py --out desktop/out/mermaid-0.8b-soup/merged desktop/out/mermaid-0.8b-jaen4/merged desktop/out/mermaid-0.8b-jaen4-s2/merged
+    python experiments/average_models.py --out desktop/out/mermaid-0.8b-soup/merged desktop/out/mermaid-0.8b-jaen4/merged desktop/out/mermaid-0.8b-jaen4-s2/merged
 
 Each run starts from the same base and learns a small change (LoRA, merged), so the
 average lies between them. One run's answers move by about ±0.3 per case when it is

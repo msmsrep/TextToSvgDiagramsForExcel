@@ -9,7 +9,7 @@ conversation (MermaidPrompt.TunedMessages).
 
 With --teacher (a trained model's merged folder, same vocabulary), the model also learns
 the teacher's whole choice of next token (knowledge distillation), not only the token in
-the data. Used to train a model with fewer layers (drop_layers.py) from the 24-layer one.
+the data. Used to train a model with fewer layers (experiments/drop_layers.py) from the 24-layer one.
 
 <out>/adapter is the LoRA adapter, <out>/merged the base model with it merged in,
 ready for the ONNX Runtime GenAI model builder (see README.md), and <out>/log.json
