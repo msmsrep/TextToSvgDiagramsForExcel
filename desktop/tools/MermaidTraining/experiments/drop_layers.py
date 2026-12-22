@@ -1,6 +1,6 @@
 """Makes a base model with some of the layers left out, to be trained again with train.py.
 
-    python drop_layers.py --base desktop/out/mermaid-0.8b/full --out desktop/out/hf/mermaid-0.8b-20 --drop 8-11
+    python experiments/drop_layers.py --base desktop/out/mermaid-0.8b/full --out desktop/out/hf/mermaid-0.8b-20 --drop 8-11
 
 --base is a checkpoint in the original layout (the downloaded model, prune_vocab.py's
 output, or export.py's <out>/full, which has the trained weights). The layers come in

@@ -629,7 +629,7 @@ Excel 16.0（ビルド 20527、Microsoft 365）と WebView2 で、テスト用�
 | 方式 | 状態 | 内容 |
 |---|---|---|
 | ルールベース | 実装済み（[新規] > [文章から]） | `src/core/textToMermaid.ts`。手順（1 行か 1 文ごと）→ 一直線のフローチャート、矢印（`A → B`、`A → B: ラベル`）→ フローチャート、字下げした箇条書き → 木構造、すべての行がメッセージ（`A → B: 内容`、`AがBに〇〇する`）→ シーケンス図。エンジンの `fromText` で呼ぶ。分岐は作れない |
-| ローカル LLM | 画面につないだ（Debug ビルドのみ） | ONNX Runtime GenAI（NuGet `Microsoft.ML.OnnxRuntimeGenAI`）でモデルをプロセス内で動かす（`desktop/src/TextToSvgDiagramsForExcel.Generation`）。使うモデルは学習済みの 0.8B（`mermaid-0.8b-jaen3`、§14.5）に決めた。画面は §14.6 |
+| ローカル LLM | 画面につないだ（Debug ビルドのみ） | ONNX Runtime GenAI（NuGet `Microsoft.ML.OnnxRuntimeGenAI`）でモデルをプロセス内で動かす（`desktop/src/TextToSvgDiagramsForExcel.Generation`）。使うモデルは学習済みの 0.8B（`mermaid-0.8b-jaen4-qat128`、§14.5）に決めた。画面は §14.6 |
 
 Foundry Local や Ollama は localhost にサーバーを立てるため使わない。Phi Silica（Copilot+ PC 専用）は対象外とした。
 
@@ -712,10 +712,10 @@ Foundry Local や Ollama は localhost にサーバーを立てるため使わ�
 
 さらに同じ日に、層を減らして小さくすることを試した（`mermaid-0.8b-jaen2-16`、285MB）。いったん採用したが、下の「中身の採点」で取り消した。
 
-- 層を減らす: 24 層から、抜いても損の少ない 4 層を抜いて学習し直す、を繰り返した（`drop_layers.py`）。20 層・16 層・12 層を作り、変換の粗さ（ブロック 16 と 32）と合わせて測った。
+- 層を減らす: 24 層から、抜いても損の少ない 4 層を抜いて学習し直す、を繰り返した（`experiments/drop_layers.py`）。20 層・16 層・12 層を作り、変換の粗さ（ブロック 16 と 32）と合わせて測った。
 - 図の種類と読めるかどうかは 12 層でもほとんど変わらない。落ちるのは中身で、12 層では構造が 133/150、語の一致が 97% → 92% になる。16 層・ブロック 16 は、この時点の指標では D と同じ水準（語の一致は 95%）に見えた。
 - 同じ大きさなら、変換を粗くするより層を減らすほうが損が少ない（20 層・ブロック 32 の 286MB は、16 層・ブロック 16 の 285MB より悪い）。
-- 層の種類ごとに変換の粗さを変える方法（`mix_models.py`）は、40MB ほどしか減らず、粗くした分だけ落ちるので採らなかった。
+- 層の種類ごとに変換の粗さを変える方法（`experiments/mix_models.py`）は、40MB ほどしか減らず、粗くした分だけ落ちるので採らなかった。
 
 同じ日に、評価に中身の採点を足した。「読めた」「種類も合う」はどのモデルもほぼ満点で、差が見えなくなったため。
 
@@ -732,6 +732,10 @@ Foundry Local や Ollama は localhost にサーバーを立てるため使わ�
 - 種類をモデルに選ばせると、日本語のガント 20 件中 3 件が int4 への変換で崩れた（変換前は崩れない）。種類を指定すれば崩れないので、読めない答えは、その答えが選んだ種類を付けて作り直すようにした（§14.6）。これで日本語は 150 件すべて読め、`content` は 0.822。
 - 採用を `mermaid-0.8b-jaen3` に変えた。数字は `desktop/tools/MermaidTraining/README.md` の「英語で測る」「英語の学習データを足し、自分あての矢印を消す」。
 
+2026-11-19 に、学習データの質を上げた版（`mermaid-0.8b-jaen4`、410MB）に変えた。4B の組からアプリの文法で書けないものと、はっきりした崩れのあるものを落とし（`filter_pairs.py --strict`）、弱い型を狙った手書きの組を 160 組足した。全体の点は `jaen3` と誤差の範囲で同じ（日本語 0.827、英語 0.875、取り置き 0.846・0.888）だが、狙った型のケースが上がった。数字は `desktop/tools/MermaidTraining/README.md` の「データの質を上げる」。
+
+同じ日に、量子化を意識した学習（`qat.py`）をした版（`mermaid-0.8b-jaen4-qat128`、284MB）に変えた。変換で丸められる重みを学習中にも同じように丸めて、丸めたあとでも答えが変わらないようにした。int4 のブロックを 16 から 128 に粗くしても、精度は `jaen4` と誤差の範囲で同じ（日本語 0.825、英語 0.894、取り置き 0.843・0.922）で、大きさは 31% 小さく、1 件の時間は 1.36 秒から 1.04 秒になった。数字は `desktop/tools/MermaidTraining/README.md` の「量子化を意識した学習」。
+
 3. 出力の形: Mermaid を直接出させる形で十分な結果が出た。
 
 ### 14.6 画面（[新規] > [文章から]）
@@ -741,12 +745,41 @@ Foundry Local や Ollama は localhost にサーバーを立てるため使わ�
 - [作成] を押すと、ダイアログを開いたまま「AI で作成中...」と進み具合を出し、入力を止める。[キャンセル]（Esc、閉じるボタン）で生成を止めて閉じる。終わるとダイアログを閉じ、新しい図としてエディターに入れる（選んでいた図は置き換えない）。
 - モデルは最初の生成で読み込み（0.8B で 1〜2 秒）、アプリを閉じるまで持つ。
 - 読めないコードや、指定と違う種類の図が返ったときは、最大 2 回作り直させる。汎用のモデルにはエラー文を見せて直させる。学習済みのモデルは直し方を学んでいないので、種類が自動のときは、まず答えが選んだ種類（1 行目の `gantt` など）を付けてもう一度出し、それでも読めないときと種類を指定したときは、同じ依頼を温度 0.7 でもう一度出す（`MermaidGenerator.RetryTemperature`）。それでも読めないコードは、そのままエディターに入れてエラーの行を示す。効き目は限られる（§14.5 の README: 読めない 8 件のうち直ったのは 2 件）。
+- 学習済みのモデルには、アプリの書き方の文法（`MermaidGrammar`、Lark）を ONNX Runtime GenAI のガイダンスとして渡し、文法から外れるトークンを選べないようにする（ID のないノード、`dateFormat` のないガント、`as` の後の空白の抜けなどが出なくなる）。種類を指定したとき、または種類を付けて作り直すときは、その種類だけの文法にする。汎用のモデルには渡さない。
+- 答えは、確かめる前に決まった直しをかける（`MermaidTidy`）: 空行と行末の空白を消し、シーケンス図では `as` の後に空白を入れ、自分あての矢印を消す。
 - モデルの読み込みや生成に失敗したときは、ダイアログの中に「AI で作れませんでした: …」と出し、ダイアログは開いたままにする。
-- ビルド: `desktop/models/mermaid-0.8b-jaen3` があれば、Debug ビルドで `models\text-to-mermaid` にコピーする（`TextModelFolder`、`IncludeTextModel`）。Release と Store 用のパッケージには、配り方が決まるまで入れない（`-p:IncludeTextModel=true` で入れられる）。
+- ビルド: `desktop/models/mermaid-0.8b-jaen4-qat128` があれば、Debug ビルドで `models\text-to-mermaid` にコピーする（`TextModelFolder`、`IncludeTextModel`）。Release と Store 用のパッケージには、配り方が決まるまで入れない（`-p:IncludeTextModel=true` で入れられる）。
 - 2026-11-13 にアプリで確かめた: 分岐のあるフローチャート、「両方が終わったら」のあるガントを正しく作れた（1 回目はモデルの読み込みを含めて 3.5 秒、2 回目は 1.6 秒）。作成中の取り消しで図は変わらない。
 
 ### 14.7 未決定
 
-- モデルの配り方（MSIX に同梱する／利用者がフォルダを指定する／同意を得てダウンロードする）。ダウンロードにする場合はプライバシーポリシーと審査用メモを直す。
-- CPU 版か DirectML 版か。使うモデルは 2026-11-13 に、学習済みの Qwen3.5-0.8B（`mermaid-0.8b-jaen3`、int4 CPU 版で 410MB、Apache 2.0）に決めた（§14.5）。汎用の 2B・4B は使わない。
+- ~~モデルの配り方~~ 2026-12-20 に決めた: MSIX とインストーラに同梱する。アドイン版は同じモデルをアドインのサイト（Cloudflare Workers）から読み込む（§14.8）。
+- CPU 版か DirectML 版か。使うモデルは 2026-11-19 に、学習済みの Qwen3.5-0.8B（`mermaid-0.8b-jaen4-qat128`、int4 CPU 版で 284MB、Apache 2.0）に決めた（§14.5）。汎用の 2B・4B は使わない。
 - 画面（ダイアログに「AI で作成」を足し、生成中の進み具合と取り消しを出す）。
+
+### 14.8 アドイン（ブラウザ）で動かす
+
+2026-12-20 に、同じモデル（`mermaid-0.8b-jaen4-qat128`）を onnxruntime-web 1.31.1 で動かせるかを確かめた。検証のスクリプトは `desktop/out/web-spike/`（コミットしない）。文章は「注文を受けたら在庫を確認し、在庫があれば発送する。なければ取り寄せる。」、greedy、50 トークン。
+
+| 実行環境 | 1 トークン | ネイティブ版と同じトークン |
+|---|---|---|
+| ONNX Runtime GenAI 0.19.0（ネイティブ、CPU） | 10 ms | — |
+| onnxruntime-node 1.31.1（CPU） | 18 ms | 50/50 |
+| onnxruntime-web（WASM、1 スレッド） | 1,153 ms | 50/50 |
+| onnxruntime-web（WASM、4 スレッド） | 314 ms | 50/50 |
+| onnxruntime-web（WebGPU、状態を CPU に戻す） | 132 ms | 32/50 |
+| onnxruntime-web（WebGPU、状態を GPU に置いたまま） | 23 ms | 32/50 |
+
+- Qwen3.5 用の contrib 演算（`LinearAttention`、`CausalConvWithState`、`GatedRMSNorm`、`MRotaryEmbedding` など）は、WASM にも WebGPU にも実装がある。モデルを作り直す必要はない。
+- WebGPU の答えは 33 トークン目から変わった（「発送」→「発送する」）。GPU の計算の誤差によるもので、図としては正しい。評価の 100 件で差を測る。
+- 状態（KV、conv、recurrent）は `preferredOutputLocation: "gpu-buffer"` で GPU に置いたまま次の計算に渡す。CPU に戻すと 6 倍遅い。
+- WASM は遅すぎる（200 トークンで 4 分）。GitHub Pages は COOP/COEP を付けられず、複数スレッドも使えない。アドインの AI は WebGPU があるときだけ出し、ないときはルールだけにする。
+- `ort.webgpu` の bundle の WASM 側には `GatherBlockQuantized` がない。WebGPU で作れないときに WASM へ落とす作りにはしない。
+- トークナイザーは transformers.js（`@huggingface/transformers` 4.3.2）の `PreTrainedTokenizer` でも、その中身だけの `@huggingface/tokenizers` 0.2.0 の `Tokenizer` でも、`tokenizer.json` と `tokenizer_config.json` を渡せば、プロンプトと 4 つの例文（日本語、英語、日付、絵文字・丸数字）でネイティブ版と同じトークン列になった。アドインには小さい `@huggingface/tokenizers` を使う。
+
+アドインへの組み込み（仕様は specification.md §4.14）:
+- 手順と作り直しは `src/core/textModel.ts` に移し、C# と同じ試験データ（`test/fixtures/textModel.json`）を両方のテストで読む。モデルは Web Worker（`src/taskpane/textModelWorker.ts`）で動かし、作業ウィンドウを止めない。
+- Cache Storage には、約 290MB の項目を入れられなかった（`Cache.put` が「Unexpected internal error」。260MB までは入る。Claude のアプリの Chromium で確認）。サイトが配る部品（24 MiB）のまま保存する。
+- 2 回目以降はキャッシュから読み、セッションの作成に約 1.6 秒。生成はフローチャート・シーケンス・ガントとも 1〜4 秒（同じ GPU）。
+- 配布: 2026-12-21 に、サイトごと GitHub Pages から Cloudflare Workers の静的アセットに移した。Pages の帯域の目安は月 100GB で、1 人あたり 1 回約 330MB（モデルと onnxruntime-web の WASM）なので、月に数百人の初回ダウンロードで目安に届くため。Workers の静的アセットは無料で回数の制限もないが、1 ファイル 25 MiB までなので、モデルと WASM は 24 MiB ずつのファイルに分けて置き（`scripts/model-parts.js`）、Worker が部品ごとに取ってキャッシュする。R2 は使わない（公開には独自ドメインか Worker のスクリプトが要る）。Release のファイルはブラウザーから直接読めない（CORS を許していない）ので、Release はデプロイ時の取り元として残す。
+

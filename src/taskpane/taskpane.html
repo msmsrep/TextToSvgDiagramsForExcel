@@ -9,7 +9,7 @@
     <link rel="stylesheet" href="taskpane.css" />
   </head>
   <body>
-    <!-- New diagrams (templates, code from cells) and Insert as / Download
+    <!-- New diagrams (templates, code from cells or text) and Insert as / Download
          menus are on the ribbon's Diagrams tab (ribbon.ts). -->
     <div class="diagram-row">
       <label class="field-label" for="sheet-diagram-select" data-i18n="labelDiagram">Diagram</label>
@@ -24,6 +24,34 @@
         <button id="load-confirm-keep" class="secondary-btn" data-i18n="buttonKeep">Keep</button>
       </div>
     </div>
+
+    <!-- Shown by the ribbon's From text; the text stays for the next time. -->
+    <section id="from-text" aria-labelledby="from-text-title" hidden>
+      <span id="from-text-title" class="field-label" data-i18n="fromTextTitle">Diagram from text</span>
+      <textarea id="from-text-input" aria-labelledby="from-text-title" aria-describedby="from-text-hint"></textarea>
+      <p id="from-text-hint">Write steps (one per line or sentence), arrows (A -&gt; B), an indented list, or messages (A -&gt; B: message).</p>
+      <!-- Shown only where the model can run (WebGPU). -->
+      <label class="check-label" id="from-text-ai-option" hidden>
+        <input id="from-text-ai" type="checkbox" />
+        <span data-i18n="fromTextUseAi">Use AI (runs in this browser)</span>
+      </label>
+      <div class="from-text-row">
+        <label class="field-label" for="from-text-kind" data-i18n="fromTextKind">Diagram</label>
+        <select id="from-text-kind">
+          <option value="auto" data-i18n="fromTextAuto">Auto</option>
+          <option value="flowchart">Flowchart</option>
+          <option value="sequence">Sequence</option>
+          <option value="gantt" hidden>Gantt</option>
+        </select>
+        <button id="from-text-create" class="action-btn" data-i18n="buttonCreate" disabled>Create</button>
+        <button id="from-text-close" class="secondary-btn" data-i18n="buttonClose">Close</button>
+      </div>
+      <div id="from-text-status" role="status" hidden>
+        <span id="from-text-status-text"></span>
+        <button id="from-text-download" class="action-btn" data-i18n="buttonDownload" hidden>Download</button>
+        <button id="from-text-cancel" class="secondary-btn" data-i18n="buttonCancel" hidden>Cancel</button>
+      </div>
+    </section>
 
     <div id="editor">
       <div id="input-backdrop" aria-hidden="true"></div>

@@ -11,6 +11,7 @@ function noopActions() {
   return {
     useTemplate: vi.fn().mockResolvedValue(undefined),
     generateFromCells: vi.fn().mockResolvedValue(undefined),
+    fromText: vi.fn().mockResolvedValue(undefined),
     insert: vi.fn().mockResolvedValue(undefined),
     download: vi.fn().mockResolvedValue(undefined),
   };
@@ -80,11 +81,13 @@ describe("ribbon commands", () => {
     await commands.cellsGantt();
     await commands.insertSvgOffice();
     await commands.downloadPng();
+    await commands.fromText();
 
     expect(actions.useTemplate).toHaveBeenCalledWith("er");
     expect(actions.generateFromCells).toHaveBeenCalledWith("gantt");
     expect(actions.insert).toHaveBeenCalledWith("svg-office");
     expect(actions.download).toHaveBeenCalledWith("png");
+    expect(actions.fromText).toHaveBeenCalledOnce();
   });
 
   it("are declared for the shared runtime in the manifest", () => {

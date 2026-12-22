@@ -1,0 +1,4 @@
+# Cloudflare Workers static assets (wrangler.jsonc). html_handling is "none",
+# so that /dist/taskpane.html is served without a redirect; the landing page
+# needs this rule to answer at the root.
+/ /index.html 200

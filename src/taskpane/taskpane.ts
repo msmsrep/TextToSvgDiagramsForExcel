@@ -16,15 +16,20 @@ import { type ImageFormat, serializeSvg, svgSize, svgToDataUrl, svgToRaster } fr
 import { initLineHighlight } from "./lineHighlight";
 import { setLocale, t, toLocale } from "../core/messages";
 import { toOfficeSvg } from "../core/officeSvg";
-import { getFlowchartData, initMermaid, renderMermaid } from "../core/render";
+import { getFlowchartData, initMermaid, parseMermaid, renderMermaid } from "../core/render";
 import { registerRibbonCommands } from "./ribbon";
 import { initSplitter } from "./splitter";
 import { type TableKind, tableToMermaid } from "../core/tableToMermaid";
 import { TEMPLATES } from "../core/templates";
+import { type TextKind, textToMermaid } from "../core/textToMermaid";
+import { type AiTextKind, type CodeCheck, generateMermaid } from "../core/textModel";
+import { BrowserTextModel, CanceledError, isTextModelSupported, textModelSize } from "./textModelClient";
 import { errorMessage, PX_TO_PT } from "../core/util";
 import { byId, localize } from "./dom";
 
 const RENDER_DEBOUNCE_MS = 250;
+// Whether From text uses the AI, remembered in this browser (on by default).
+const USE_AI_KEY = "fromText.useAi";
 const FILE_EXTENSIONS: Record<ImageFormat, string> = {
   png: "png",
   jpeg: "jpg",
@@ -61,6 +66,19 @@ Office.onReady(() => {
   const loadConfirmText = byId<HTMLSpanElement>("load-confirm-text");
   const loadConfirmReplace = byId<HTMLButtonElement>("load-confirm-replace");
   const loadConfirmKeep = byId<HTMLButtonElement>("load-confirm-keep");
+  const fromTextPanel = byId<HTMLElement>("from-text");
+  const fromTextInput = byId<HTMLTextAreaElement>("from-text-input");
+  const fromTextKind = byId<HTMLSelectElement>("from-text-kind");
+  const fromTextCreate = byId<HTMLButtonElement>("from-text-create");
+  const fromTextClose = byId<HTMLButtonElement>("from-text-close");
+  const fromTextHint = byId<HTMLParagraphElement>("from-text-hint");
+  const fromTextAiOption = byId<HTMLLabelElement>("from-text-ai-option");
+  const fromTextAi = byId<HTMLInputElement>("from-text-ai");
+  const fromTextGantt = fromTextKind.querySelector<HTMLOptionElement>('option[value="gantt"]')!;
+  const fromTextStatus = byId<HTMLDivElement>("from-text-status");
+  const fromTextStatusText = byId<HTMLSpanElement>("from-text-status-text");
+  const fromTextDownload = byId<HTMLButtonElement>("from-text-download");
+  const fromTextCancel = byId<HTMLButtonElement>("from-text-cancel");
 
   let renderDebounceTimer: number | undefined;
   let renderRequestId = 0;
@@ -350,6 +368,159 @@ Office.onReady(() => {
     await startNewDiagram(code);
   }
 
+  // ── Diagram from text ──────────────────────────────────────────────────────
+  // By the rules of textToMermaid, or with the local AI model where this
+  // browser can run it (WebGPU; desktop design §14.8). The text is kept for
+  // the next time, as the desktop app's From text dialog does.
+  const textModel = new BrowserTextModel(new URL("textModelWorker.js", location.href).href, location.href);
+  let aiAvailable = false;
+  // Downloading or generating; the panel's controls wait meanwhile.
+  let aiWorking = false;
+
+  const useAi = () => aiAvailable && fromTextAi.checked;
+
+  /** The kinds and hint follow the AI choice: only the AI makes Gantt charts. */
+  function updateFromTextMode() {
+    const ai = useAi();
+    fromTextGantt.hidden = !ai;
+    if (!ai && fromTextKind.value === "gantt") {
+      fromTextKind.value = "auto";
+    }
+    fromTextHint.textContent = t(ai ? "fromTextHintAi" : "fromTextHint");
+    hideFromTextStatus();
+  }
+
+  function updateFromTextControls() {
+    fromTextInput.readOnly = aiWorking;
+    fromTextKind.disabled = aiWorking;
+    fromTextAi.disabled = aiWorking;
+    fromTextCreate.disabled = aiWorking || fromTextInput.value.trim() === "";
+  }
+
+  function showFromTextStatus(text: string, options: { error?: boolean; download?: boolean; cancel?: boolean } = {}) {
+    fromTextStatus.hidden = false;
+    fromTextStatus.classList.toggle("error", !!options.error);
+    fromTextStatusText.textContent = text;
+    fromTextDownload.hidden = !options.download;
+    fromTextCancel.hidden = !options.cancel;
+  }
+
+  function hideFromTextStatus() {
+    fromTextStatus.hidden = true;
+  }
+
+  async function fromText() {
+    fromTextPanel.hidden = false;
+    fromTextInput.focus();
+    fromTextInput.select();
+  }
+
+  function closeFromText() {
+    if (aiWorking) {
+      textModel.cancel();
+    }
+    fromTextPanel.hidden = true;
+  }
+
+  async function createFromText() {
+    if (fromTextCreate.disabled) {
+      return;
+    }
+    errDiv.textContent = "";
+    if (useAi()) {
+      await createWithAi(false);
+      return;
+    }
+    let code: string;
+    try {
+      code = textToMermaid(fromTextInput.value, fromTextKind.value as TextKind);
+    } catch (e) {
+      errDiv.textContent = t("generateError", { message: errorMessage(e) });
+      return;
+    }
+    closeFromText();
+    await startNewDiagram(code);
+  }
+
+  /** mermaid.parse's verdict, for the model's answers. */
+  async function checkCode(code: string): Promise<CodeCheck> {
+    try {
+      return { valid: true, type: await parseMermaid(code) };
+    } catch (e) {
+      return { valid: false, message: errorMessage(e) };
+    }
+  }
+
+  /**
+   * Makes the code with the model. The first time, it asks before
+   * downloading the model; `confirmed` is the answer.
+   */
+  async function createWithAi(confirmed: boolean) {
+    hideFromTextStatus();
+    aiWorking = true;
+    updateFromTextControls();
+    try {
+      if (!confirmed && !(await textModel.isDownloaded())) {
+        const size = Math.round(textModelSize() / 1e6);
+        showFromTextStatus(t("aiDownloadConfirm", { size }), { download: true });
+        return;
+      }
+      showFromTextStatus(t("aiDownloading", { percent: 0 }), { cancel: true });
+      await textModel.load((loaded, total) => {
+        showFromTextStatus(t("aiDownloading", { percent: Math.floor((loaded / total) * 100) }), { cancel: true });
+      });
+      showFromTextStatus(t("aiGenerating"), { cancel: true });
+      const result = await generateMermaid(
+        textModel.complete,
+        checkCode,
+        fromTextInput.value,
+        fromTextKind.value as AiTextKind,
+      );
+      if (result.code.trim() === "") {
+        throw new Error(t("aiNoCode"));
+      }
+      hideFromTextStatus();
+      fromTextPanel.hidden = true;
+      // An answer mermaid cannot read still goes in: the editor shows its error.
+      await startNewDiagram(result.code);
+    } catch (e) {
+      if (e instanceof CanceledError) {
+        hideFromTextStatus();
+      } else {
+        showFromTextStatus(t("aiError", { message: errorMessage(e) }), { error: true });
+      }
+    } finally {
+      aiWorking = false;
+      updateFromTextControls();
+    }
+  }
+
+  void isTextModelSupported().then((supported) => {
+    aiAvailable = supported;
+    fromTextAiOption.hidden = !supported;
+    fromTextAi.checked = supported && localStorage.getItem(USE_AI_KEY) !== "false";
+    updateFromTextMode();
+  });
+
+  fromTextAi.addEventListener("change", () => {
+    localStorage.setItem(USE_AI_KEY, String(fromTextAi.checked));
+    updateFromTextMode();
+  });
+  fromTextInput.addEventListener("input", updateFromTextControls);
+  fromTextInput.addEventListener("keydown", (e) => {
+    // Ctrl+Enter creates, as Enter adds a line; Escape closes.
+    if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) {
+      e.preventDefault();
+      void createFromText();
+    } else if (e.key === "Escape") {
+      closeFromText();
+    }
+  });
+  fromTextCreate.addEventListener("click", () => void createFromText());
+  fromTextClose.addEventListener("click", closeFromText);
+  fromTextDownload.addEventListener("click", () => void createWithAi(true));
+  fromTextCancel.addEventListener("click", () => textModel.cancel());
+
   // ── Insert / Download ──────────────────────────────────────────────────────
   /**
    * Runs an action on the rendered SVG and reports any failure. Code typed
@@ -370,6 +541,12 @@ Office.onReady(() => {
       } else {
         window.clearTimeout(renderDebounceTimer);
         await renderPreview();
+        if (!actionsEnabled && preview.querySelector("svg")) {
+          // Typed during the render, which was discarded: the preview still
+          // shows the previous code's diagram, which must not go out with the new code.
+          errDiv.textContent = t("diagramChanged");
+          return;
+        }
       }
       const svgEl = preview.querySelector<SVGSVGElement>("svg");
       if (!svgEl) {
@@ -460,7 +637,7 @@ Office.onReady(() => {
   downloadBtn.addEventListener("click", () => void download(selectedFormat()));
   insertBtn.addEventListener("click", () => void insert(selectedFormat()));
 
-  registerRibbonCommands({ useTemplate, generateFromCells, insert, download });
+  registerRibbonCommands({ useTemplate, generateFromCells, fromText, insert, download });
 
   // Render initial Mermaid code when the task pane opens.
   updateSizeControls();

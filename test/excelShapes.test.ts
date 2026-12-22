@@ -23,6 +23,27 @@ function setup(...shapes: Partial<ShapeState>[]) {
   fake.install();
 }
 
+/** Puts a picture on the other sheet ("sheet-2"), which an insertion must leave alone. */
+function addOtherSheetPicture(): ShapeState {
+  const picture: ShapeState = {
+    id: "other-1", name: "Photo", type: "Image", altTextTitle: "", altTextDescription: "",
+    left: 5, top: 5, width: 30, height: 30,
+  };
+  fake.otherShapes.push(picture);
+  // A copy, to compare the sheet's picture with afterwards.
+  return { ...picture };
+}
+
+/** The user switches to the other sheet once `n` syncs have succeeded. */
+function switchSheetAfterSyncs(n: number) {
+  const sync = fake.ctx.sync.getMockImplementation()!;
+  let count = 0;
+  fake.ctx.sync.mockImplementation(async () => {
+    await sync();
+    if (++count === n) fake.activateSheet("sheet-2");
+  });
+}
+
 describe("listDiagrams", () => {
   it("returns images and shape diagrams whose alt text title marks them as Mermaid diagrams", async () => {
     setup(
@@ -306,6 +327,20 @@ describe("insertSvgShape", () => {
     expect(fake.shapes.map((s) => s.id)).toEqual(["shape-1"]);
   });
 
+  it("sets up the new picture, not another sheet's, when the user switches sheets after the insert", async () => {
+    setup();
+    const other = addOtherSheetPicture();
+    const insert = fake.Office.context.document.setSelectedDataAsync.getMockImplementation()!;
+    fake.Office.context.document.setSelectedDataAsync.mockImplementation((...args) => {
+      insert(...args);
+      fake.activateSheet("sheet-2");
+    });
+
+    const id = await insertSvgShape(svgImage, "pie");
+    expect(fake.shapes.find((s) => s.id === id)?.altTextDescription).toBe("pie");
+    expect(fake.otherShapes).toEqual([other]);
+  });
+
   it.each([0, 2])("fails when %i shapes appear instead of one, keeping the original", async (n) => {
     setup({ altTextTitle: TITLE });
     fake.svgInsert.addShapes = n;
@@ -520,6 +555,28 @@ describe("insertNativeShapes", () => {
 
     await expect(insertNativeShapes(model, "graph LR", "shape-1")).rejects.toThrow("Sync failed");
     expect(fake.shapes.map((s) => s.name)).toEqual(["Target"]);
+  });
+
+  it("keeps adding to the sheet it started on when the user switches sheets", async () => {
+    setup();
+    const other = addOtherSheetPicture();
+    switchSheetAfterSyncs(1);
+
+    const id = await insertNativeShapes(model, "graph LR");
+    expect(fake.shapes.map((s) => s.id)).toEqual([id]);
+    expect(fake.otherShapes).toEqual([other]);
+  });
+
+  it("cleans up only the sheet it inserted into when the user switched sheets", async () => {
+    setup({ name: "Mine" });
+    const other = addOtherSheetPicture();
+    // The placement loads, the user switches sheets, then loading the connection sites fails.
+    switchSheetAfterSyncs(1);
+    fake.failSyncAfter(1);
+
+    await expect(insertNativeShapes(model, "graph LR")).rejects.toThrow("Sync failed");
+    expect(fake.shapes.map((s) => s.name)).toEqual(["Mine"]);
+    expect(fake.otherShapes).toEqual([other]);
   });
 
   it("fails when the model has no shapes", async () => {

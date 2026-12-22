@@ -6,7 +6,7 @@ An Office Add-in that creates diagrams using Mermaid syntax and inserts them as 
 
 Quickly draw flowcharts, sequence diagrams, ER diagrams, and more using text-based notation, then insert them as PNG/JPEG/SVG images into the active sheet. All processing happens locally — your input is never sent to external servers.
 
-Landing page and install guide: https://msmsrep.github.io/TextToSvgDiagramsForExcel/?lang=en
+Landing page and install guide: https://text-to-svg-diagrams-for-excel.msmsrep.workers.dev/?lang=en
 
 This is an unofficial tool and is not affiliated with the Mermaid project. It was formerly named "Mermaid for Excel"; see [docs/migration.md](./docs/migration.md) for moving from the old name.
 
@@ -18,6 +18,7 @@ This is an unofficial tool and is not affiliated with the Mermaid project. It wa
 - **Diagrams ribbon tab** — Start new diagrams, insert and download from the *Diagrams* tab; the task pane keeps just the editor, preview and output settings
 - **Templates** — Pick a diagram type from *Diagrams > Template* to start from a short example (flowchart, sequence, class, state, ER, Gantt, pie, mindmap, timeline)
 - **Code from selected cells** — Select a table and pick a type from *Diagrams > From cells* to get flowchart (`parent | child | label`), Gantt (`task | start | end or days | section`) or pie chart (`label | value`) code
+- **Diagram from text** — Write steps, messages or a schedule in plain sentences and pick *Diagrams > From text* to get the code. Where the browser has WebGPU (Excel for Windows and Excel on the web in Edge or Chrome), a small AI model (about 300 MB, downloaded once and kept in the browser) makes flowcharts, sequence diagrams and Gantt charts; elsewhere fixed rules turn arrows (`A -> B`), lists and steps into code. The text never leaves your PC
 - **PNG / JPEG / SVG output** — Choose your output format and download the image directly
 - **Output size** — Set the size as a scale (50–200%) or a width in points. When replacing a diagram, *Keep current size* (on by default) keeps its width on the sheet
 - **Editable shapes (experimental)** — Insert a flowchart as native Excel shapes and connectors (`Shapes (editable)`), or as an SVG simplified for Excel's *Convert to Shape* (`SVG (for shape conversion)`), so people without the add-in can edit it
@@ -34,7 +35,7 @@ TextToSvgDiagramsForExcel/
   tsconfig.json
   assets/                  ← Icon directory
   scripts/sync-version.js  ← Syncs the package.json version to the manifest, installer and desktop app
-  site/index.html          ← Landing page served at the GitHub Pages root (includes install guide)
+  site/index.html          ← Landing page served at the site root (includes install guide)
   src/core/                ← Code shared by the add-in and the desktop app
     render.ts              ← Mermaid rendering
     image.ts               ← SVG → PNG/JPEG conversion
@@ -208,7 +209,7 @@ This software uses [mermaid](https://github.com/mermaid-js/mermaid) (MIT License
 
 ## Privacy Policy
 
-Last updated: October 22, 2026
+Last updated: December 20, 2026
 
 ### Data Collection
 
@@ -220,15 +221,18 @@ Text-to-SVG Diagrams for Excel does **not** collect any personal information or 
 - Diagram rendering is completed locally and no data is sent to external servers
 - Inserting images into Excel sheets is also performed locally via the Microsoft Office JavaScript API
 - When generating code from a table, the selected cell values are read only to build the code inside the task pane; they are not stored or sent anywhere
+- *From text* runs its AI model inside the task pane (WebGPU). The text you write is not sent anywhere
 
 ### Access to External Services
 
 This add-in loads its application files (HTML/JavaScript) from a hosting server.  
+The first time you use AI in *From text*, it also downloads the AI model (about 300 MB) from the same server, after asking.  
 No user data is included in this communication.
 
 ### Cookies and Tracking
 
-This add-in does not use cookies, local storage, or any tracking technologies.
+This add-in does not use cookies or any tracking technologies.  
+It keeps only two things in the browser: the AI model downloaded for *From text* (in Cache Storage, so it is downloaded once) and whether you chose to use AI (in local storage). You can remove them by clearing the browser's site data.
 
 ### Desktop App (Microsoft Store)
 

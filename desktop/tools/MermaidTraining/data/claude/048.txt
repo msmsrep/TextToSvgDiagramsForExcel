@@ -1,0 +1,190 @@
+=== flowchart
+Move the team to the new chat tool. Before switching, export the old channels and tell everyone the date. On the day, turn off posting in the old tool, then invite everyone to the new one.
+---
+flowchart TD
+    A["Export the old channels"] --> B["Tell everyone the date"]
+    B --> C["Turn off posting in the old tool"]
+    C --> D["Invite everyone to the new tool"]
+=== flowchart
+Paint a room. Before you open the paint, cover the floor with plastic and tape the window frames. Paint the ceiling first, then the walls. Remove the tape while the paint is still wet.
+---
+flowchart TD
+    A["Cover the floor with plastic"] --> B["Tape the window frames"]
+    B --> C["Open the paint"]
+    C --> D["Paint the ceiling"]
+    D --> E["Paint the walls"]
+    E --> F["Remove the tape while the paint is wet"]
+=== flowchart
+Ship the new feature. Before it goes live, the product owner signs off and support gets a short guide. After the release, watch the error rate for an hour. If it rises, turn the feature off.
+---
+flowchart TD
+    A["Product owner signs off"] --> B["Give support a short guide"]
+    B --> C["Release the feature"]
+    C --> D["Watch the error rate for an hour"]
+    D --> E{"Error rate rises?"}
+    E -->|"Yes"| F["Turn the feature off"]
+=== flowchart
+Bake a cake. Heat the oven to 180 degrees before you start mixing. Mix the butter and sugar, add the eggs one by one, then fold in the flour. Bake for 35 minutes and let it cool before you add the icing.
+---
+flowchart TD
+    A["Heat the oven to 180 degrees"] --> B["Mix the butter and sugar"]
+    B --> C["Add the eggs one by one"]
+    C --> D["Fold in the flour"]
+    D --> E["Bake for 35 minutes"]
+    E --> F["Let it cool"]
+    F --> G["Add the icing"]
+=== flowchart
+Change the router. First write down the old Wi-Fi name and password. Unplug the old router, plug in the new one, and give it the same name and password so the devices join on their own.
+---
+flowchart TD
+    A["Write down the Wi-Fi name and password"] --> B["Unplug the old router"]
+    B --> C["Plug in the new router"]
+    C --> D["Set the same name and password"]
+    D --> E["Devices join on their own"]
+=== flowchart
+Hand over a rental flat. Before the inspection, clean the kitchen and fix the small holes in the walls. At the inspection the agent checks the rooms. If there is damage, the cost comes out of the deposit; if not, the full deposit is returned.
+---
+flowchart TD
+    A["Clean the kitchen"] --> B["Fix the small holes in the walls"]
+    B --> C["Agent checks the rooms"]
+    C --> D{"Damage?"}
+    D -->|"Yes"| E["Take the cost from the deposit"]
+    D -->|"No"| F["Return the full deposit"]
+=== flowchart
+Delete an old user account. Before deleting, move the user's files to their manager and remove them from all groups. Then delete the account and log the change.
+---
+flowchart TD
+    A["Move the files to the manager"] --> B["Remove the user from all groups"]
+    B --> C["Delete the account"]
+    C --> D["Log the change"]
+=== flowchart
+Plant a tree. Dig the hole twice as wide as the roots, and soak the roots in water before planting. Put the tree in, fill the hole with soil, press it down, and water it well.
+---
+flowchart TD
+    A["Dig the hole twice as wide as the roots"] --> B["Soak the roots in water"]
+    B --> C["Put the tree in"]
+    C --> D["Fill the hole with soil"]
+    D --> E["Press it down"]
+    E --> F["Water it well"]
+=== flowchart
+Run the quarterly survey. Ask legal to approve the questions before the survey is sent. Send it to all customers, wait two weeks, then send a reminder to those who did not answer. Close the survey after a month and share the results.
+---
+flowchart TD
+    A["Legal approves the questions"] --> B["Send the survey to all customers"]
+    B --> C["Wait two weeks"]
+    C --> D["Remind those who did not answer"]
+    D --> E["Close the survey after a month"]
+    E --> F["Share the results"]
+=== flowchart
+Tickets are sorted by type. Billing questions go to the finance team, bug reports go to engineering, and feature requests go to the product team. Anything else stays with the front desk.
+---
+flowchart TD
+    A["New ticket"] --> B{"Ticket type"}
+    B -->|"Billing question"| C["Finance team"]
+    B -->|"Bug report"| D["Engineering"]
+    B -->|"Feature request"| E["Product team"]
+    B -->|"Anything else"| F["Front desk"]
+=== flowchart
+Shipping cost depends on the order total. Orders under $20 pay $5, orders from $20 to $50 pay $2, and orders over $50 ship free. Express shipping adds $10 to any of these.
+---
+flowchart TD
+    A["Check the order total"] --> B{"Order total"}
+    B -->|"Under $20"| C["$5 shipping"]
+    B -->|"$20 to $50"| D["$2 shipping"]
+    B -->|"Over $50"| E["Free shipping"]
+    C --> F{"Express?"}
+    D --> F
+    E --> F
+    F -->|"Yes"| G["Add $10"]
+=== flowchart
+The smoke detector checks the air every ten seconds. Light smoke makes it beep once. Heavy smoke sounds the full alarm and calls the fire service. A low battery makes it chirp every minute.
+---
+flowchart TD
+    A["Check the air every ten seconds"] --> B{"Reading"}
+    B -->|"Light smoke"| C["Beep once"]
+    B -->|"Heavy smoke"| D["Sound the full alarm"]
+    D --> E["Call the fire service"]
+    B -->|"Low battery"| F["Chirp every minute"]
+=== flowchart
+Pick the meeting format by group size. Up to 4 people meet at a desk, 5 to 12 book a meeting room, and more than 12 use the hall. For the hall, ask facilities to set up the microphones.
+---
+flowchart TD
+    A["Count the people"] --> B{"Group size"}
+    B -->|"Up to 4"| C["Meet at a desk"]
+    B -->|"5 to 12"| D["Book a meeting room"]
+    B -->|"More than 12"| E["Use the hall"]
+    E --> F["Facilities set up the microphones"]
+=== flowchart
+When a parcel is scanned at the depot, its postcode decides the route. Local postcodes go on the van, regional ones go on the night truck, and overseas ones go to the airport. Damaged parcels are set aside first, before any of this.
+---
+flowchart TD
+    A["Scan the parcel"] --> B{"Damaged?"}
+    B -->|"Yes"| C["Set aside"]
+    B -->|"No"| D{"Postcode"}
+    D -->|"Local"| E["Van"]
+    D -->|"Regional"| F["Night truck"]
+    D -->|"Overseas"| G["Airport"]
+=== flowchart
+Grade an essay. 90 or more is an A, 75 to 89 is a B, 60 to 74 is a C, and below 60 must be rewritten. Every grade is written into the gradebook.
+---
+flowchart TD
+    A["Mark the essay"] --> B{"Score"}
+    B -->|"90 or more"| C["A"]
+    B -->|"75 to 89"| D["B"]
+    B -->|"60 to 74"| E["C"]
+    B -->|"Below 60"| F["Rewrite"]
+    C --> G["Write into the gradebook"]
+    D --> G
+    E --> G
+    F --> G
+=== flowchart
+A visitor's badge colour depends on why they came. Contractors get orange and must sign the safety form. Interview candidates get green. Other guests get white. Everyone wears the badge at all times.
+---
+flowchart TD
+    A["Visitor arrives"] --> B{"Reason for the visit"}
+    B -->|"Contractor"| C["Orange badge"]
+    C --> D["Sign the safety form"]
+    B -->|"Interview"| E["Green badge"]
+    B -->|"Other guest"| F["White badge"]
+    D --> G["Wear the badge at all times"]
+    E --> G
+    F --> G
+=== flowchart
+When the car's tyre pressure warning comes on, check the gauge. If the pressure is a little low, pump it up at the next station. If it is very low, stop and fit the spare. If it is normal, the sensor may be faulty, so book a service.
+---
+flowchart TD
+    A["Warning comes on"] --> B["Check the gauge"]
+    B --> C{"Pressure"}
+    C -->|"A little low"| D["Pump it up at the next station"]
+    C -->|"Very low"| E["Stop and fit the spare"]
+    C -->|"Normal"| F["Book a service"]
+=== flowchart
+A new laptop request is checked by role. Engineers get the high-end model, designers get the one with the larger screen, and everyone else gets the standard model. The order is placed only after the manager approves it.
+---
+flowchart TD
+    A["Laptop request"] --> B{"Role"}
+    B -->|"Engineer"| C["High-end model"]
+    B -->|"Designer"| D["Larger screen model"]
+    B -->|"Everyone else"| E["Standard model"]
+    C --> F{"Manager approves?"}
+    D --> F
+    E --> F
+    F -->|"Yes"| G["Place the order"]
+=== flowchart
+Water the garden according to the soil sensor. If the soil is dry, water for 20 minutes. If it is damp, water for 5 minutes. If it is wet, skip watering today.
+---
+flowchart TD
+    A["Read the soil sensor"] --> B{"Soil"}
+    B -->|"Dry"| C["Water for 20 minutes"]
+    B -->|"Damp"| D["Water for 5 minutes"]
+    B -->|"Wet"| E["Skip watering today"]
+=== flowchart
+Before a flight, the pilot checks the weather. In clear weather the flight leaves on time. In strong wind it is delayed by an hour and checked again. In a storm it is cancelled and passengers are rebooked.
+---
+flowchart TD
+    A["Pilot checks the weather"] --> B{"Weather"}
+    B -->|"Clear"| C["Leave on time"]
+    B -->|"Strong wind"| D["Delay by an hour"]
+    D --> A
+    B -->|"Storm"| E["Cancel the flight"]
+    E --> F["Rebook the passengers"]

@@ -1,6 +1,6 @@
 """Makes a model whose layers come from two conversions of the same trained model.
 
-    python mix_models.py --fine desktop/models/a-b16 --coarse desktop/models/a-b32 --out desktop/models/a-mix --coarse-nodes "/mlp/" "/lm_head/"
+    python experiments/mix_models.py --fine desktop/models/a-b16 --coarse desktop/models/a-b32 --out desktop/models/a-mix --coarse-nodes "/mlp/" "/lm_head/"
 
 The int4 conversion keeps one scale per block of weights: block 16 is more exact and
 larger than block 32. Only some weights need the exact one. This takes every node from

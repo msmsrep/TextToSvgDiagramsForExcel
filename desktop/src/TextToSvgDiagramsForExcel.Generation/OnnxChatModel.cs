@@ -16,6 +16,9 @@ public sealed class OnnxChatModel : IChatModel, IDisposable
     // ONNX Runtime GenAI runs one generation at a time per model here.
     private readonly SemaphoreSlim _gate = new(1, 1);
 
+    /// <summary>Whether tokens the grammar forces are added without asking the model (see Generate).</summary>
+    public bool FastForward { get; init; }
+
     public OnnxChatModel(string folder)
     {
         _format = ChatFormat.For(ReadModelType(folder));
@@ -35,12 +38,13 @@ public sealed class OnnxChatModel : IChatModel, IDisposable
         int maxTokens,
         Func<string, bool>? stopWhen = null,
         CancellationToken cancellationToken = default,
-        double temperature = 0)
+        double temperature = 0,
+        string? grammar = null)
     {
         await _gate.WaitAsync(cancellationToken);
         try
         {
-            return await Task.Run(() => Generate(_format.Render(messages), maxTokens, stopWhen, temperature, cancellationToken), cancellationToken);
+            return await Task.Run(() => Generate(_format.Render(messages), maxTokens, stopWhen, temperature, grammar, cancellationToken), cancellationToken);
         }
         finally
         {
@@ -48,11 +52,19 @@ public sealed class OnnxChatModel : IChatModel, IDisposable
         }
     }
 
-    private string Generate(string prompt, int maxTokens, Func<string, bool>? stopWhen, double temperature, CancellationToken cancellationToken)
+    private string Generate(string prompt, int maxTokens, Func<string, bool>? stopWhen, double temperature, string? grammar, CancellationToken cancellationToken)
     {
         using var sequences = _tokenizer.Encode(prompt);
         using var options = new GeneratorParams(_model);
         options.SetSearchOption("max_length", sequences[0].Length + maxTokens);
+        if (grammar is not null)
+        {
+            // With fast-forward tokens, where the grammar allows only one continuation (the
+            // ```mermaid fence, a line's indent), those tokens are added in one step without the
+            // model choosing them. Off by default: only 6% faster, and the forced tokens can be
+            // split differently from training, which moved some answers (README.md).
+            options.SetGuidance("lark_grammar", grammar, FastForward);
+        }
         // Greedy decoding by default: the same text gives the same code.
         options.SetSearchOption("do_sample", temperature > 0);
         if (temperature > 0)
@@ -65,12 +77,16 @@ public sealed class OnnxChatModel : IChatModel, IDisposable
         using var stream = _tokenizer.CreateStream();
 
         var answer = new StringBuilder();
+        var read = sequences[0].Length;
         while (!generator.IsDone())
         {
             cancellationToken.ThrowIfCancellationRequested();
             generator.GenerateNextToken();
             var sequence = generator.GetSequence(0);
-            answer.Append(stream.Decode(sequence[^1]));
+            for (; read < sequence.Length; read++)
+            {
+                answer.Append(stream.Decode(sequence[read]));
+            }
             if (stopWhen?.Invoke(answer.ToString()) == true)
             {
                 break;

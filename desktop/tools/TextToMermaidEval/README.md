@@ -12,16 +12,16 @@
 dotnet run --project desktop/tools/TextToMermaidEval
 
 # ローカルモデルも測る（作り直しは最大 2 回）
-dotnet run --project desktop/tools/TextToMermaidEval -c Release -- --model desktop/models/mermaid-0.8b-jaen3 --repairs 2
+dotnet run --project desktop/tools/TextToMermaidEval -c Release -- --model desktop/models/mermaid-0.8b-jaen4-qat128 --repairs 2
 ```
 
 英語のケースで測るときは `--cases` を付ける。正解は、同じフォルダの `references.en.txt` を使う（`cases.<言語>.json` に `references.<言語>.txt` が対応する）。
 
 ```bash
-dotnet run --project desktop/tools/TextToMermaidEval -c Release -- --cases desktop/tools/TextToMermaidEval/cases.en.json --model desktop/models/mermaid-0.8b-jaen3 --repairs 0
+dotnet run --project desktop/tools/TextToMermaidEval -c Release -- --cases desktop/tools/TextToMermaidEval/cases.en.json --model desktop/models/mermaid-0.8b-jaen4-qat128 --repairs 0
 ```
 
-使うモデルは、この用途に学習させた `mermaid-0.8b-jaen3`（作り方は `desktop/tools/MermaidTraining/README.md`）。フォルダに `text-to-mermaid.json` があれば、指示や例を付けずに文章だけを送る。
+使うモデルは、この用途に学習させた `mermaid-0.8b-jaen4-qat128`（作り方は `desktop/tools/MermaidTraining/README.md`）。フォルダに `text-to-mermaid.json` があれば、指示や例を付けずに文章だけを送る。
 
 ## 指標
 
@@ -65,6 +65,34 @@ dotnet run --project desktop/tools/TextToMermaidEval -c Release -- --rescore des
 - 学習済みのモデルの作り直しは、種類をモデルが選んだときは、まずその種類を付けてもう一度出す（温度 0）。それでも読めないときと、種類を指定したときは、同じ依頼を温度 0.7 でもう一度出す（毎回結果が変わる）。モデルそのものを比べるときは `--repairs 0` にする。アプリは最大 2 回作り直させる。
 - 英語のケースは 90 件（フローチャート 50、シーケンス 28、ガント 12）。日本語のケースの翻訳ではなく、同じ型（分岐のある業務、システムや担当者が出てくる手順、機器の動きや状態の移り変わり、主語のない短い手順、矢印・箇条書き・番号つき、階層、やり取り、日程）を英語で書き起こした。正解の書き方は日本語と同じで、分岐は "Yes" / "No"。
 - 日本語のケースは 150 件（フローチャート 82、シーケンス 48、ガント 20）。2026-11-13 に足した 50 件は、小さいモデルが種類を取り違えやすい文章（システムや担当者が出てくる手順、機器の動き、状態の移り変わり、矢印や箇条書き、手順のように読めるやり取り）。
+- `--grammar off` を付けると、学習済みのモデルを `MermaidGrammar` で縛らずに作らせる（既定は縛る。アプリと同じ）。
+- `--ff on` を付けると、文法が 1 通りしか許さないトークンを早送りする（既定は切。アプリと同じ）。
+
+## 誤差の幅と、2 つの結果の比べ方
+
+`content` の列の括弧の中は、95% の幅。ケースを選び直したとき（同じ件数を、重なりを許して 4,000 回引き直す）に平均が動く範囲で、150 件ではおよそ ±0.03、24 件では ±0.1 になる。
+
+2 つのモデルや設定を比べるときは、同じケースの差を見る `--compare` を使う（モデルは動かさない。それぞれのファイルの最後の結果、つまりモデルの結果を比べる）。
+
+```bash
+dotnet run --project desktop/tools/TextToMermaidEval -c Release -- --compare desktop/out/eval/<前>.json desktop/out/eval/<後>.json
+```
+
+差の平均と、その 95% の幅が出る。幅が 0 をまたぐときは「within chance」で、良くなったとも悪くなったとも言えない。たとえば `jaen2` → `jaen3`（日本語）は +0.015（−0.012〜+0.043）で誤差の範囲。24 層 → 16 層は −0.116（−0.160〜−0.074）ではっきり悪い。
+
+## 取り置きのケース（`cases.holdout.*.json`）
+
+日本語 40 件（フローチャート 22、シーケンス 12、ガント 6）と英語 24 件（13、8、3）。これまでの評価で外したケースに合わせて学習データを足してきたため、評価のケースに合わせ込んでいないかを確かめるために作った（2026-11-19）。
+
+- 採用を決める前の確認にだけ使う。外したケースを見て学習データを足すのは、ふだんの評価（`cases.ja.json` と `cases.en.json`）だけにする。取り置きのケースに合わせて足すと、確かめる役に立たなくなる。
+- 型はふだんの評価と同じ（分岐、3 つ以上に分かれる分岐、繰り返し、「先に」「〜の前に」、状態の移り変わり、矢印・箇条書き・番号つき、階層、仲介役を通すやり取り、`alt` / `opt` / `loop`、並行と節目のあるガント）。題材は、学習データとふだんの評価のどちらとも重ならないものにした（文章の 3 文字の並びの重なり（Jaccard）がどれとも 0.25 未満）。
+- `make_data.py` は `cases.*.json` をすべて読むので、取り置きのケースに似た組も学習データから落とされる。
+
+```bash
+dotnet run --project desktop/tools/TextToMermaidEval -c Release -- --cases desktop/tools/TextToMermaidEval/cases.holdout.ja.json --model desktop/models/mermaid-0.8b-jaen3 --repairs 2
+```
+
+`mermaid-0.8b-jaen3`（文法なし、作り直しあり）の結果: 日本語 0.835（0.775〜0.889）、英語 0.860（0.757〜0.942）。ふだんの評価（0.822、0.861）と同じ水準で、評価のケースへの合わせ込みは見えない。
 
 ## モデルの用意（`desktop/models/`、Git の管理外）
 

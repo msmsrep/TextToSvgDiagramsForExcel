@@ -97,6 +97,7 @@ export function isSvgInsertSupported(): boolean {
  */
 async function loadPlacement(
   ctx: Excel.RequestContext,
+  shapes: Excel.ShapeCollection,
   replaceId?: string,
 ): Promise<Placement> {
   if (!replaceId) {
@@ -107,7 +108,7 @@ async function loadPlacement(
   }
   // Not reading the active cell here: it fails while a shape is selected,
   // which is typical when replacing a diagram.
-  const target = activeShapes(ctx).getItemOrNullObject(replaceId);
+  const target = shapes.getItemOrNullObject(replaceId);
   target.load(["isNullObject", "left", "top", "name"]);
   await ctx.sync();
 
@@ -151,8 +152,9 @@ export function insertImageShape(
   replaceId?: string,
 ): Promise<string> {
   return Excel.run(async (ctx) => {
-    const placement = await loadPlacement(ctx, replaceId);
+    // One collection for the whole run, so a sheet switched to meanwhile is not written to.
     const shapes = activeShapes(ctx);
+    const placement = await loadPlacement(ctx, shapes, replaceId);
 
     const shape = shapes.addImage(image.base64);
     shape.width = image.width * PX_TO_PT;
@@ -198,11 +200,16 @@ function setText(shape: Excel.Shape, label: Label, verticalAlignment: "Middle" |
   frame.textRange.font.color = label.color;
 }
 
-/** Deletes the shapes added since `before`, so a failed insertion leaves nothing behind. */
-async function deleteAddedShapes(before: Set<string>): Promise<void> {
+/**
+ * Deletes the shapes added to the sheet since `before`, so a failed insertion
+ * leaves nothing behind. The sheet is the one inserted into, not the active
+ * one: the user may have switched sheets meanwhile, and every shape on another
+ * sheet is missing from `before`.
+ */
+async function deleteAddedShapes(sheetId: string, before: Set<string>): Promise<void> {
   try {
     await Excel.run(async (ctx) => {
-      const shapes = activeShapes(ctx);
+      const shapes = ctx.workbook.worksheets.getItem(sheetId).shapes;
       shapes.load("items/id");
       await ctx.sync();
       for (const shape of shapes.items) {
@@ -230,29 +237,33 @@ export async function insertNativeShapes(
   if (model.nodes.length + model.edges.length + model.labels.length === 0) {
     throw new Error(t("diagramHasNoShapes"));
   }
-  let before: Set<string> | undefined;
+  let added: { sheetId: string; before: Set<string> } | undefined;
   try {
     return await Excel.run(async (ctx) => {
-      const existing = activeShapes(ctx);
-      existing.load("items/id");
-      const placement = await loadPlacement(ctx, replaceId);
-      before = new Set(existing.items.map((s) => s.id));
-      return await addNativeShapes(ctx, model, mermaidCode, placement, replaceId);
+      // One collection for every sync, so the shapes stay on this sheet if
+      // the user switches to another meanwhile.
+      const sheet = ctx.workbook.worksheets.getActiveWorksheet();
+      sheet.load("id");
+      const shapes = sheet.shapes;
+      shapes.load("items/id");
+      const placement = await loadPlacement(ctx, shapes, replaceId);
+      added = { sheetId: sheet.id, before: new Set(shapes.items.map((s) => s.id)) };
+      return await addNativeShapes(ctx, shapes, model, mermaidCode, placement, replaceId);
     });
   } catch (e) {
-    if (before) await deleteAddedShapes(before);
+    if (added) await deleteAddedShapes(added.sheetId, added.before);
     throw e;
   }
 }
 
 async function addNativeShapes(
   ctx: Excel.RequestContext,
+  shapes: Excel.ShapeCollection,
   model: ShapeModel,
   mermaidCode: string,
   placement: Placement,
   replaceId?: string,
 ): Promise<string> {
-  const shapes = activeShapes(ctx);
   const all: Excel.Shape[] = [];
   const place = (shape: Excel.Shape, box: Box) => {
     shape.left = placement.left + box.left;
@@ -337,16 +348,19 @@ export async function insertSvgShape(
   replaceId?: string,
 ): Promise<string> {
   const before = await Excel.run(async (ctx) => {
-    const shapes = activeShapes(ctx);
+    const sheet = ctx.workbook.worksheets.getActiveWorksheet();
+    sheet.load("id");
+    const shapes = sheet.shapes;
     shapes.load("items/id");
-    const placement = await loadPlacement(ctx, replaceId);
-    return { ids: new Set(shapes.items.map((s) => s.id)), placement };
+    const placement = await loadPlacement(ctx, shapes, replaceId);
+    return { sheetId: sheet.id, ids: new Set(shapes.items.map((s) => s.id)), placement };
   });
 
   await insertSvgToSelection(image.svg);
 
   return Excel.run(async (ctx) => {
-    const shapes = activeShapes(ctx);
+    // The sheet the IDs were read from: on another sheet every image would look new.
+    const shapes = ctx.workbook.worksheets.getItem(before.sheetId).shapes;
     shapes.load("items/id,items/type");
     await ctx.sync();
 

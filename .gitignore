@@ -13,3 +13,6 @@
 /desktop/models
 __pycache__/
 .claude/
+# The site as deployed to Cloudflare Workers (deploy.yml), and wrangler's local state
+/_site
+/.wrangler

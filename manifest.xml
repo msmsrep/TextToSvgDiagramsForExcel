@@ -245,6 +245,22 @@
                     </Item>
                   </Items>
                 </Control>
+                <Control xsi:type="Button" id="FromTextButton">
+                  <Label resid="FromText.Label"/>
+                  <Supertip>
+                    <Title resid="FromText.Label"/>
+                    <Description resid="FromText.Description"/>
+                  </Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon.16x16"/>
+                    <bt:Image size="32" resid="Icon.32x32"/>
+                    <bt:Image size="64" resid="Icon.64x64"/>
+                    <bt:Image size="80" resid="Icon.80x80"/>
+                  </Icon>
+                  <Action xsi:type="ExecuteFunction">
+                    <FunctionName>fromText</FunctionName>
+                  </Action>
+                </Control>
               </Group>
               <Group id="OutputGroup">
                 <Label resid="Group.Output.Label"/>
@@ -427,6 +443,9 @@
         <bt:String id="Cells.Label" DefaultValue="From cells">
           <bt:Override Locale="ja-JP" Value="セルから"/>
         </bt:String>
+        <bt:String id="FromText.Label" DefaultValue="From text">
+          <bt:Override Locale="ja-JP" Value="文章から"/>
+        </bt:String>
         <bt:String id="Group.New.Label" DefaultValue="New">
           <bt:Override Locale="ja-JP" Value="新規"/>
         </bt:String>
@@ -506,6 +525,9 @@
         </bt:String>
         <bt:String id="Cells.Description" DefaultValue="Make Mermaid code from the table in the selected cells">
           <bt:Override Locale="ja-JP" Value="選択したセルの表から Mermaid のコードを作ります"/>
+        </bt:String>
+        <bt:String id="FromText.Description" DefaultValue="Make Mermaid code from steps, arrows, a list or messages written as text">
+          <bt:Override Locale="ja-JP" Value="文章で書いた手順・矢印・箇条書き・メッセージから Mermaid のコードを作ります"/>
         </bt:String>
         <bt:String id="Insert.png.Description" DefaultValue="Insert the diagram as PNG">
           <bt:Override Locale="ja-JP" Value="図を PNG でシートに挿入します"/>

@@ -1,5 +1,6 @@
 // @vitest-environment node
 import { spawnSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -7,7 +8,7 @@ import { afterEach, describe, expect, it } from "vitest";
 
 const REPO = path.join(__dirname, "..");
 const DEV_URL = "https://localhost:3000";
-const PROD_URL = "https://msmsrep.github.io/TextToSvgDiagramsForExcel/dist";
+const PROD_URL = "https://text-to-svg-diagrams-for-excel.msmsrep.workers.dev/dist";
 
 const fixtures: string[] = [];
 
@@ -90,11 +91,105 @@ describe("scripts/sync-version.js", () => {
   });
 });
 
+describe("scripts/fetch-model.js", () => {
+  /** A project with a two-file model in `source/m1`, recorded in models.json. */
+  function modelFixture() {
+    const dir = fixture(["scripts/fetch-model.js"]);
+    fs.writeFileSync(path.join(dir, "models.json"), "{}\n");
+    const source = path.join(dir, "source", "m1");
+    fs.mkdirSync(source, { recursive: true });
+    fs.writeFileSync(path.join(source, "genai_config.json"), '{"model":{}}');
+    fs.writeFileSync(path.join(source, "model.onnx"), "weights");
+    expect(run(dir, "scripts/fetch-model.js", "--write-manifest", source).status).toBe(0);
+    return { dir, source };
+  }
+
+  it("records the model's files with their size and SHA-256", () => {
+    const { dir } = modelFixture();
+    expect(JSON.parse(read(dir, "models.json")).textModel).toEqual({
+      name: "m1",
+      release: "model-m1",
+      webPartSize: 24 * 1024 * 1024,
+      files: [
+        { name: "genai_config.json", size: 12, sha256: expect.stringMatching(/^[0-9a-f]{64}$/) },
+        { name: "model.onnx", size: 7, sha256: createHash("sha256").update("weights").digest("hex") },
+      ],
+    });
+  });
+
+  it("puts the files in desktop/models/<name> and skips them once they are there", () => {
+    const { dir, source } = modelFixture();
+
+    const first = run(dir, "scripts/fetch-model.js", "--from", source);
+    expect(first.status, first.stderr).toBe(0);
+    expect(read(dir, "desktop/models/m1/model.onnx")).toBe("weights");
+    expect(first.stdout).toContain("model.onnx: ok");
+
+    const second = run(dir, "scripts/fetch-model.js", "--from", source);
+    expect(second.status, second.stderr).toBe(0);
+    expect(second.stdout).toContain("model.onnx: up to date");
+  });
+
+  it("replaces a file that does not match models.json", () => {
+    const { dir, source } = modelFixture();
+    fs.mkdirSync(path.join(dir, "desktop/models/m1"), { recursive: true });
+    fs.writeFileSync(path.join(dir, "desktop/models/m1/model.onnx"), "old weights");
+
+    expect(run(dir, "scripts/fetch-model.js", "--from", source).status).toBe(0);
+    expect(read(dir, "desktop/models/m1/model.onnx")).toBe("weights");
+  });
+
+  it("fails on a file that does not match, leaving nothing under its name", () => {
+    const { dir, source } = modelFixture();
+    fs.writeFileSync(path.join(source, "model.onnx"), "changed");
+
+    const result = run(dir, "scripts/fetch-model.js", "--from", source, "--out", "out");
+    expect(result.status).not.toBe(0);
+    expect(result.stderr).toContain("model.onnx: size or SHA-256 does not match models.json");
+    expect(fs.readdirSync(path.join(dir, "out"))).toEqual(["genai_config.json"]);
+  });
+});
+
+describe("scripts/model-parts.js", () => {
+  it("serves a file over the part size in parts and the others as they are, once", () => {
+    const dir = fixture(["models.json", "scripts/model-parts.js"]);
+    fs.mkdirSync(path.join(dir, "src"));
+    fs.writeFileSync(path.join(dir, "src", "big"), "0123456789");
+    fs.writeFileSync(path.join(dir, "src", "small"), "abc");
+    const json = JSON.parse(read(dir, "models.json"));
+    json.textModel = { name: "m", release: "r", webPartSize: 4, files: [{ name: "big", size: 10 }, { name: "small", size: 3 }] };
+    fs.writeFileSync(path.join(dir, "models.json"), JSON.stringify(json));
+
+    expect(run(dir, "scripts/model-parts.js", "--from", "src", "--out", "out").status).toBe(0);
+    expect(fs.readdirSync(path.join(dir, "out")).sort()).toEqual(["big.part0", "big.part1", "big.part2", "small"]);
+    expect(["big.part0", "big.part1", "big.part2"].map((f) => read(dir, `out/${f}`))).toEqual(["0123", "4567", "89"]);
+    expect(read(dir, "out/small")).toBe("abc");
+
+    // A part already there with the right size is left alone.
+    fs.writeFileSync(path.join(dir, "out", "big.part1"), "xxxx");
+    expect(run(dir, "scripts/model-parts.js", "--from", "src", "--out", "out").status).toBe(0);
+    expect(read(dir, "out/big.part1")).toBe("xxxx");
+  });
+
+  it("fails on a file that is not the size models.json gives", () => {
+    const dir = fixture(["models.json", "scripts/model-parts.js"]);
+    fs.mkdirSync(path.join(dir, "src"));
+    fs.writeFileSync(path.join(dir, "src", "big"), "short");
+    const json = JSON.parse(read(dir, "models.json"));
+    json.textModel = { name: "m", release: "r", webPartSize: 4, files: [{ name: "big", size: 10 }] };
+    fs.writeFileSync(path.join(dir, "models.json"), JSON.stringify(json));
+
+    const result = run(dir, "scripts/model-parts.js", "--from", "src", "--out", "out");
+    expect(result.status).toBe(1);
+    expect(result.stderr).toContain("not the size models.json gives");
+  });
+});
+
 describe("build.js", () => {
   const BUILD_TIMEOUT = 120_000;
 
   function buildFixture() {
-    const dir = fixture(["build.js", "manifest.xml", "assets", "src/taskpane", "src/core"]);
+    const dir = fixture(["build.js", "manifest.xml", "models.json", "scripts/model-parts.js", "assets", "src/taskpane", "src/core"]);
     // Resolve esbuild and the bundled packages from the repo.
     fs.symlinkSync(path.join(REPO, "node_modules"), path.join(dir, "node_modules"), "junction");
     return dir;
@@ -102,13 +197,22 @@ describe("build.js", () => {
 
   function expectDistFiles(dir: string) {
     const dist = path.join(dir, "dist");
-    for (const f of ["taskpane.html", "taskpane.css", "taskpane.js", "taskpane.js.map", "manifest.xml"]) {
+    const ort = `ort/${JSON.parse(read(REPO, "node_modules/onnxruntime-web/package.json")).version}`;
+    const files = ["taskpane.html", "taskpane.css", "taskpane.js", "taskpane.js.map", "manifest.xml",
+      // The text model's worker, and ONNX Runtime Web's loader and WASM in
+      // parts: the site serves files of at most 25 MiB.
+      "textModelWorker.js", `${ort}/ort-wasm-simd-threaded.asyncify.mjs`,
+      `${ort}/ort-wasm-simd-threaded.asyncify.wasm.part0`, `${ort}/ort-wasm-simd-threaded.asyncify.wasm.part1`];
+    for (const f of files) {
       expect(fs.existsSync(path.join(dist, f)), f).toBe(true);
     }
     expect(fs.readdirSync(path.join(dist, "assets")).sort()).toEqual(
       fs.readdirSync(path.join(REPO, "assets")).sort(),
     );
     expect(read(dir, "dist/taskpane.html")).toBe(read(REPO, "src/taskpane/taskpane.html"));
+    for (const f of fs.readdirSync(dist, { recursive: true }) as string[]) {
+      expect(fs.statSync(path.join(dist, f)).size, f).toBeLessThanOrEqual(25 * 1024 * 1024);
+    }
   }
 
   it("builds for production with the GitHub Pages URL in the manifest", { timeout: BUILD_TIMEOUT }, () => {

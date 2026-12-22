@@ -71,11 +71,13 @@ public class MermaidGeneratorTests
         private readonly Queue<string> _answers = new(answers);
         public List<IReadOnlyList<ChatMessage>> Asked { get; } = [];
         public List<double> Temperatures { get; } = [];
+        public List<string?> Grammars { get; } = [];
 
-        public Task<string> CompleteAsync(IReadOnlyList<ChatMessage> messages, int maxTokens, Func<string, bool>? stopWhen, CancellationToken cancellationToken, double temperature)
+        public Task<string> CompleteAsync(IReadOnlyList<ChatMessage> messages, int maxTokens, Func<string, bool>? stopWhen, CancellationToken cancellationToken, double temperature, string? grammar)
         {
             Asked.Add(messages.ToList());
             Temperatures.Add(temperature);
+            Grammars.Add(grammar);
             return Task.FromResult(_answers.Dequeue());
         }
     }
@@ -186,4 +188,52 @@ public class MermaidGeneratorTests
         Assert.Equal("The answer has no Mermaid code.", result.Attempts[0].Check.Message);
         Assert.Equal("The diagram is a flowchart-v2, not a sequence.", result.Attempts[1].Check.Message);
     }
+
+    [Fact]
+    public async Task HoldsATunedModelToTheGrammarOfTheTypeItIsAskedFor()
+    {
+        var model = new ScriptedModel("```mermaid\ngantt\n  BUG\n```", "```mermaid\ngantt\n  title x\n```");
+
+        await new MermaidGenerator(model, s_validIfNoBug) { Tuned = true, UseGrammar = true }.GenerateAsync("text", "auto");
+
+        Assert.Equal([MermaidGrammar.For("auto"), MermaidGrammar.For("gantt")], model.Grammars);
+    }
+
+    [Fact]
+    public async Task LeavesTheGrammarOutUnlessAsked()
+    {
+        var tuned = new ScriptedModel("```mermaid\nflowchart TD\n  A-->B\n```");
+        var general = new ScriptedModel("```mermaid\nflowchart TD\n  A-->B\n```");
+
+        await new MermaidGenerator(tuned, s_validIfNoBug) { Tuned = true }.GenerateAsync("text", "auto");
+        await new MermaidGenerator(general, s_validIfNoBug) { UseGrammar = true }.GenerateAsync("text", "auto");
+
+        Assert.Equal([null], tuned.Grammars);
+        Assert.Equal([null], general.Grammars);
+    }
+
+    [Fact]
+    public async Task TidiesTheCodeBeforeCheckingIt()
+    {
+        var model = new ScriptedModel("```mermaid\nsequenceDiagram\n    participant P asサーバー\n\n    U->>P: x\n```");
+
+        var result = await new MermaidGenerator(model, s_validIfNoBug).GenerateAsync("text", "auto");
+
+        Assert.Equal("sequenceDiagram\n    participant P as サーバー\n    U->>P: x", result.Code);
+    }
+}
+
+public class MermaidTidyTests
+{
+    [Theory]
+    [InlineData("sequenceDiagram\n    participant P asプリントサーバー", "sequenceDiagram\n    participant P as プリントサーバー")]
+    [InlineData("sequenceDiagram\n    actor U as利用者", "sequenceDiagram\n    actor U as 利用者")]
+    [InlineData("sequenceDiagram\n    participant S as Assistant", "sequenceDiagram\n    participant S as Assistant")]
+    [InlineData("sequenceDiagram\n    participant assets", "sequenceDiagram\n    participant assets")]
+    [InlineData("sequenceDiagram\n    A->>B: x\n    B->>B: 保存する\n    B-->>A: y", "sequenceDiagram\n    A->>B: x\n    B-->>A: y")]
+    [InlineData("sequenceDiagram\n    alt ok\n        S-->>S: 記録\n        S-->>U: 完了\n    end", "sequenceDiagram\n    alt ok\n        S-->>U: 完了\n    end")]
+    [InlineData("flowchart TD\n    A[\"as手順\"] --> A\n\n    B --> C   ", "flowchart TD\n    A[\"as手順\"] --> A\n    B --> C")]
+    [InlineData("", "")]
+    public void FixesSlipsWithOneRightReading(string code, string tidied) =>
+        Assert.Equal(tidied, MermaidTidy.Apply(code));
 }

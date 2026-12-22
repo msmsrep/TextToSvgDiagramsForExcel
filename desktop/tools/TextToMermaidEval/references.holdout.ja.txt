@@ -1,0 +1,372 @@
+=== h-flow-bike-rental
+flowchart TD
+    A["アプリで自転車のQRコードを読み取る"] --> B{"バッテリーが30%未満？"}
+    B -->|"はい"| C["別の自転車を選ぶよう案内"]
+    B -->|"いいえ"| D["鍵が開く"]
+    D --> E["利用開始"]
+=== h-flow-grant
+flowchart TD
+    A["申請書が届く"] --> B{"書類がそろっている？"}
+    B -->|"いいえ"| C["申請者に追加の提出を求める"]
+    C --> B
+    B -->|"はい"| D{"審査会で採択？"}
+    D -->|"はい"| E["交付決定通知を送る"]
+    D -->|"いいえ"| F["結果通知を送る"]
+=== h-flow-boiler
+flowchart TD
+    A["お湯の温度を測る"] --> B{"設定温度より低い？"}
+    B -->|"はい"| C["バーナーに点火"]
+    C --> D{"点火に3回失敗？"}
+    D -->|"はい"| E["エラーを表示して止まる"]
+    D -->|"いいえ"| F{"設定温度に達した？"}
+    F -->|"はい"| G["火を止める"]
+    F -->|"いいえ"| A
+    B -->|"いいえ"| A
+=== h-flow-tea
+flowchart TD
+    A["急須に茶葉を入れる"] --> B["お湯を少し冷ます"]
+    B --> C["お湯を注ぐ"]
+    C --> D["1分待つ"]
+    D --> E["湯のみに少しずつ注ぎ分ける"]
+    E --> F["最後の一滴まで出し切る"]
+=== h-flow-shift-swap
+flowchart TD
+    A["シフトを交代したい"] --> B{"代わりの人が見つかった？"}
+    B -->|"はい"| C["店長に申請"]
+    C --> D{"店長が承認？"}
+    D -->|"はい"| E["シフト表を書き換える"]
+    B -->|"いいえ"| F["店長が全員に募集をかける"]
+=== h-flow-seminar-ticket
+flowchart TD
+    A["セミナーの申込みを受ける"] --> B{"申込者の区分"}
+    B -->|"会員"| C["受付完了メールを送る"]
+    B -->|"一般"| D["参加費を案内"]
+    D --> E{"支払いを確認できた？"}
+    E -->|"はい"| C
+    B -->|"学生"| F["学生証の画像を確かめる"]
+    F --> G["半額の参加費を案内"]
+    G --> E
+=== h-flow-print-shop
+flowchart TD
+    A["入稿データを受け取る"] --> B{"解像度が足りている？"}
+    B -->|"いいえ"| C["差し替えを頼む"]
+    B -->|"はい"| D{"塗り足しがある？"}
+    D -->|"いいえ"| E["追加してよいか確かめる"]
+    E --> F["校正刷りを送る"]
+    D -->|"はい"| F
+    F --> G{"OKが出た？"}
+    G -->|"はい"| H["本刷りに進む"]
+=== h-flow-arrow-laundry
+flowchart TD
+    A["洗濯物を仕分ける"] --> B["洗剤を入れる"]
+    B --> C["洗う"]
+    C --> D["干す"]
+    D --> E["たたむ"]
+=== h-flow-numbered-backup-restore
+flowchart TD
+    A["障害が起きたサーバーを止める"] --> B["最新のバックアップを選ぶ"]
+    B --> C["バックアップから復元する"]
+    C --> D{"動作に問題がある？"}
+    D -->|"はい"| E["一つ前のバックアップを選ぶ"]
+    E --> C
+    D -->|"いいえ"| F["サービスを再開する"]
+=== h-flow-city-office
+flowchart TD
+    A["市長"] --> B["総務部"]
+    A --> C["市民部"]
+    A --> D["建設部"]
+    B --> E["人事課"]
+    B --> F["財政課"]
+    C --> G["戸籍課"]
+    C --> H["保険年金課"]
+    D --> I["道路課"]
+=== h-flow-sensor-pump
+flowchart TD
+    A["10分ごとに水位センサーを読む"] --> B{"値が読める？"}
+    B -->|"いいえ"| C["管理室に警報を送る"]
+    B -->|"はい"| D{"水位が高い？"}
+    D -->|"はい"| E["ポンプを動かす"]
+    D -->|"いいえ"| F["ポンプを止める"]
+=== h-flow-order-cancel
+flowchart TD
+    A["キャンセルの依頼を受ける"] --> B{"発送済み？"}
+    B -->|"いいえ"| C["キャンセルする"]
+    C --> D["返金する"]
+    B -->|"はい"| E["商品が戻るのを待つ"]
+    E --> D
+=== h-flow-badge-gate
+flowchart TD
+    A["社員証をゲートにかざす"] --> B["システムが登録を照合"]
+    B --> C{"照合の結果"}
+    C -->|"有効"| D["ゲートを開ける"]
+    C -->|"期限切れ"| E["受付へ案内"]
+    C -->|"登録なし"| F["警備員を呼ぶ"]
+=== h-flow-paint-wall
+flowchart TD
+    A["汚れを落とす"] --> B["マスキングテープを貼る"]
+    B --> C["下塗り"]
+    C --> D["乾かす"]
+    D --> E["上塗りを2回"]
+    E --> F["テープをはがす"]
+=== h-flow-order-before
+flowchart TD
+    A["資産番号のシールを貼る"] --> B["管理台帳に登録"]
+    B --> C["社員にPCを渡す"]
+    C --> D["受領のサインをもらう"]
+=== h-flow-blood-donation
+flowchart TD
+    A["体重を量る"] --> B{"体重"}
+    B -->|"50kg以上"| C["400mLの献血を案内"]
+    B -->|"45kg以上50kg未満"| D["200mLの献血を案内"]
+    B -->|"45kg未満"| E["献血できないと伝える"]
+    C --> F["記念品を渡す"]
+    D --> F
+=== h-flow-water-leak
+flowchart TD
+    A["水漏れの連絡を受ける"] --> B["元栓を閉めるよう案内"]
+    B --> C["業者が訪問して原因を調べる"]
+    C --> D{"原因"}
+    D -->|"パッキンの劣化"| E["交換して直す"]
+    D -->|"配管の破損"| F["工事の見積もりを出す"]
+=== h-flow-bullets-meeting
+flowchart TD
+    A["議題を共有する"] --> B["前回の宿題を確認する"]
+    B --> C["議論する"]
+    C --> D["決まったことを記録する"]
+    D --> E["次回の日程を決める"]
+=== h-flow-parcel-locker
+flowchart TD
+    A["荷物がロッカーに入る"] --> B["受取人に暗証番号を知らせる"]
+    B --> C{"3日以内に取り出された？"}
+    C -->|"はい"| D["受け取り完了"]
+    C -->|"いいえ"| E["配送業者が回収"]
+    E --> F["営業所で保管"]
+=== h-flow-states-library-book
+flowchart TD
+    A["貸出可"] -->|"借りられる"| B["貸出中"]
+    B -->|"返される"| A
+    B -->|"予約がある本が返される"| C["取置中"]
+    C -->|"予約者が受け取る"| B
+=== h-flow-scholarship
+flowchart TD
+    A["奨学金の申請"] --> B{"成績が基準を満たす？"}
+    B -->|"いいえ"| C["不採用"]
+    B -->|"はい"| D{"家計の収入が基準以下？"}
+    D -->|"はい"| E["給付型を案内"]
+    D -->|"いいえ"| F["貸与型を案内"]
+=== h-flow-translation-qa
+flowchart TD
+    A["翻訳者が訳文を納品"] --> B["チェッカーが用語集と照合"]
+    B --> C{"用語の誤りがある？"}
+    C -->|"はい"| D["翻訳者が直す"]
+    D --> B
+    C -->|"いいえ"| E["ネイティブが文章を読む"]
+    E --> F{"不自然な箇所がある？"}
+    F -->|"はい"| G["チェッカーが直す"]
+    G --> H["お客様に納品"]
+    F -->|"いいえ"| H
+=== h-seq-food-delivery
+sequenceDiagram
+    participant C as お客様
+    participant A as アプリ
+    participant S as 店
+    participant D as 配達員
+    C->>A: 料理を注文
+    A->>S: 注文を送る
+    S-->>A: 調理時間
+    A-->>C: 到着予定を知らせる
+    S->>D: 料理を受け渡す
+    D->>C: 料理を届ける
+=== h-seq-smart-speaker
+sequenceDiagram
+    participant U as 利用者
+    participant S as スマートスピーカー
+    participant C as クラウド
+    participant W as 天気サービス
+    U->>S: 天気を尋ねる
+    S->>C: 音声を送る
+    C->>W: 今日の予報を問い合わせる
+    W-->>C: 予報
+    C-->>S: 読み上げる文
+    S-->>U: 答える
+=== h-seq-expense-app
+sequenceDiagram
+    participant E as 社員
+    participant A as 経費アプリ
+    participant M as 上長
+    participant K as 会計システム
+    E->>A: 精算を申請
+    A->>M: 承認を頼む
+    M-->>A: 承認
+    A->>K: 仕訳を送る
+    K-->>A: 登録完了
+    A-->>E: 完了を知らせる
+=== h-seq-stock-check
+sequenceDiagram
+    participant C as 店員
+    participant T as タブレット
+    participant S as 在庫サーバー
+    participant W as 倉庫システム
+    C->>T: 在庫を調べる
+    T->>S: 在庫を問い合わせる
+    alt 店に在庫がある
+        S-->>T: 在庫の数
+    else 店に在庫がない
+        S->>W: 在庫を問い合わせる
+        W-->>S: 倉庫の数と届く日
+        S-->>T: 倉庫の数と届く日
+    end
+=== h-seq-hotel-key
+sequenceDiagram
+    participant G as 宿泊客
+    participant F as フロント係
+    participant R as 予約システム
+    participant K as 発行機
+    G->>F: 名前を伝える
+    F->>R: 予約を確かめる
+    R-->>F: 部屋番号
+    F->>K: カードキーの書き込みを指示
+    K-->>F: カードキー
+    F->>G: カードキーを渡す
+=== h-seq-arrow-relay
+sequenceDiagram
+    participant R as 受付
+    participant N as 看護師
+    participant D as 医師
+    R->>N: 問診票を渡す
+    N->>D: 問診の内容を伝える
+    D->>N: 検査を指示する
+    N->>R: 検査の予約を頼む
+=== h-seq-loop-poll
+sequenceDiagram
+    participant A as アプリ
+    participant S as 変換サーバー
+    A->>S: 動画の変換を頼む
+    S-->>A: 受付番号
+    loop 終わるまで5秒ごと
+        A->>S: 進み具合を問い合わせる
+        S-->>A: 進み具合
+    end
+    S-->>A: 変換済みの動画
+=== h-seq-card-payment
+sequenceDiagram
+    participant R as レジ
+    participant T as カード端末
+    participant C as お客様
+    participant K as カード会社
+    R->>T: 金額を送る
+    C->>T: カードを差し込む
+    T->>K: 承認を求める
+    K-->>T: 承認
+    T-->>R: 決済完了
+=== h-seq-rental-car
+sequenceDiagram
+    participant U as 利用者
+    participant S as 予約サイト
+    participant O as 営業所
+    U->>S: 車を予約
+    S->>O: 空きを確かめる
+    alt 空きがある
+        O-->>S: 車種
+        S-->>U: 予約完了を知らせる
+    else 空きがない
+        S-->>U: 近くの営業所を案内
+    end
+=== h-seq-thermostat-app
+sequenceDiagram
+    participant U as 家主
+    participant A as アプリ
+    participant S as メーカーのサーバー
+    participant E as エアコン
+    U->>A: 電源を入れる
+    A->>S: 命令を送る
+    S->>E: 電源を入れる
+    E-->>S: 動き始めた
+    S-->>A: 動き始めたことを知らせる
+=== h-seq-proof-reading
+sequenceDiagram
+    participant E as 編集者
+    participant A as 著者
+    participant P as 校正者
+    E->>A: 原稿の修正を頼む
+    A-->>E: 直した原稿
+    E->>P: 校正を頼む
+    P-->>E: 赤字を入れた原稿
+    E->>A: 赤字の確認を頼む
+=== h-seq-sms-auth-fail
+sequenceDiagram
+    participant U as 利用者
+    participant S as サイト
+    participant M as SMS配信サービス
+    U->>S: 電話番号を入れる
+    S->>M: 認証コードの送信を頼む
+    M->>U: 認証コードを届ける
+    U->>S: コードを入れる
+    alt 合っている
+        S-->>U: ログイン完了
+    else 間違っている
+        S-->>U: 再入力を求める
+    end
+=== h-gantt-shop-open
+gantt
+    title カフェの開店準備
+    dateFormat YYYY-MM-DD
+    section 店舗
+    内装工事 :a1, 2027-04-01, 20d
+    機材の搬入 :a2, after a1, 3d
+    試食会 :a3, after a2, 1d
+    開店 :milestone, a4, 2027-05-01, 0d
+    section スタッフ
+    スタッフの採用 :b1, 2027-04-05, 14d
+=== h-gantt-exam-prep
+gantt
+    title 資格試験の勉強
+    dateFormat YYYY-MM-DD
+    section 勉強
+    教科書を読む :a1, 2027-06-01, 21d
+    問題集 :a2, after a1, 14d
+    模擬試験 :a3, after a2, 1d
+    苦手分野の復習 :a4, after a3, 7d
+=== h-gantt-office-move
+gantt
+    title 事務所の移転
+    dateFormat YYYY-MM-DD
+    section 総務チーム
+    新しい事務所の契約 :a1, 2027-09-01, 5d
+    レイアウトを決める :a2, after a1, 7d
+    section 情報システムチーム
+    ネットワーク工事 :b1, 2027-09-08, 10d
+    PCの設定 :b2, after b1, 5d
+    section 引っ越し
+    引っ越し :milestone, c1, 2027-09-27, 0d
+=== h-gantt-video
+gantt
+    title 紹介動画の制作
+    dateFormat YYYY-MM-DD
+    section 制作
+    台本 :a1, 2027-01-11, 5d
+    撮影 :a2, after a1, 3d
+    編集 :a3, after a2, 7d
+    社内の確認 :a4, after a3, 2d
+    公開 :milestone, a5, 2027-02-01, 0d
+=== h-gantt-harvest
+gantt
+    title トマトの栽培
+    dateFormat YYYY-MM-DD
+    section 栽培
+    種まき :milestone, a1, 2027-03-15, 0d
+    苗を育てる :a2, 2027-03-15, 40d
+    植え付け :milestone, a3, 2027-05-01, 0d
+    収穫 :a4, 2027-07-01, 2027-08-31
+=== h-gantt-audit
+gantt
+    title 内部監査
+    dateFormat YYYY-MM-DD
+    section 準備
+    計画づくり :a1, 2027-10-04, 7d
+    section 監査
+    各部署へのヒアリング :a2, after a1, 14d
+    書類の点検 :a3, after a1, 14d
+    section 報告
+    報告書を書く :a4, after a2, 5d
+    経営会議で報告 :milestone, a5, 2027-11-08, 0d

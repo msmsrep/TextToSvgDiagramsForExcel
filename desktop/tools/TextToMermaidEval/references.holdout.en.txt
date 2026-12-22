@@ -1,0 +1,217 @@
+=== h-flow-gym-signup
+flowchart TD
+    A["Visitor asks to join"] --> B["Staff check the ID"]
+    B --> C{"Under 16?"}
+    C -->|"Yes"| D["Get a parent's signature"]
+    D --> E["Pick a plan"]
+    C -->|"No"| E
+    E --> F["Pay the first month"]
+    F --> G["Print a member card"]
+=== h-flow-aquarium
+flowchart TD
+    A["Measure the pH every hour"] --> B{"pH"}
+    B -->|"Above 8"| C["Add a small dose of acid"]
+    B -->|"Below 6.5"| D["Add buffer"]
+    B -->|"Otherwise"| E["Log the value"]
+    E --> F["Wait for the next hour"]
+=== h-flow-sourdough
+flowchart TD
+    A["Mix flour, water and starter"] --> B["Rest the dough for an hour"]
+    B --> C["Fold it four times"]
+    C --> D["Shape the loaf"]
+    D --> E["Proof overnight in the fridge"]
+    E --> F["Bake in a hot pot"]
+=== h-flow-insurance-claim-tiers
+flowchart TD
+    A["Claim arrives"] --> B{"Claim amount"}
+    B -->|"Under $1,000"| C["Pay automatically"]
+    B -->|"$1,000 to $10,000"| D["Adjuster reviews"]
+    B -->|"Over $10,000"| E["On-site inspection"]
+    E --> D
+=== h-flow-arrow-onboarding
+flowchart TD
+    A["Offer accepted"] --> B["Background check"]
+    B --> C["Laptop shipped"]
+    C --> D["First-day orientation"]
+    D --> E["Team introduction"]
+=== h-flow-numbered-firmware
+flowchart TD
+    A["Download the firmware file"] --> B{"Checksum matches?"}
+    B -->|"No"| A
+    B -->|"Yes"| C["Connect the device by USB"]
+    C --> D["Install the firmware"]
+    D --> E["Restart the device"]
+=== h-flow-university-tree
+flowchart TD
+    A["University"] --> B["Science"]
+    A --> C["Arts"]
+    A --> D["Medicine"]
+    B --> E["Physics"]
+    B --> F["Chemistry"]
+    C --> G["History"]
+    C --> H["Music"]
+    D --> I["Nursing"]
+=== h-flow-helpdesk-password
+flowchart TD
+    A["Employee calls the help desk"] --> B["Agent asks two security questions"]
+    B --> C{"Both answers right?"}
+    C -->|"Yes"| D["Send a reset link"]
+    C -->|"No"| E["Visit the IT office in person"]
+=== h-flow-states-badge
+flowchart TD
+    A["Issued"] -->|"Scanned at the door"| B["Active"]
+    B -->|"Handed back"| C["Returned"]
+    B -->|"Not handed back by 8 pm"| D["Expired"]
+=== h-flow-before-surgery
+flowchart TD
+    A["Nurse confirms the name and consent form"] --> B["Anesthetist checks allergies"]
+    B --> C["Surgery"]
+    C --> D["Move to the recovery room"]
+=== h-flow-camera-return
+flowchart TD
+    A["Camera comes back"] --> B{"Late?"}
+    B -->|"Yes"| C["Charge a late fee"]
+    C --> D{"Scratches?"}
+    B -->|"No"| D
+    D -->|"Yes"| E["Send to the repair desk"]
+    D -->|"No"| F["Clean it"]
+    F --> G["Put back in stock"]
+=== h-flow-bullets-closing
+flowchart TD
+    A["Count the cash in the register"] --> B["Turn off the lights"]
+    B --> C["Lock the back door"]
+    C --> D["Set the alarm"]
+    D --> E["Lock the front door"]
+=== h-flow-job-retry
+flowchart TD
+    A["Read the files from the shared folder"] --> B{"File missing?"}
+    B -->|"No"| C["Load into the database"]
+    B -->|"Yes"| D{"Third failure?"}
+    D -->|"No"| E["Wait ten minutes"]
+    E --> A
+    D -->|"Yes"| F["Email the data team"]
+=== h-seq-parking-spots
+sequenceDiagram
+    participant D as Driver
+    participant A as Parking app
+    participant S as Parking server
+    participant T as Street sensors
+    D->>A: Ask for a free spot
+    A->>S: Ask for free spots
+    S->>T: Ask for the latest status
+    T-->>S: Status
+    S-->>A: List of free spots
+    A-->>D: Show a map
+=== h-seq-museum-guide
+sequenceDiagram
+    participant B as Beacon
+    participant A as Audio guide app
+    participant S as Content server
+    participant V as Visitor
+    participant L as Analytics service
+    B->>A: Signal near the painting
+    A->>S: Ask for the description
+    S-->>A: Audio file
+    A->>V: Play the audio
+    A->>L: Send the visit log
+=== h-seq-search-index
+sequenceDiagram
+    participant B as Browser
+    participant W as Web server
+    participant I as Search index
+    participant D as Database
+    B->>W: Search query
+    W->>I: Ask for matching IDs
+    I-->>W: Matching IDs
+    W->>D: Ask for the details
+    D-->>W: Rows
+    W-->>B: Results page
+=== h-seq-loop-chunks
+sequenceDiagram
+    participant C as Client
+    participant S as Storage service
+    C->>S: Start an upload
+    S-->>C: Upload ID
+    loop Each chunk
+        C->>S: Send the chunk
+        S-->>C: Confirm the chunk
+    end
+    C->>S: Complete the upload
+    S-->>C: File URL
+=== h-seq-alt-booking
+sequenceDiagram
+    participant G as Guest
+    participant B as Booking site
+    participant H as Hotel system
+    G->>B: Ask for a room
+    B->>H: Is a room free?
+    alt Room is free
+        H-->>B: Hold the room
+        B-->>G: Ask to pay
+    else No room
+        H-->>B: No room
+        B-->>G: Show other dates
+    end
+=== h-seq-arrow-lab
+sequenceDiagram
+    participant S as Student
+    participant P as Professor
+    participant L as Lab manager
+    S->>P: Send the draft
+    P-->>S: Comments
+    S->>L: Book the equipment
+    L-->>S: Confirm the slot
+=== h-seq-plant-watering
+sequenceDiagram
+    participant S as Soil sensor
+    participant H as Garden hub
+    participant W as Weather service
+    participant V as Valve
+    S->>H: Moisture reading
+    H->>W: Is rain expected?
+    W-->>H: No rain
+    H->>V: Open for ten minutes
+    V-->>H: Closed
+=== h-seq-quote-approval
+sequenceDiagram
+    participant R as Sales rep
+    participant T as Pricing tool
+    participant M as Sales manager
+    participant C as Customer
+    R->>T: Ask for a quote
+    T-->>R: Price
+    opt Discount above 20%
+        R->>M: Ask for approval
+        M-->>R: Decision
+    end
+    R->>C: Send the final quote
+=== h-gantt-conference-talk
+gantt
+    title Conference talk
+    dateFormat YYYY-MM-DD
+    section Preparation
+    Outline :a1, 2027-05-03, 4d
+    Slides :a2, after a1, 10d
+    Practice runs :a3, after a2, 3d
+    Talk :milestone, a4, 2027-05-27, 0d
+=== h-gantt-festival-booth
+gantt
+    title Festival food booth
+    dateFormat YYYY-MM-DD
+    section Preparation
+    Get the permit :a1, 2027-06-07, 5d
+    Build the booth :a2, after a1, 4d
+    Order the ingredients :a3, after a1, 2d
+    Test run :a4, after a2, 1d
+    Festival :milestone, a5, 2027-06-26, 0d
+=== h-gantt-two-squads
+gantt
+    title Release plan
+    dateFormat YYYY-MM-DD
+    section Backend
+    Build the API :a1, 2027-02-01, 14d
+    Write load tests :a2, after a1, 7d
+    section Frontend
+    Build the screens :b1, 2027-02-08, 21d
+    section Release
+    Release :milestone, c1, 2027-03-08, 0d

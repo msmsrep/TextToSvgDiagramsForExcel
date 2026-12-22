@@ -1,0 +1,321 @@
+=== sequence
+利用者がアプリでクーポンを使うと、アプリはクーポンサーバーに使えるかを問い合わせる。期限内ならクーポンサーバーは割引額を返し、アプリは割引後の金額を表示する。期限切れなら使えないと返し、アプリは通常の金額を表示する。
+---
+sequenceDiagram
+    participant U as 利用者
+    participant A as アプリ
+    participant C as クーポンサーバー
+    U->>A: クーポンを使う
+    A->>C: 使えるかを問い合わせる
+    alt 期限内
+        C-->>A: 割引額
+        A-->>U: 割引後の金額を表示
+    else 期限切れ
+        C-->>A: 使えない
+        A-->>U: 通常の金額を表示
+    end
+=== sequence
+アプリが商品の情報をキャッシュサーバーに聞く。キャッシュにあればそのまま返す。なければキャッシュサーバーがデータベースから読み、キャッシュに入れてからアプリに返す。
+---
+sequenceDiagram
+    participant A as アプリ
+    participant C as キャッシュサーバー
+    participant D as データベース
+    A->>C: 商品の情報を聞く
+    alt キャッシュにある
+        C-->>A: 商品の情報
+    else キャッシュにない
+        C->>D: 商品の情報を読む
+        D-->>C: 商品の情報
+        C-->>A: 商品の情報
+    end
+=== sequence
+お客様が窓口で荷物の受け取りを頼むと、窓口の係は保管庫に荷物を探しに行かせる。荷物が見つかれば係はお客様に本人確認書類を見せてもらってから渡す。見つからなければ配送センターに問い合わせ、届く日をお客様に伝える。
+---
+sequenceDiagram
+    participant C as お客様
+    participant W as 窓口の係
+    participant H as 保管庫
+    participant D as 配送センター
+    C->>W: 荷物の受け取りを頼む
+    W->>H: 荷物を探す
+    alt 見つかる
+        W->>C: 本人確認書類を見せてもらう
+        C-->>W: 本人確認書類
+        W->>C: 荷物を渡す
+    else 見つからない
+        W->>D: 問い合わせる
+        D-->>W: 届く日
+        W-->>C: 届く日を伝える
+    end
+=== sequence
+社員が会議室の予約システムに部屋を予約する。予約システムはその時間が空いているかを確かめ、空いていれば予約を確定し、社員のカレンダーに予定を入れる。空いていなければ、近い時間の空きを社員に返す。
+---
+sequenceDiagram
+    participant E as 社員
+    participant S as 予約システム
+    participant K as カレンダー
+    E->>S: 部屋を予約する
+    alt 空いている
+        S->>K: 予定を入れる
+        S-->>E: 予約を確定
+    else 空いていない
+        S-->>E: 近い時間の空き
+    end
+=== sequence
+ドライバーがガソリンスタンドの精算機にカードを入れる。精算機はカード会社に与信を問い合わせ、通ればカード会社は承認を返し、精算機は給油機に給油の許可を出す。通らなければカード会社は拒否を返し、精算機はドライバーに別の支払い方法を求める。
+---
+sequenceDiagram
+    participant D as ドライバー
+    participant M as 精算機
+    participant K as カード会社
+    participant G as 給油機
+    D->>M: カードを入れる
+    M->>K: 与信を問い合わせる
+    alt 通る
+        K-->>M: 承認
+        M->>G: 給油の許可
+    else 通らない
+        K-->>M: 拒否
+        M-->>D: 別の支払い方法を求める
+    end
+=== sequence
+生徒がオンライン学習のサイトに課題を出す。サイトは採点サーバーに採点を頼み、採点サーバーが点数を返す。点数が合格に届かなければ、サイトは先生に知らせる。サイトは生徒に点数を見せる。
+---
+sequenceDiagram
+    participant S as 生徒
+    participant W as 学習サイト
+    participant G as 採点サーバー
+    participant T as 先生
+    S->>W: 課題を出す
+    W->>G: 採点を頼む
+    G-->>W: 点数
+    opt 合格に届かない
+        W->>T: 知らせる
+    end
+    W-->>S: 点数を見せる
+=== sequence
+お客様がレストランの予約サイトで席を頼む。予約サイトは店の台帳に空きを問い合わせる。空いていれば台帳が席を押さえ、予約サイトがお客様に確認メールを送る。満席なら予約サイトはキャンセル待ちに入れるかをお客様に聞く。
+---
+sequenceDiagram
+    participant C as お客様
+    participant S as 予約サイト
+    participant L as 店の台帳
+    C->>S: 席を頼む
+    S->>L: 空きを問い合わせる
+    alt 空いている
+        L-->>S: 席を押さえた
+        S-->>C: 確認メール
+    else 満席
+        L-->>S: 満席
+        S-->>C: キャンセル待ちに入れるか聞く
+    end
+=== sequence
+スマートロックはスマホから開ける合図を受けると、クラウドに鍵の持ち主かを確かめる。持ち主ならクラウドが許可を返し、スマートロックが鍵を開ける。持ち主でなければクラウドは拒否を返し、持ち主のスマホに通知する。
+---
+sequenceDiagram
+    participant P as スマホ
+    participant L as スマートロック
+    participant C as クラウド
+    participant O as 持ち主のスマホ
+    P->>L: 開ける合図
+    L->>C: 鍵の持ち主かを確かめる
+    alt 持ち主
+        C-->>L: 許可
+    else 持ち主でない
+        C-->>L: 拒否
+        C->>O: 通知する
+    end
+=== sequence
+加盟店のレジがポイントサーバーにポイントの付与を頼む。会員番号が正しければポイントサーバーは付与した点数を返す。正しくなければエラーを返し、レジは店員に会員カードを読み直すよう表示する。
+---
+sequenceDiagram
+    participant R as レジ
+    participant P as ポイントサーバー
+    participant S as 店員
+    R->>P: ポイントの付与を頼む
+    alt 会員番号が正しい
+        P-->>R: 付与した点数
+    else 正しくない
+        P-->>R: エラー
+        R->>S: 会員カードを読み直すよう表示
+    end
+=== sequence
+お客様が保険会社に事故を連絡する。保険会社は担当の調査員に調査を頼み、調査員が結果を報告する。支払いの対象なら保険会社はお客様の口座に保険金を払い、対象でなければお客様に理由を書いた手紙を送る。
+---
+sequenceDiagram
+    participant C as お客様
+    participant H as 保険会社
+    participant S as 調査員
+    C->>H: 事故を連絡する
+    H->>S: 調査を頼む
+    S-->>H: 調査の結果
+    alt 支払いの対象
+        H->>C: 保険金を払う
+    else 対象でない
+        H->>C: 理由を書いた手紙を送る
+    end
+=== sequence
+監視サーバーは5分ごとにWebサーバーに生きているかを問い合わせる。Webサーバーは応答を返す。応答がなければ、監視サーバーは当番の担当者に電話をかける。
+---
+sequenceDiagram
+    participant M as 監視サーバー
+    participant W as Webサーバー
+    participant T as 当番の担当者
+    loop 5分ごと
+        M->>W: 生きているか問い合わせる
+        W-->>M: 応答
+    end
+    opt 応答がない
+        M->>T: 電話をかける
+    end
+=== sequence
+通販の倉庫システムは、注文が入るたびに在庫システムに数を問い合わせる。在庫が足りれば倉庫システムは作業者に出荷を指示する。足りなければ仕入先に追加を発注し、お客様に遅れるとメールする。
+---
+sequenceDiagram
+    participant W as 倉庫システム
+    participant Z as 在庫システム
+    participant P as 作業者
+    participant S as 仕入先
+    participant C as お客様
+    W->>Z: 在庫の数を問い合わせる
+    Z-->>W: 在庫の数
+    alt 足りる
+        W->>P: 出荷を指示
+    else 足りない
+        W->>S: 追加を発注
+        W->>C: 遅れるとメールする
+    end
+=== sequence
+A customer asks the bank app to raise the card limit. The app sends the request to the credit system. If the customer's score is high enough, the credit system approves and the app shows the new limit. Otherwise the credit system declines and the app offers to call an advisor.
+---
+sequenceDiagram
+    participant C as Customer
+    participant A as Bank app
+    participant S as Credit system
+    C->>A: Ask to raise the card limit
+    A->>S: Send the request
+    alt Score high enough
+        S-->>A: Approve
+        A-->>C: Show the new limit
+    else Score too low
+        S-->>A: Decline
+        A-->>C: Offer to call an advisor
+    end
+=== sequence
+The mobile app asks the API for the user's profile. The API checks the token with the auth service. If the token is valid, the API reads the profile from the database and returns it. If not, the API returns an error and the app shows the login screen.
+---
+sequenceDiagram
+    participant M as Mobile app
+    participant A as API
+    participant S as Auth service
+    participant D as Database
+    M->>A: Ask for the profile
+    A->>S: Check the token
+    S-->>A: Result
+    alt Token is valid
+        A->>D: Read the profile
+        D-->>A: Profile
+        A-->>M: Profile
+    else Token is not valid
+        A-->>M: Error, so the login screen is shown
+    end
+=== sequence
+A shopper scans a product at the self-checkout. The checkout asks the price server for the price. If the item needs an age check, the checkout calls a staff member, who confirms the shopper's age. Then the checkout adds the item to the bill.
+---
+sequenceDiagram
+    participant S as Shopper
+    participant C as Self-checkout
+    participant P as Price server
+    participant T as Staff member
+    S->>C: Scan a product
+    C->>P: Ask for the price
+    P-->>C: Price
+    opt Item needs an age check
+        C->>T: Call for an age check
+        T-->>C: Age confirmed
+    end
+    C-->>S: Add the item to the bill
+=== sequence
+The thermostat sends the room temperature to the home hub every minute. The hub compares it with the target. If the room is too cold, the hub tells the boiler to start; if it is warm enough, the hub tells the boiler to stop.
+---
+sequenceDiagram
+    participant T as Thermostat
+    participant H as Home hub
+    participant B as Boiler
+    loop Every minute
+        T->>H: Room temperature
+        alt Too cold
+            H->>B: Start
+        else Warm enough
+            H->>B: Stop
+        end
+    end
+=== sequence
+A tenant reports a broken heater to the building manager. The manager asks the repair company for a visit, and the company replies with a date. If the part is in stock, the technician fixes it on that day. If not, the company orders the part and tells the manager a new date, and the manager passes it on to the tenant.
+---
+sequenceDiagram
+    participant T as Tenant
+    participant M as Building manager
+    participant R as Repair company
+    T->>M: Report a broken heater
+    M->>R: Ask for a visit
+    R-->>M: Visit date
+    alt Part in stock
+        R->>T: Fix the heater on that day
+    else Part not in stock
+        R-->>M: New date after ordering the part
+        M-->>T: New date
+    end
+=== sequence
+A user uploads a photo to the sharing site. The site sends it to the moderation service. If the photo breaks the rules, the service flags it and the site tells the user it was removed. Otherwise the site publishes it and notifies the user's followers.
+---
+sequenceDiagram
+    participant U as User
+    participant S as Sharing site
+    participant M as Moderation service
+    participant F as Followers
+    U->>S: Upload a photo
+    S->>M: Check the photo
+    alt Breaks the rules
+        M-->>S: Flagged
+        S-->>U: Photo was removed
+    else Within the rules
+        M-->>S: OK
+        S->>F: Notify of the new photo
+    end
+=== sequence
+The phone app asks the parcel locker to open box 12. The locker checks the code with the delivery server. If the code is right, the server says yes and the locker opens the box. If it is wrong three times, the server locks the box and texts the owner.
+---
+sequenceDiagram
+    participant P as Phone app
+    participant L as Parcel locker
+    participant S as Delivery server
+    participant O as Owner
+    P->>L: Open box 12
+    L->>S: Check the code
+    alt Code is right
+        S-->>L: Yes
+        L-->>P: Box opened
+    else Wrong three times
+        S-->>L: Lock the box
+        S->>O: Text message
+    end
+=== sequence
+The checkout page sends the order to the shop server. The shop server asks the payment provider to charge the card. If the charge works, the shop server tells the warehouse to pack the order and shows a thank-you page. If it fails, the server shows the payment page again.
+---
+sequenceDiagram
+    participant C as Checkout page
+    participant S as Shop server
+    participant P as Payment provider
+    participant W as Warehouse
+    C->>S: Send the order
+    S->>P: Charge the card
+    alt Charge works
+        P-->>S: Charged
+        S->>W: Pack the order
+        S-->>C: Thank-you page
+    else Charge fails
+        P-->>S: Failed
+        S-->>C: Payment page again
+    end

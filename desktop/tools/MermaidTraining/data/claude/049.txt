@@ -1,0 +1,256 @@
+=== sequence
+A shop assistant checks a price on the handheld scanner. The scanner asks the store server, and the store server asks head office for any promotion. Head office returns the promotion, the store server returns the final price, and the scanner shows it.
+---
+sequenceDiagram
+    participant A as Shop assistant
+    participant S as Scanner
+    participant T as Store server
+    participant H as Head office
+    A->>S: Check a price
+    S->>T: Ask for the price
+    T->>H: Ask for any promotion
+    H-->>T: Promotion
+    T-->>S: Final price
+    S-->>A: Show the price
+=== sequence
+A patient books a scan at reception. Reception asks the radiology department for a slot, and radiology checks with the scanner team. The team returns a time, radiology passes it to reception, and reception tells the patient.
+---
+sequenceDiagram
+    participant P as Patient
+    participant R as Reception
+    participant D as Radiology
+    participant T as Scanner team
+    P->>R: Book a scan
+    R->>D: Ask for a slot
+    D->>T: Check the slot
+    T-->>D: Time
+    D-->>R: Time
+    R-->>P: Tell the time
+=== sequence
+An author sends a manuscript to the agent. The agent forwards it to the publisher, and the publisher replies with an offer. The agent passes the offer to the author, who accepts it, and the agent tells the publisher.
+---
+sequenceDiagram
+    participant A as Author
+    participant G as Agent
+    participant P as Publisher
+    A->>G: Send the manuscript
+    G->>P: Forward the manuscript
+    P-->>G: Offer
+    G-->>A: Pass on the offer
+    A->>G: Accept
+    G->>P: Author accepts
+=== sequence
+The game client sends a move to the game server. The server checks it with the rules engine, which says the move is legal. The server updates the match and sends the new board to both players' clients.
+---
+sequenceDiagram
+    participant C as Game client
+    participant S as Game server
+    participant R as Rules engine
+    participant O as Other client
+    C->>S: Send a move
+    S->>R: Check the move
+    R-->>S: Legal
+    S-->>C: New board
+    S->>O: New board
+=== sequence
+An employee asks HR for a reference letter. HR asks the employee's manager for a short review. The manager sends the review back, HR writes the letter, and HR emails it to the employee.
+---
+sequenceDiagram
+    participant E as Employee
+    participant H as HR
+    participant M as Manager
+    E->>H: Ask for a reference letter
+    H->>M: Ask for a short review
+    M-->>H: Review
+    H-->>E: Email the letter
+=== sequence
+The weather app asks the forecast API for tomorrow. The API asks the model server for the latest run. The model server returns the data, the API turns it into a forecast, and the app shows it to the user.
+---
+sequenceDiagram
+    participant W as Weather app
+    participant A as Forecast API
+    participant M as Model server
+    participant U as User
+    W->>A: Ask for tomorrow
+    A->>M: Ask for the latest run
+    M-->>A: Data
+    A-->>W: Forecast
+    W->>U: Show the forecast
+=== sequence
+A supplier sends an invoice to accounts payable. Accounts payable asks the buyer to confirm the goods arrived. The buyer confirms, accounts payable asks the bank to pay, and the bank sends a payment notice to the supplier.
+---
+sequenceDiagram
+    participant S as Supplier
+    participant P as Accounts payable
+    participant B as Buyer
+    participant K as Bank
+    S->>P: Send an invoice
+    P->>B: Confirm the goods arrived
+    B-->>P: Confirmed
+    P->>K: Pay the invoice
+    K->>S: Payment notice
+=== sequence
+A driver asks the navigation app for a route. The app asks the traffic service for current jams and the map service for roads. Both reply, and the app shows the fastest route.
+---
+sequenceDiagram
+    participant D as Driver
+    participant N as Navigation app
+    participant T as Traffic service
+    participant M as Map service
+    D->>N: Ask for a route
+    N->>T: Ask for current jams
+    N->>M: Ask for roads
+    T-->>N: Jams
+    M-->>N: Roads
+    N-->>D: Fastest route
+=== sequence
+1. The student submits the form to the school office
+2. The school office sends it to the head teacher
+3. The head teacher signs it and returns it to the office
+4. The office gives the signed form to the student
+---
+sequenceDiagram
+    participant S as Student
+    participant O as School office
+    participant H as Head teacher
+    S->>O: Submit the form
+    O->>H: Send the form
+    H-->>O: Signed form
+    O-->>S: Signed form
+=== sequence
+Buyer -> Broker: places an order for 100 shares
+Broker -> Exchange: sends the order
+Exchange -> Broker: confirms the trade
+Broker -> Buyer: sends the confirmation
+---
+sequenceDiagram
+    participant B as Buyer
+    participant K as Broker
+    participant E as Exchange
+    B->>K: Order 100 shares
+    K->>E: Send the order
+    E-->>K: Trade confirmed
+    K-->>B: Confirmation
+=== sequence
+A tenant pays rent through the property portal. The portal sends the payment to the payment gateway, which returns a receipt. The portal records the payment in the landlord's ledger and emails the receipt to the tenant.
+---
+sequenceDiagram
+    participant T as Tenant
+    participant P as Property portal
+    participant G as Payment gateway
+    participant L as Landlord's ledger
+    T->>P: Pay rent
+    P->>G: Send the payment
+    G-->>P: Receipt
+    P->>L: Record the payment
+    P-->>T: Email the receipt
+=== sequence
+The kitchen display gets a new order from the till. The chef starts cooking and marks it ready on the display. The display tells the waiter's tablet, and the waiter brings the food to the table.
+---
+sequenceDiagram
+    participant T as Till
+    participant K as Kitchen display
+    participant C as Chef
+    participant W as Waiter's tablet
+    T->>K: New order
+    C->>K: Mark it ready
+    K->>W: Order ready
+=== sequence
+A researcher asks the data office for access to the survey data. The data office asks the ethics board to approve. The board approves, the data office creates an account, and it sends the login details to the researcher.
+---
+sequenceDiagram
+    participant R as Researcher
+    participant D as Data office
+    participant E as Ethics board
+    R->>D: Ask for access to the survey data
+    D->>E: Ask to approve
+    E-->>D: Approved
+    D-->>R: Login details
+=== sequence
+The build server pulls the code from the repository. It sends the build to the test runner, which reports the results. When the tests pass, the build server uploads the package to the artifact store and posts a message to the team chat.
+---
+sequenceDiagram
+    participant B as Build server
+    participant R as Repository
+    participant T as Test runner
+    participant A as Artifact store
+    participant C as Team chat
+    B->>R: Pull the code
+    R-->>B: Code
+    B->>T: Send the build
+    T-->>B: Results
+    B->>A: Upload the package
+    B->>C: Post a message
+=== sequence
+A homeowner asks the solar installer for a quote. The installer asks the roof surveyor to measure the roof. The surveyor sends the measurements, the installer works out the price, and it sends the quote to the homeowner.
+---
+sequenceDiagram
+    participant H as Homeowner
+    participant I as Solar installer
+    participant S as Roof surveyor
+    H->>I: Ask for a quote
+    I->>S: Measure the roof
+    S-->>I: Measurements
+    I-->>H: Quote
+=== sequence
+A caller dials the emergency number. The operator takes the address and sends it to the dispatch system. The dispatch system assigns the nearest ambulance and sends it the address. The ambulance crew confirms they are on the way, and the operator tells the caller.
+---
+sequenceDiagram
+    participant C as Caller
+    participant O as Operator
+    participant D as Dispatch system
+    participant A as Ambulance crew
+    C->>O: Give the address
+    O->>D: Send the address
+    D->>A: Send the address
+    A-->>D: On the way
+    D-->>O: On the way
+    O-->>C: Help is on the way
+=== sequence
+A customer asks the travel chatbot to change a flight. The chatbot asks the booking system for other flights and shows them to the customer. The customer picks one, the chatbot asks the booking system to change the ticket, and the system returns the new ticket.
+---
+sequenceDiagram
+    participant C as Customer
+    participant B as Chatbot
+    participant S as Booking system
+    C->>B: Change a flight
+    B->>S: Ask for other flights
+    S-->>B: Other flights
+    B-->>C: Show the flights
+    C->>B: Pick one
+    B->>S: Change the ticket
+    S-->>B: New ticket
+    B-->>C: New ticket
+=== sequence
+The warehouse robot asks the stock system which shelf to visit. The system returns shelf 14. The robot picks the item and hands it to the packing station, and the packing station tells the stock system the item has left.
+---
+sequenceDiagram
+    participant R as Robot
+    participant S as Stock system
+    participant P as Packing station
+    R->>S: Which shelf?
+    S-->>R: Shelf 14
+    R->>P: Hand over the item
+    P->>S: Item has left
+=== sequence
+A club member asks the coach to join the Saturday team. The coach asks the club secretary whether the member's fees are paid. The secretary says yes, and the coach adds the member to the team list and tells them the time.
+---
+sequenceDiagram
+    participant M as Member
+    participant C as Coach
+    participant S as Club secretary
+    M->>C: Ask to join the Saturday team
+    C->>S: Are the fees paid?
+    S-->>C: Yes
+    C-->>M: Added, with the time
+=== sequence
+The vending machine reports low stock of water to the operator's server. The server adds the machine to tomorrow's route and sends the route to the driver's phone. The driver refills the machine, and the machine reports full stock to the server.
+---
+sequenceDiagram
+    participant V as Vending machine
+    participant S as Operator's server
+    participant D as Driver's phone
+    V->>S: Low stock of water
+    S->>D: Tomorrow's route
+    D->>V: Refill
+    V->>S: Full stock

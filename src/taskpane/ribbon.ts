@@ -12,6 +12,8 @@ const TABLE_KINDS: readonly TableKind[] = ["auto", "flowchart", "gantt", "pie"];
 export type RibbonActions = {
   useTemplate(id: string): Promise<void>;
   generateFromCells(kind: TableKind): Promise<void>;
+  /** Shows the task pane's "Diagram from text" panel. */
+  fromText(): Promise<void>;
   insert(format: InsertFormat): Promise<void>;
   download(format: DownloadFormat): Promise<void>;
 };
@@ -29,6 +31,7 @@ export function ribbonCommands(actions: RibbonActions): Record<string, () => Pro
   for (const kind of TABLE_KINDS) {
     commands[`cells${pascal(kind)}`] = () => actions.generateFromCells(kind);
   }
+  commands.fromText = () => actions.fromText();
   for (const format of INSERT_FORMATS) {
     commands[`insert${pascal(format)}`] = () => actions.insert(format);
   }

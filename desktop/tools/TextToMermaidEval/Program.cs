@@ -1,5 +1,6 @@
 // Measures text-to-Mermaid on a set of cases (cases.ja.json, or cases.en.json with --cases):
-//   dotnet run --project desktop/tools/TextToMermaidEval -- [--model <folder>] [--repairs 2] [--kind auto|given] [--cases <file>] [--references <file>] [--out <folder>]
+//   dotnet run --project desktop/tools/TextToMermaidEval -- [--model <folder>] [--repairs 2] [--kind auto|given] [--grammar on|off] [--ff on|off] [--cases <file>] [--references <file>] [--out <folder>]
+//   dotnet run --project desktop/tools/TextToMermaidEval -- --compare <before .json> <after .json>
 //   dotnet run --project desktop/tools/TextToMermaidEval -- --rescore <saved .json>
 // --kind given asks the model for each case's diagram type, as when the user picks one in the app.
 // --rescore measures the code of an earlier run again (no model is run), e.g. after the references changed.
@@ -13,6 +14,12 @@ using System.Text.RegularExpressions;
 using TextToSvgDiagramsForExcel.Generation;
 
 var options = ParseArgs(args);
+Console.OutputEncoding = Encoding.UTF8;
+if (args.Length == 3 && args[0] == "--compare")
+{
+    Console.WriteLine(Compare(args[1], args[2], new JsonSerializerOptions(JsonSerializerDefaults.Web)));
+    return 0;
+}
 var repoRoot = FindRepoRoot(AppContext.BaseDirectory);
 var casesPath = options.GetValueOrDefault("cases") ?? Path.Combine(AppContext.BaseDirectory, "cases.ja.json");
 var outDir = options.GetValueOrDefault("out") ?? Path.Combine(repoRoot, "desktop", "out", "eval");
@@ -78,14 +85,16 @@ async Task<List<CaseResult>> RunModel(string modelDir)
 {
     Console.Error.WriteLine($"Loading {modelDir} ...");
     var load = Stopwatch.StartNew();
-    using var model = new OnnxChatModel(modelDir);
+    using var model = new OnnxChatModel(modelDir) { FastForward = options.GetValueOrDefault("ff") == "on" };
     Console.Error.WriteLine($"Loaded in {load.Elapsed.TotalSeconds:F1}s");
     var generator = new MermaidGenerator(model, (code, _) => mermaid.CheckAsync(code))
     {
         MaxRepairs = int.Parse(options.GetValueOrDefault("repairs") ?? "2"),
         Tuned = MermaidPrompt.IsTunedModel(modelDir),
+        UseGrammar = options.GetValueOrDefault("grammar") != "off",
     };
     Console.Error.WriteLine(generator.Tuned ? "Tuned model: the text alone is sent." : "General model: instructions and examples are sent.");
+    Console.Error.WriteLine(generator.Tuned && generator.UseGrammar ? "Answers are held to MermaidGrammar (--grammar off to leave it out)." : "No grammar.");
     var results = new List<CaseResult>();
     foreach (var c in cases)
     {
@@ -209,9 +218,44 @@ static string Report(List<(string Name, List<CaseResult> Results)> runs)
     return text.ToString();
 }
 
-// The mean content score of the cases that have a reference.
-static string Content(IEnumerable<CaseResult> results) =>
-    results.Any(r => r.Content is not null) ? results.Where(r => r.Content is not null).Average(r => r.Content!.Value).ToString("F3") : "-";
+// The mean content score of the cases that have a reference, with its 95% interval.
+static string Content(IEnumerable<CaseResult> results)
+{
+    var scores = results.Where(r => r.Content is not null).Select(r => r.Content!.Value).ToArray();
+    if (scores.Length == 0)
+    {
+        return "-";
+    }
+    var (low, high) = Bootstrap.Interval(scores);
+    return $"{scores.Average():F3} ({low:F3}–{high:F3})";
+}
+
+// --compare: the content of two saved runs case by case (the last run of each file,
+// the model's), and whether the difference is more than the cases' chance.
+static string Compare(string before, string after, JsonSerializerOptions json)
+{
+    static Dictionary<string, CaseResult> Last(string path, JsonSerializerOptions json) =>
+        JsonSerializer.Deserialize<List<SavedRun>>(File.ReadAllText(path), json)![^1].Results
+            .Where(r => r.Content is not null).ToDictionary(r => r.Id);
+    var a = Last(before, json);
+    var b = Last(after, json);
+    var ids = a.Keys.Intersect(b.Keys).Order().ToList();
+    var diffs = ids.Select(id => b[id].Content!.Value - a[id].Content!.Value).ToArray();
+    var (low, high) = Bootstrap.Interval(diffs);
+    var text = new StringBuilder();
+    text.AppendLine($"cases: {ids.Count} (before {a.Count}, after {b.Count})");
+    text.AppendLine($"content: {ids.Average(id => a[id].Content!.Value):F3} -> {ids.Average(id => b[id].Content!.Value):F3}");
+    text.AppendLine($"difference: {diffs.Average():+0.000;-0.000} (95%: {low:+0.000;-0.000} to {high:+0.000;-0.000})"
+        + (low > 0 ? ", better" : high < 0 ? ", worse" : ", within chance"));
+    text.AppendLine($"cases better / worse / same: {diffs.Count(d => d > 0.001)} / {diffs.Count(d => d < -0.001)} / {diffs.Count(d => Math.Abs(d) <= 0.001)}");
+    text.AppendLine().AppendLine("| case | before | after |").AppendLine("|---|---|---|");
+    foreach (var id in ids.Where(id => Math.Abs(b[id].Content!.Value - a[id].Content!.Value) > 0.001)
+        .OrderBy(id => b[id].Content!.Value - a[id].Content!.Value))
+    {
+        text.AppendLine($"| {id} | {a[id].Content:F2} | {b[id].Content:F2} |");
+    }
+    return text.ToString();
+}
 
 // The structure column of a case: found / wanted, or empty when the case states no count.
 static string Mark(CaseResult r) =>
@@ -275,6 +319,30 @@ record SavedRun(string Name, List<CaseResult> Results);
 /// precision and recall), and for flowcharts how many branch conditions agree with the reference's.
 /// </summary>
 record ContentScore(double Score, double Precision, double Recall, int? ConditionsAgree = null, int? ConditionsTotal = null);
+
+/// <summary>
+/// How far a mean over the cases could move by chance in the choice of cases: the cases are
+/// drawn again with replacement many times (a fixed seed, so a report is the same each time).
+/// </summary>
+static class Bootstrap
+{
+    public static (double Low, double High) Interval(double[] values, int draws = 4000)
+    {
+        var random = new Random(1);
+        var means = new double[draws];
+        for (var d = 0; d < draws; d++)
+        {
+            var sum = 0.0;
+            for (var i = 0; i < values.Length; i++)
+            {
+                sum += values[random.Next(values.Length)];
+            }
+            means[d] = sum / values.Length;
+        }
+        Array.Sort(means);
+        return (means[(int)(draws * 0.025)], means[(int)(draws * 0.975) - 1]);
+    }
+}
 
 /// <summary>references.ja.txt: for each case, "=== id" and below it the diagram the text describes.</summary>
 static class References
