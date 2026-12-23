@@ -402,6 +402,8 @@ test/fixtures/       TS と C# で共有するフィクスチャ
 - バージョンは `package.json` を正とし、`scripts/sync-version.js` で csproj の `Version` と `Package.appxmanifest` の `Identity/@Version`（`a.b.c.0`。ストアは 4 桁目を 0 にする必要がある）にも反映する。
 - GitHub Actions に Windows ランナーのジョブを足し、`dotnet build`・`dotnet test`・開発用 `.msixbundle` の作成（§9.2, §9.3）を行う。リリース用の作成とストアへの提出は手動で `pack.ps1 -Variant Release` を実行する（自動化は公開後に検討）。アドインの既存ジョブ（GitHub Pages）とインストーラはそのまま残す。
 
+- ライセンス文は配布物に同梱する（`licenses/README.md`）。npm の分は `build.js` がバンドルに入ったパッケージから `THIRD-PARTY-NOTICES.txt` を作り、NuGet と .NET ランタイムの分は csproj が `licenses\<パッケージ名>\` に、モデルの分は `models\text-to-mermaid\` に置く。足りないものがあれば、`build.js` と `pack.ps1` がエラーで止まる。
+
 ### 8.1 テスト
 
 | 対象 | 方法 |

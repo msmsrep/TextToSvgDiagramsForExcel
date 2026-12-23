@@ -208,7 +208,25 @@ Add-AppxPackage desktop/out/Dev/TextToSvgDiagramsForExcel.Dev_1.5.0.0.msixbundle
 
 ### サードパーティライセンス
 
-このソフトウェアは [mermaid](https://github.com/mermaid-js/mermaid)（MIT License）を使用しています。
+上記の MIT License は、同梱しているサードパーティのソフトウェアと AI モデルには適用されません。主なものは次のとおりです。
+
+| 名前 | ライセンス | 使う場所 |
+|---|---|---|
+| [mermaid](https://github.com/mermaid-js/mermaid) | MIT | アドイン、デスクトップ版 |
+| [ONNX Runtime](https://github.com/microsoft/onnxruntime) | MIT | アドイン、デスクトップ版 |
+| [ONNX Runtime GenAI](https://github.com/microsoft/onnxruntime-genai) | MIT | デスクトップ版 |
+| [@huggingface/tokenizers](https://www.npmjs.com/package/@huggingface/tokenizers) | Apache 2.0 | アドイン |
+| [AvalonEdit](https://github.com/icsharpcode/AvalonEdit) | MIT | デスクトップ版 |
+| [WebView2 SDK](https://www.nuget.org/packages/Microsoft.Web.WebView2) | BSD 形式 | デスクトップ版 |
+| [.NET ランタイム](https://github.com/dotnet/runtime) | MIT | デスクトップ版 |
+| 文章から図を作るモデル（[Qwen3.5-0.8B](https://huggingface.co/Qwen/Qwen3.5-0.8B) を加工したもの） | [Apache 2.0](licenses/model/LICENSE)（[変更点](licenses/model/NOTICE)） | アドイン、デスクトップ版 |
+
+これらが使うパッケージも含めたライセンスの全文は、ソフトウェアと一緒に配布しています。
+
+- アドイン: [THIRD-PARTY-NOTICES.txt](https://text-to-svg-diagrams-for-excel.msmsrep.workers.dev/dist/THIRD-PARTY-NOTICES.txt)
+- デスクトップ版: アプリのフォルダーの `licenses\`、`web\THIRD-PARTY-NOTICES.txt`、`models\text-to-mermaid\`
+
+どれもビルド時に作られます。仕組みは [licenses/README.md](licenses/README.md) にあります。
 
 ## プライバシーポリシー
 
