@@ -44,6 +44,21 @@ describe("textToMermaid", () => {
       );
     });
 
+    it("keeps names and numbers that only look like joining words and numbering", () => {
+      expect(textToMermaid("Nextcloud -> First name -> FirstName -> Thenable")).toBe(
+        lines("graph TD", '    n1["Nextcloud"] --> n2["First name"] --> n3["FirstName"] --> n4["Thenable"]'),
+      );
+      expect(textToMermaid("1.5倍にする\n-5℃に冷やす\n1.1. Mix")).toBe(
+        lines("graph TD", '    n1["1.5倍にする"] --> n2["-5℃に冷やす"]', '    n2 --> n3["Mix"]'),
+      );
+    });
+
+    it("drops English joining words", () => {
+      expect(textToMermaid("First, open it\nThen fill it in\nNext, sign\nFinally submit")).toBe(
+        lines("graph TD", '    n1["open it"] --> n2["fill it in"]', '    n2 --> n3["sign"]', '    n3 --> n4["submit"]'),
+      );
+    });
+
     it("makes a lone node from one step", () => {
       expect(textToMermaid("ひとつだけ")).toBe(lines("graph TD", '    n1["ひとつだけ"]'));
     });
@@ -64,6 +79,11 @@ describe("textToMermaid", () => {
           '    n2 --> n4["差し戻し"]',
         ),
       );
+    });
+
+    it("ignores lines with only an arrow", () => {
+      expect(textToMermaid("A -> B\n→")).toBe(lines("graph TD", '    n1["A"] --> n2["B"]'));
+      expect(() => textToMermaid("→")).toThrow("Enter some text.");
     });
 
     it("labels an edge after a colon", () => {

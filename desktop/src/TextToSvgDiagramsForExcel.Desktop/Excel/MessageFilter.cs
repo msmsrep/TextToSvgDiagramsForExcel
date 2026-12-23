@@ -80,6 +80,10 @@ internal sealed class MessageFilter : IOleMessageFilter
 internal static class ComErrors
 {
     public const int RPC_E_CALL_REJECTED = unchecked((int)0x80010001);
+    public const int RPC_E_SERVERCALL_RETRYLATER = unchecked((int)0x8001010A);
+    // Excel's own refusal while a cell is being edited (VBA_E_IGNORE); it does
+    // not go through the message filter.
+    public const int VBA_E_IGNORE = unchecked((int)0x800AC472);
     public const int RPC_E_DISCONNECTED = unchecked((int)0x80010108);
     public const int RPC_S_SERVER_UNAVAILABLE = unchecked((int)0x800706BA);
     public const int RPC_E_SERVERFAULT = unchecked((int)0x80010105);
@@ -97,5 +101,7 @@ internal static class ComErrors
             || e is COMException && e.HResult is RPC_E_DISCONNECTED or RPC_S_SERVER_UNAVAILABLE or CO_E_OBJNOTCONNECTED;
     }
 
-    public static bool IsRejected(Exception e) => Unwrap(e).HResult == RPC_E_CALL_REJECTED;
+    /// <summary>Excel is busy, such as while a cell is being edited.</summary>
+    public static bool IsRejected(Exception e) =>
+        Unwrap(e).HResult is RPC_E_CALL_REJECTED or RPC_E_SERVERCALL_RETRYLATER or VBA_E_IGNORE;
 }

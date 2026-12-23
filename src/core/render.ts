@@ -10,6 +10,9 @@ export function initMermaid() {
     startOnLoad: false,
     theme: "default",
     htmlLabels: false,
+    // Without this, mermaid leaves its own error picture at the end of the
+    // page; the caller shows the error message instead.
+    suppressErrorRendering: true,
     flowchart: {
       useMaxWidth: false,
       htmlLabels: false,

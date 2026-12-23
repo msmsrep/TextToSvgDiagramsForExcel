@@ -23,6 +23,7 @@ describe("initMermaid", () => {
       startOnLoad: false,
       theme: "default",
       htmlLabels: false,
+      suppressErrorRendering: true,
       flowchart: { useMaxWidth: false, htmlLabels: false },
     });
   });

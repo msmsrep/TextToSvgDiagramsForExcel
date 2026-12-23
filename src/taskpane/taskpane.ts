@@ -210,7 +210,12 @@ Office.onReady(() => {
     try {
       updateDiagramOptions(await listDiagrams(), selectedId);
     } catch {
-      // Ignore load failures so the main render/insert flow remains available.
+      // Excel may only be busy (a cell being edited): keep the list, or Insert
+      // would add a second diagram instead of replacing the current one.
+      // On another sheet (no selection to keep) the old list is wrong.
+      if (selectedId !== "" && selectedId === currentDiagramId) {
+        return;
+      }
       updateDiagramOptions([], "");
     }
     try {
@@ -691,6 +696,15 @@ Office.onReady(() => {
       }
 
       savedCode = mermaidCode;
+      // Known without asking Excel, in case listing fails.
+      const name = diagramItems.find((item) => item.id === replaceId)?.name ?? t("labelDiagram");
+      updateDiagramOptions(
+        [
+          ...diagramItems.filter((item) => item.id !== replaceId),
+          { id: insertedShapeId, name, altTextDescription: mermaidCode },
+        ],
+        insertedShapeId,
+      );
       await refreshDiagramOptions(insertedShapeId);
     });
   }
