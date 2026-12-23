@@ -320,8 +320,8 @@ describe("insertSvgShape", () => {
 
   it("deletes the new shape when it cannot be set up, keeping the original", async () => {
     setup({ altTextTitle: TITLE });
-    // The placement and the shape list load; setting up the new shape fails.
-    fake.failSyncAfter(2);
+    // The placement, the other sheets and the shape list load; setting up the new shape fails.
+    fake.failSyncAfter(3);
 
     await expect(insertSvgShape(svgImage, "pie", "shape-1")).rejects.toThrow("Sync failed");
     expect(fake.shapes.map((s) => s.id)).toEqual(["shape-1"]);
@@ -339,6 +339,20 @@ describe("insertSvgShape", () => {
     const id = await insertSvgShape(svgImage, "pie");
     expect(fake.shapes.find((s) => s.id === id)?.altTextDescription).toBe("pie");
     expect(fake.otherShapes).toEqual([other]);
+  });
+
+  it("removes the picture from the sheet the user switched to before the insert", async () => {
+    setup({ altTextTitle: TITLE });
+    const other = addOtherSheetPicture();
+    const insert = fake.Office.context.document.setSelectedDataAsync.getMockImplementation()!;
+    fake.Office.context.document.setSelectedDataAsync.mockImplementation((...args) => {
+      fake.activateSheet("sheet-2");
+      insert(...args);
+    });
+
+    await expect(insertSvgShape(svgImage, "pie", "shape-1")).rejects.toThrow("The sheet was switched");
+    expect(fake.otherShapes).toEqual([other]);
+    expect(fake.shapes.map((s) => s.id)).toEqual(["shape-1"]);
   });
 
   it.each([0, 2])("fails when %i shapes appear instead of one, keeping the original", async (n) => {

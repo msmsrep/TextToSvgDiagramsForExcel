@@ -272,7 +272,10 @@ export function createFakeOffice(init: Partial<ShapeState>[] = []) {
     workbook: {
       worksheets: {
         getActiveWorksheet: () => worksheet(activeSheetId),
+        get items() { return Object.keys(sheets).map(worksheet); },
+        load: vi.fn(),
         getItem: (id: string) => worksheet(id),
+        getItemOrNullObject: (id: string) => ({ ...worksheet(id), isNullObject: false }),
         onActivated: { add: vi.fn((h: () => unknown) => { activatedHandlers.push(h); }) },
       },
       getActiveCell: () => ({ ...activeCell, load: vi.fn() }),

@@ -18,6 +18,7 @@ const TOP_P = 0.9;
 
 type GenAiConfig = {
   model: {
+    context_length: number;
     eos_token_id: number | number[];
     vocab_size: number;
     decoder: {
@@ -37,11 +38,14 @@ const fileUrl = (baseUrl: string, model: ModelEntry, file: string) => new URL(`m
 
 let loaded: Loaded | undefined;
 
+/** The text and the answer do not fit the model's context. */
+class TooLongError extends Error {}
+
 /** A file to download and keep: one of the model's, or ONNX Runtime Web's WASM. */
-type Item = { url: string; size: number; name: string };
+type Item = { url: string; size: number; name: string; sha256?: string };
 
 function items(model: ModelEntry, baseUrl: string): Item[] {
-  const files = model.files.map((f) => ({ url: fileUrl(baseUrl, model, f.name), size: f.size, name: f.name }));
+  const files = model.files.map((f) => ({ url: fileUrl(baseUrl, model, f.name), size: f.size, name: f.name, sha256: f.sha256 }));
   const { dir, wasm } = ORT_ASSETS;
   // build.js puts ONNX Runtime Web beside this worker's script.
   return [...files, { url: new URL(dir + wasm.name, location.href).href, size: wasm.size, name: wasm.name }];
@@ -59,11 +63,20 @@ function partUrls(model: ModelEntry, item: Item): string[] {
 
 const partSize = (model: ModelEntry, item: Item, k: number) => Math.min(model.webPartSize, item.size - k * model.webPartSize);
 
+/**
+ * Whether the cache has a part at its right size. The URL alone does not tell:
+ * a changed file or webPartSize is served under the same names.
+ */
+async function hasPart(cache: Cache, url: string, size: number): Promise<boolean> {
+  const response = await cache.match(url);
+  return response !== undefined && (await response.blob()).size === size;
+}
+
 async function isDownloaded(model: ModelEntry, baseUrl: string): Promise<boolean> {
   const cache = await caches.open(CACHE_NAME);
   for (const item of items(model, baseUrl)) {
-    for (const url of partUrls(model, item)) {
-      if (!(await cache.match(url))) return false;
+    for (const [k, url] of partUrls(model, item).entries()) {
+      if (!(await hasPart(cache, url, partSize(model, item, k)))) return false;
     }
   }
   return true;
@@ -95,7 +108,7 @@ async function download(model: ModelEntry, baseUrl: string) {
   for (const item of all) {
     for (const [k, url] of partUrls(model, item).entries()) {
       const size = partSize(model, item, k);
-      if (await cache.match(url)) {
+      if (await hasPart(cache, url, size)) {
         done += size;
         progress(done);
         continue;
@@ -128,36 +141,54 @@ async function download(model: ModelEntry, baseUrl: string) {
   }
 }
 
-/** An item from the cache, put back together from its parts. */
-async function cachedBytes(model: ModelEntry, item: Item): Promise<Uint8Array> {
+/** An item from the cache, put back together from its parts, or undefined when it is not the file models.json names. */
+async function cachedBytes(model: ModelEntry, item: Item): Promise<Uint8Array<ArrayBuffer> | undefined> {
   const cache = await caches.open(CACHE_NAME);
   const bytes = new Uint8Array(item.size);
   let offset = 0;
   for (const url of partUrls(model, item)) {
     const response = await cache.match(url);
-    if (!response) throw new Error(`${item.name} is not downloaded.`);
+    if (!response) return undefined;
     const part = new Uint8Array(await response.arrayBuffer());
-    if (offset + part.length > item.size) break;
+    if (offset + part.length > item.size) return undefined;
     bytes.set(part, offset);
     offset += part.length;
   }
-  if (offset !== item.size) throw new Error(`${item.name} is damaged; download it again.`);
+  if (offset !== item.size) return undefined;
+  if (item.sha256) {
+    const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", bytes));
+    const hex = Array.from(digest, (b) => b.toString(16).padStart(2, "0")).join("");
+    if (hex !== item.sha256) return undefined;
+  }
   return bytes;
+}
+
+/** An item's bytes; one that is damaged or out of date is dropped and downloaded once more. */
+async function itemBytes(model: ModelEntry, baseUrl: string, item: Item): Promise<Uint8Array<ArrayBuffer>> {
+  const bytes = await cachedBytes(model, item);
+  if (bytes) return bytes;
+  const cache = await caches.open(CACHE_NAME);
+  const drop = () => Promise.all(partUrls(model, item).map((url) => cache.delete(url)));
+  await drop();
+  await download(model, baseUrl);
+  const again = await cachedBytes(model, item);
+  if (again) return again;
+  await drop();
+  throw new Error(`${item.name} does not match models.json.`);
 }
 
 async function load(model: ModelEntry, baseUrl: string): Promise<Loaded> {
   await download(model, baseUrl);
   const all = items(model, baseUrl);
-  const bytes = (name: string) => cachedBytes(model, all.find((item) => item.name === name)!);
+  const bytes = (name: string) => itemBytes(model, baseUrl, all.find((item) => item.name === name)!);
   const json = async (name: string) => JSON.parse(new TextDecoder().decode(await bytes(name)));
-  const [graph, data, wasm, tokenizerJson, tokenizerConfig, config] = await Promise.all([
-    bytes("model.onnx"),
-    bytes("model.onnx.data"),
-    bytes(ORT_ASSETS.wasm.name),
-    json("tokenizer.json"),
-    json("tokenizer_config.json"),
-    json("genai_config.json") as Promise<GenAiConfig>,
-  ]);
+  // One at a time: a damaged one is downloaded again, with its own progress.
+  const graph = await bytes("model.onnx");
+  const data = await bytes("model.onnx.data");
+  const wasm = await bytes(ORT_ASSETS.wasm.name);
+  const tokenizerJson = await json("tokenizer.json");
+  const tokenizerConfig = await json("tokenizer_config.json");
+  const config: GenAiConfig = await json("genai_config.json");
   // The WASM comes from the cache (the site serves it in parts); its small
   // loader is fetched from beside this worker's script.
   ort.env.wasm.wasmBinary = wasm;
@@ -222,6 +253,11 @@ function nextToken(logits: Float32Array, temperature: number): number {
 
 async function complete({ session, tokenizer, config }: Loaded, prompt: string, maxTokens: number, temperature: number) {
   const { vocab_size: vocab, eos_token_id } = config.model;
+  let ids = tokenizer.encode(prompt, { add_special_tokens: false }).ids.map(BigInt);
+  // Every token of the prompt costs GPU memory, and past the context the answer falls apart.
+  if (ids.length + maxTokens > config.model.context_length) {
+    throw new TooLongError(`The text is too long: ${ids.length} tokens.`);
+  }
   const eos = new Set(Array.isArray(eos_token_id) ? eos_token_id : [eos_token_id]);
   const { num_key_value_heads: kvHeads, head_size: headSize } = config.model.decoder;
 
@@ -237,7 +273,6 @@ async function complete({ session, tokenizer, config }: Loaded, prompt: string, 
     state[name] = new ort.Tensor("float32", new Float32Array(dims.reduce((a, b) => a * b, 1)), dims);
   }
 
-  let ids = tokenizer.encode(prompt, { add_special_tokens: false }).ids.map(BigInt);
   const answer: number[] = [];
   let past = 0;
   try {
@@ -286,6 +321,6 @@ scope.onmessage = async (e: MessageEvent<WorkerRequest>) => {
       post({ type: "answer", text: await complete(loaded, request.prompt, request.maxTokens, request.temperature) });
     }
   } catch (err) {
-    post({ type: "error", message: err instanceof Error ? err.message : String(err) });
+    post({ type: "error", message: err instanceof Error ? err.message : String(err), tooLong: err instanceof TooLongError });
   }
 };

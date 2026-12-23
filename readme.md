@@ -170,7 +170,7 @@ Without winapp, import the `.cer` into Local Computer → Trusted People. On a d
 **2. Install the package**
 
 ```powershell
-Add-AppxPackage desktop/out/Dev/TextToSvgDiagramsForExcel.Dev_1.5.0.0.msixbundle
+Add-AppxPackage desktop/out/Dev/TextToSvgDiagramsForExcel.Dev_1.6.0.0.msixbundle
 ```
 
 - Double-clicking the `.msixbundle` also installs it.

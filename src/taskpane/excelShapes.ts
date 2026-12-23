@@ -340,7 +340,9 @@ async function addNativeShapes(
  * Inserts an SVG through setSelectedDataAsync. The new shape is found by
  * diffing shape IDs before and after insertion, and the old shape is deleted
  * only after the new one is in place. If the new shape cannot be set up, it
- * is deleted rather than left without the Mermaid code.
+ * is deleted rather than left without the Mermaid code. So is one that landed
+ * on another sheet: setSelectedDataAsync inserts into the sheet active at that
+ * moment, which the user may have just switched to.
  */
 export async function insertSvgShape(
   image: SvgImage,
@@ -352,8 +354,20 @@ export async function insertSvgShape(
     sheet.load("id");
     const shapes = sheet.shapes;
     shapes.load("items/id");
+    const sheets = ctx.workbook.worksheets;
+    sheets.load("items/id");
     const placement = await loadPlacement(ctx, shapes, replaceId);
-    return { sheetId: sheet.id, ids: new Set(shapes.items.map((s) => s.id)), placement };
+    const others = sheets.items.filter((s) => s.id !== sheet.id).map((s) => ({ id: s.id, shapes: s.shapes }));
+    if (others.length > 0) {
+      for (const other of others) other.shapes.load("items/id");
+      await ctx.sync();
+    }
+    return {
+      sheetId: sheet.id,
+      ids: new Set(shapes.items.map((s) => s.id)),
+      others: others.map((o) => ({ id: o.id, ids: new Set(o.shapes.items.map((s) => s.id)) })),
+      placement,
+    };
   });
 
   await insertSvgToSelection(image.svg);
@@ -367,6 +381,9 @@ export async function insertSvgShape(
     // The SVG arrives as a picture; other shapes added meanwhile (a chart, a
     // drawn shape) are not candidates.
     const added = shapes.items.filter((s) => !before.ids.has(s.id) && s.type === "Image");
+    if (added.length === 0 && (await deleteStrayImage(ctx, before.others))) {
+      throw new Error(t("sheetChanged"));
+    }
     if (added.length !== 1) {
       throw new Error(t("insertedShapeUnknown"));
     }
@@ -403,6 +420,38 @@ export async function insertSvgShape(
     }
     return shape.id;
   });
+}
+
+/**
+ * Deletes the picture that an insertion put on one of the other sheets, and
+ * tells whether there was one. More than one new picture is not touched: which
+ * is ours cannot be told.
+ */
+async function deleteStrayImage(
+  ctx: Excel.RequestContext,
+  others: { id: string; ids: Set<string> }[],
+): Promise<boolean> {
+  const sheets = others.map(({ id, ids }) => {
+    const sheet = ctx.workbook.worksheets.getItemOrNullObject(id);
+    sheet.load("isNullObject");
+    return { sheet, ids };
+  });
+  await ctx.sync();
+  const existing = sheets
+    .filter(({ sheet }) => !sheet.isNullObject)
+    .map(({ sheet, ids }) => ({ shapes: sheet.shapes, ids }));
+  for (const { shapes } of existing) shapes.load("items/id,items/type");
+  await ctx.sync();
+  const strays: Excel.Shape[] = [];
+  for (const { shapes, ids } of existing) {
+    strays.push(...shapes.items.filter((s) => !ids.has(s.id) && s.type === "Image"));
+  }
+  if (strays.length !== 1) {
+    return false;
+  }
+  strays[0].delete();
+  await ctx.sync();
+  return true;
 }
 
 function insertSvgToSelection(svgStr: string): Promise<void> {

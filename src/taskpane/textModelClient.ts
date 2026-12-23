@@ -21,10 +21,12 @@ type NavigatorGpu = { gpu?: { requestAdapter(): Promise<unknown | null> } };
  */
 export async function isTextModelSupported(): Promise<boolean> {
   const gpu = (navigator as Navigator & NavigatorGpu).gpu;
-  if (!gpu || typeof Worker === "undefined" || typeof caches === "undefined") {
-    return false;
-  }
   try {
+    if (!gpu || typeof Worker === "undefined" || typeof caches === "undefined") {
+      return false;
+    }
+    // Fails where the browser blocks this site's storage, as for a frame with third-party cookies off.
+    await caches.keys();
     return (await gpu.requestAdapter()) !== null;
   } catch {
     return false;
@@ -36,6 +38,14 @@ export class CanceledError extends Error {
   constructor() {
     super("Canceled");
     this.name = "CanceledError";
+  }
+}
+
+/** The text does not fit the model. */
+export class TextTooLongError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "TextTooLongError";
   }
 }
 
@@ -76,11 +86,15 @@ export class BrowserTextModel {
 
   /** Stops the download or generation in progress; its promise rejects with CanceledError. */
   cancel() {
+    this.stopWorker();
+    this.pending?.reject(new CanceledError());
+    this.pending = undefined;
+  }
+
+  private stopWorker() {
     this.worker?.terminate();
     this.worker = undefined;
     this.loaded = false;
-    this.pending?.reject(new CanceledError());
-    this.pending = undefined;
   }
 
   private send(request: WorkerRequest, onProgress?: (loaded: number, total: number) => void): Promise<WorkerResponse> {
@@ -102,7 +116,11 @@ export class BrowserTextModel {
           return;
         }
         done();
-        if (response.type === "error") {
+        if (response.type === "error" && response.tooLong) {
+          reject(new TextTooLongError(response.message));
+        } else if (response.type === "error") {
+          // The worker may be beyond repair (a lost GPU device, a failed WASM start): the next request starts a new one.
+          this.stopWorker();
           reject(new Error(response.message));
         } else {
           resolve(response);
@@ -110,6 +128,7 @@ export class BrowserTextModel {
       };
       worker.onerror = (e) => {
         done();
+        this.stopWorker();
         reject(new Error(e.message || "The text model failed to start."));
       };
       worker.postMessage(request);

@@ -7,6 +7,7 @@ export type Locale = "en" | "ja";
 const EN = {
   pleaseRenderFirst: "Please render first",
   diagramChanged: "Diagram changed. Try again.",
+  sheetChanged: "The sheet was switched during the insertion, so the diagram was not inserted. Try again.",
   shapesFlowchartOnly: "Shapes format supports flowcharts only.",
   sizeUnknown: "The diagram's size is unknown.",
   svgLoadFailed: "Failed to load SVG image.",
@@ -67,6 +68,8 @@ const EN = {
   aiGenerating: "Creating with AI...",
   aiError: "AI could not create a diagram: {message}",
   aiNoCode: "The answer had no Mermaid code.",
+  aiTextTooLong: "The text is too long for the AI. Shorten it or split it into several diagrams.",
+  aiEditorChanged: "The diagram is ready, but the editor was changed meanwhile. Replace its code?",
 };
 
 export type MessageId = keyof typeof EN;
@@ -74,6 +77,7 @@ export type MessageId = keyof typeof EN;
 const JA: Record<MessageId, string> = {
   pleaseRenderFirst: "先に図を描画してください",
   diagramChanged: "図が変わりました。もう一度実行してください。",
+  sheetChanged: "挿入中にシートが切り替わったため、図を挿入しませんでした。もう一度実行してください。",
   shapesFlowchartOnly: "Shapes 形式はフローチャートだけに対応しています。",
   sizeUnknown: "図の大きさが分かりません。",
   svgLoadFailed: "SVG 画像を読み込めませんでした。",
@@ -133,6 +137,8 @@ const JA: Record<MessageId, string> = {
   aiGenerating: "AI で作成中...",
   aiError: "AI で作れませんでした: {message}",
   aiNoCode: "答えに Mermaid のコードがありませんでした。",
+  aiTextTooLong: "文章が AI には長すぎます。短くするか、いくつかの図に分けてください。",
+  aiEditorChanged: "図ができましたが、そのあいだに入力欄が変わりました。入力欄のコードを置き換えますか?",
 };
 
 export const MESSAGES: Record<Locale, Record<MessageId, string>> = { en: EN, ja: JA };

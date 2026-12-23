@@ -48,9 +48,10 @@ vi.mock("../src/core/render", () => ({
   parseMermaid: m.parseMermaid,
 }));
 vi.mock("../src/taskpane/textModelClient", async (importOriginal) => {
-  const { CanceledError } = await importOriginal<typeof import("../src/taskpane/textModelClient")>();
+  const { CanceledError, TextTooLongError } = await importOriginal<typeof import("../src/taskpane/textModelClient")>();
   return {
     CanceledError,
+    TextTooLongError,
     isTextModelSupported: m.isTextModelSupported,
     textModelSize: () => 297_000_000,
     BrowserTextModel: class {
@@ -1015,6 +1016,78 @@ describe("diagram from text with AI", () => {
     expect(status().classList.contains("error")).toBe(true);
     expect(input().value).toBe("mine");
     expect(panel().hidden).toBe(false);
+  });
+
+  it.each(["from-text-cancel", "from-text-close"])("keeps the editor when %s is pressed while the answer is checked", async (button) => {
+    await start();
+    await runCommand("fromText");
+    typeText("A then B");
+    type("mine");
+    const check = deferred<string>();
+    m.parseMermaid.mockReturnValue(check.promise);
+    await click(createBtn());
+    await click($<HTMLButtonElement>(button));
+    check.resolve("flowchart-v2");
+    await flush();
+
+    expect(input().value).toBe("mine");
+    expect(m.modelComplete).toHaveBeenCalledTimes(1);
+    expect(status().hidden).toBe(true);
+    expect(createBtn().disabled).toBe(false);
+  });
+
+  it("asks before replacing code written while the AI worked", async () => {
+    await start();
+    await runCommand("fromText");
+    typeText("A then B");
+    const answer = deferred<string>();
+    m.modelComplete.mockReturnValue(answer.promise);
+    await click(createBtn());
+    type("mine");
+    answer.resolve(block(FLOW));
+    await flush();
+
+    expect(input().value).toBe("mine");
+    expect(statusText()).toBe(MESSAGES.en.aiEditorChanged);
+    await click($<HTMLButtonElement>("from-text-replace"));
+    expect(input().value).toBe(FLOW);
+    expect(panel().hidden).toBe(true);
+    expect(status().hidden).toBe(true);
+  });
+
+  it("does not download for a text emptied after the question", async () => {
+    m.modelIsDownloaded.mockResolvedValue(false);
+    await start();
+    await runCommand("fromText");
+    typeText("A then B");
+    await click(createBtn());
+    expect(downloadBtn().disabled).toBe(false);
+    typeText(" ");
+    expect(downloadBtn().disabled).toBe(true);
+  });
+
+  it("tells when the text is too long", async () => {
+    const { TextTooLongError } = await import("../src/taskpane/textModelClient");
+    await start();
+    await runCommand("fromText");
+    typeText("A then B");
+    m.modelComplete.mockRejectedValue(new TextTooLongError("5000 tokens"));
+    await click(createBtn());
+    expect(statusText()).toBe(MESSAGES.en.aiTextTooLong);
+  });
+
+  it("works where the browser blocks local storage", async () => {
+    const blocked = () => { throw new DOMException("denied", "SecurityError"); };
+    vi.stubGlobal("localStorage", { getItem: blocked, setItem: blocked });
+    try {
+      await start();
+      expect(aiBox().checked).toBe(true);
+      aiBox().checked = false;
+      aiBox().dispatchEvent(new Event("change"));
+      expect($("from-text-hint").textContent).toBe(MESSAGES.en.fromTextHint);
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 
   it("stops the model when the panel is closed", async () => {
