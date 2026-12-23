@@ -205,7 +205,25 @@ This project is licensed under the [MIT License](LICENSE.txt).
 
 ### Third-party licenses
 
-This software uses [mermaid](https://github.com/mermaid-js/mermaid) (MIT License).
+The MIT License above does not cover the third-party software and the AI model distributed with this software. The main ones are:
+
+| Component | License | Used in |
+|---|---|---|
+| [mermaid](https://github.com/mermaid-js/mermaid) | MIT | Add-in, desktop app |
+| [ONNX Runtime](https://github.com/microsoft/onnxruntime) | MIT | Add-in, desktop app |
+| [ONNX Runtime GenAI](https://github.com/microsoft/onnxruntime-genai) | MIT | Desktop app |
+| [@huggingface/tokenizers](https://www.npmjs.com/package/@huggingface/tokenizers) | Apache 2.0 | Add-in |
+| [AvalonEdit](https://github.com/icsharpcode/AvalonEdit) | MIT | Desktop app |
+| [WebView2 SDK](https://www.nuget.org/packages/Microsoft.Web.WebView2) | BSD-style | Desktop app |
+| [.NET runtime](https://github.com/dotnet/runtime) | MIT | Desktop app |
+| Text-to-Mermaid model, a modified version of [Qwen3.5-0.8B](https://huggingface.co/Qwen/Qwen3.5-0.8B) | [Apache 2.0](licenses/model/LICENSE) ([changes](licenses/model/NOTICE)) | Add-in, desktop app |
+
+The full license texts, including the packages these depend on, are distributed with the software:
+
+- Add-in: [THIRD-PARTY-NOTICES.txt](https://text-to-svg-diagrams-for-excel.msmsrep.workers.dev/dist/THIRD-PARTY-NOTICES.txt)
+- Desktop app: `licenses\`, `web\THIRD-PARTY-NOTICES.txt` and `models\text-to-mermaid\` in the app's folder
+
+The build generates them; see [licenses/README.md](licenses/README.md) (Japanese) for how.
 
 ## Privacy Policy
 

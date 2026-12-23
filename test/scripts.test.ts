@@ -152,7 +152,7 @@ describe("scripts/fetch-model.js", () => {
 
 describe("scripts/model-parts.js", () => {
   it("serves a file over the part size in parts and the others as they are, once", () => {
-    const dir = fixture(["models.json", "scripts/model-parts.js"]);
+    const dir = fixture(["models.json", "scripts/model-parts.js", "licenses/model"]);
     fs.mkdirSync(path.join(dir, "src"));
     fs.writeFileSync(path.join(dir, "src", "big"), "0123456789");
     fs.writeFileSync(path.join(dir, "src", "small"), "abc");
@@ -161,7 +161,7 @@ describe("scripts/model-parts.js", () => {
     fs.writeFileSync(path.join(dir, "models.json"), JSON.stringify(json));
 
     expect(run(dir, "scripts/model-parts.js", "--from", "src", "--out", "out").status).toBe(0);
-    expect(fs.readdirSync(path.join(dir, "out")).sort()).toEqual(["big.part0", "big.part1", "big.part2", "small"]);
+    expect(fs.readdirSync(path.join(dir, "out")).sort()).toEqual(["LICENSE", "NOTICE", "big.part0", "big.part1", "big.part2", "small"]);
     expect(["big.part0", "big.part1", "big.part2"].map((f) => read(dir, `out/${f}`))).toEqual(["0123", "4567", "89"]);
     expect(read(dir, "out/small")).toBe("abc");
 
@@ -172,7 +172,7 @@ describe("scripts/model-parts.js", () => {
   });
 
   it("fails on a file that is not the size models.json gives", () => {
-    const dir = fixture(["models.json", "scripts/model-parts.js"]);
+    const dir = fixture(["models.json", "scripts/model-parts.js", "licenses/model"]);
     fs.mkdirSync(path.join(dir, "src"));
     fs.writeFileSync(path.join(dir, "src", "big"), "short");
     const json = JSON.parse(read(dir, "models.json"));
@@ -189,7 +189,7 @@ describe("build.js", () => {
   const BUILD_TIMEOUT = 120_000;
 
   function buildFixture() {
-    const dir = fixture(["build.js", "manifest.xml", "models.json", "scripts/model-parts.js", "assets", "src/taskpane", "src/core"]);
+    const dir = fixture(["build.js", "manifest.xml", "models.json", "scripts/model-parts.js", "scripts/third-party-notices.js", "licenses", "assets", "src/taskpane", "src/core", "src/engine"]);
     // Resolve esbuild and the bundled packages from the repo.
     fs.symlinkSync(path.join(REPO, "node_modules"), path.join(dir, "node_modules"), "junction");
     return dir;
@@ -198,7 +198,7 @@ describe("build.js", () => {
   function expectDistFiles(dir: string) {
     const dist = path.join(dir, "dist");
     const ort = `ort/${JSON.parse(read(REPO, "node_modules/onnxruntime-web/package.json")).version}`;
-    const files = ["taskpane.html", "taskpane.css", "taskpane.js", "taskpane.js.map", "manifest.xml",
+    const files = ["taskpane.html", "taskpane.css", "taskpane.js", "taskpane.js.map", "manifest.xml", "THIRD-PARTY-NOTICES.txt",
       // The text model's worker, and ONNX Runtime Web's loader and WASM in
       // parts: the site serves files of at most 25 MiB.
       "textModelWorker.js", `${ort}/ort-wasm-simd-threaded.asyncify.mjs`,
@@ -246,6 +246,33 @@ describe("build.js", () => {
     expect(js).toContain("mermaid-graph");
     expect(js).not.toMatch(/^\s*import\s/m);
     expect(js).toMatch(/\/\/# sourceMappingURL=taskpane\.js\.map\s*$/);
+  });
+
+  it("writes the licenses of the bundled packages", { timeout: BUILD_TIMEOUT }, () => {
+    const dir = buildFixture();
+    expect(run(dir, "build.js").status).toBe(0);
+    const addin = read(dir, "dist/THIRD-PARTY-NOTICES.txt");
+    for (const name of ["mermaid", "d3", "dompurify", "@huggingface/tokenizers", "onnxruntime-web"]) {
+      expect(addin, name).toMatch(new RegExp(`^${name} \\d`, "m"));
+    }
+    expect(addin).toContain("js-yaml (in mermaid)");
+    expect(addin).toContain("THIRD PARTY SOFTWARE NOTICES AND INFORMATION");
+    // Build tools are not distributed.
+    expect(addin).not.toMatch(/^esbuild \d/m);
+
+    // The desktop app's engine has mermaid but not the add-in's worker.
+    expect(run(dir, "build.js", "engine").status).toBe(0);
+    const engine = read(dir, "desktop/src/TextToSvgDiagramsForExcel.Desktop/web/THIRD-PARTY-NOTICES.txt");
+    expect(engine).toMatch(/^mermaid \d/m);
+    expect(engine).not.toMatch(/^onnxruntime-web \d/m);
+  });
+
+  it("fails when a bundled package has no license text", { timeout: BUILD_TIMEOUT }, () => {
+    const dir = buildFixture();
+    fs.rmSync(path.join(dir, "licenses/npm/onnxruntime-web"), { recursive: true });
+    const result = run(dir, "build.js");
+    expect(result.status).toBe(1);
+    expect(result.stderr).toMatch(/No license text for onnxruntime-web \d/);
   });
 
   it("fails on an unknown mode", { timeout: BUILD_TIMEOUT }, () => {

@@ -1,0 +1,18 @@
+Text-to-Mermaid model for Text-to-SVG Diagrams for Excel
+https://github.com/msmsrep/TextToSvgDiagramsForExcel
+
+This model is a modified version of Qwen3.5-0.8B
+(https://huggingface.co/Qwen/Qwen3.5-0.8B), Copyright 2026 Alibaba Cloud,
+licensed under the Apache License, Version 2.0. See the LICENSE file next to
+this one. This model is distributed under the same license.
+
+The files of the original model were changed by msmsrep as follows:
+
+- Vocabulary: reduced to the tokens Japanese and English need, with the
+  embedding rows, the tokenizer files and the token ids renumbered to match.
+- Weights: fine-tuned to turn text into Mermaid diagram code.
+- Format: converted to ONNX for ONNX Runtime GenAI and quantized to int4
+  (model.onnx, model.onnx.data, genai_config.json).
+- text-to-mermaid.json: added; it records how the model was made.
+
+This model is not made or endorsed by Alibaba Cloud or the Qwen team.

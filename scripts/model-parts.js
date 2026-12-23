@@ -71,7 +71,15 @@ function writeParts(fromDir, outDir, model) {
   }
 }
 
-module.exports = { partNames, writeParts };
+/**
+ * Puts the model's license and notice (licenses/model) next to it.
+ * @param {string} outDir
+ */
+function writeLicense(outDir) {
+  fs.cpSync(path.join(ROOT, "licenses", "model"), outDir, { recursive: true });
+}
+
+module.exports = { partNames, writeLicense, writeParts };
 
 if (require.main === module) {
   try {
@@ -85,6 +93,7 @@ if (require.main === module) {
     const outDir = option("--out");
     if (!outDir) throw new Error("--out <dir> is required");
     writeParts(path.resolve(option("--from") ?? path.join(ROOT, "desktop", "models", model.name)), path.resolve(outDir), model);
+    writeLicense(path.resolve(outDir));
     console.log(`  Model ${model.name} for the site -> ${path.relative(ROOT, path.resolve(outDir))}`);
   } catch (e) {
     console.error(`  [Error] ${e instanceof Error ? e.message : e}`);

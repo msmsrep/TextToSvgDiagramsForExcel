@@ -10,7 +10,8 @@
 //     --from  copy from a local folder instead of downloading
 //   node scripts/fetch-model.js --write-manifest <dir>
 //     records the files of a model folder in models.json (after training a new
-//     model; then attach them to the Release named there)
+//     model; then attach them to the Release named there, with the LICENSE
+//     and NOTICE of licenses/model, which are not recorded)
 //
 // Messages are in English: MSBuild reads them in the system code page.
 

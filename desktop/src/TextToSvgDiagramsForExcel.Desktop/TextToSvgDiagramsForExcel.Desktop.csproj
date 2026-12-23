@@ -48,6 +48,7 @@
   </PropertyGroup>
   <ItemGroup Condition="'$(IncludeTextModel)' == 'true' And Exists('$(TextModelFolder)genai_config.json')">
     <Content Include="$(TextModelFolder)**" Link="models\text-to-mermaid\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\..\..\licenses\model\*" Link="models\text-to-mermaid\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
   <Target Name="WarnMissingTextModel" BeforeTargets="Build"
           Condition="'$(IncludeTextModel)' == 'true' And '$(Configuration)' == 'Release' And !Exists('$(TextModelFolder)genai_config.json')">
@@ -65,6 +66,33 @@
       <Content Include="web\**" CopyToOutputDirectory="PreserveNewest" />
     </ItemGroup>
     <Error Condition="!Exists('web\engine.js')" Text="web\engine.js is missing. Run 'npm run build:engine' in the repository root." />
+  </Target>
+
+  <!-- The licenses of the NuGet packages and the .NET runtime in the output go to
+       licenses\<package>\. Those of packages that carry no license file are in
+       licenses\nuget at the repository root; pack.ps1 checks that none is missing.
+       The engine's npm packages are in web\THIRD-PARTY-NOTICES.txt. -->
+  <Target Name="IncludeLicenseFiles" DependsOnTargets="ResolvePackageAssets;ResolveFrameworkReferences" BeforeTargets="AssignTargetPaths">
+    <ItemGroup>
+      <_LicensedPackage Include="@(RuntimeCopyLocalItems->'%(NuGetPackageId)');@(NativeCopyLocalItems->'%(NuGetPackageId)')">
+        <Folder>$(NuGetPackageRoot)%(NuGetPackageId)\%(NuGetPackageVersion)\</Folder>
+      </_LicensedPackage>
+      <!-- The ASP.NET Core pack is resolved too, but nothing of it is in the output. -->
+      <_LicensedPackage Include="@(ResolvedRuntimePack)" Condition="!$([System.String]::Copy('%(Identity)').StartsWith('Microsoft.AspNetCore.'))">
+        <Folder>%(ResolvedRuntimePack.PackageDirectory)\</Folder>
+      </_LicensedPackage>
+    </ItemGroup>
+    <RemoveDuplicates Inputs="@(_LicensedPackage)">
+      <Output TaskParameter="Filtered" ItemName="_LicensedPackageFolder" />
+    </RemoveDuplicates>
+    <ItemGroup>
+      <_PackageLicense Include="%(_LicensedPackageFolder.Folder)LICENSE*;%(_LicensedPackageFolder.Folder)NOTICE*;%(_LicensedPackageFolder.Folder)THIRD*NOTICES*">
+        <Package>%(_LicensedPackageFolder.Identity)</Package>
+      </_PackageLicense>
+      <Content Include="@(_PackageLicense)" Link="licenses\%(_PackageLicense.Package)\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+      <_RepositoryLicense Include="..\..\..\licenses\nuget\**" />
+      <Content Include="@(_RepositoryLicense)" Link="licenses\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    </ItemGroup>
   </Target>
 
 </Project>

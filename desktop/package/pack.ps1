@@ -92,6 +92,15 @@ $folders = foreach ($a in $Arch) {
     if (-not (Test-Path (Join-Path $folder 'models\text-to-mermaid\genai_config.json'))) {
         throw "The model is missing from $folder (models\text-to-mermaid)."
     }
+    # Every package in the output needs its license text (licenses\<package>, from the csproj).
+    $deps = Get-Content (Join-Path $folder 'TextToSvgDiagramsForExcel.deps.json') -Raw | ConvertFrom-Json -AsHashtable
+    $needed = @($deps.libraries.GetEnumerator() | Where-Object { $_.Value.type -in 'package', 'runtimepack' } |
+        ForEach-Object { 'licenses\' + (($_.Key -split '/')[0] -replace '^runtimepack\.', '') })
+    $needed += 'web\THIRD-PARTY-NOTICES.txt', 'models\text-to-mermaid\LICENSE', 'models\text-to-mermaid\NOTICE'
+    $missing = @($needed | Where-Object { -not (Test-Path (Join-Path $folder $_)) })
+    if ($missing) {
+        throw "License texts are missing from ${folder}: $($missing -join ', '). Add them to licenses\nuget\<package>."
+    }
     Copy-Item (Join-Path $PSScriptRoot 'Images') (Join-Path $folder 'Images') -Recurse -Force
     $folder
 }

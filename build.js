@@ -4,6 +4,7 @@
 const esbuild = require("esbuild");
 const fs = require("fs");
 const path = require("path");
+const { thirdPartyNotices } = require("./scripts/third-party-notices");
 
 const ROOT = __dirname;
 const DIST = path.join(ROOT, "dist");
@@ -70,7 +71,10 @@ function linkModel() {
     console.log(`  (No local model ${model.name}: From text has no AI. Run "npm run fetch-model".)`);
     return;
   }
-  require("./scripts/model-parts").writeParts(src, path.join(DIST, "models", model.name), model);
+  const { writeLicense, writeParts } = require("./scripts/model-parts");
+  const out = path.join(DIST, "models", model.name);
+  writeParts(src, out, model);
+  writeLicense(out);
 }
 
 // ── manifest.xml の URL を書き換えて dist/ へ出力 ────────────────────────────
@@ -118,6 +122,20 @@ const ENGINE_BUNDLE = {
   sourcemap: false,
 };
 
+/**
+ * Builds the bundles and writes the licenses of the packages in them to
+ * THIRD-PARTY-NOTICES.txt in outDir.
+ * @param {string} outDir
+ * @param {import('esbuild').BuildOptions[]} bundles
+ */
+async function buildBundles(outDir, bundles) {
+  const results = await Promise.all(
+    bundles.map((options) => esbuild.build({ ...options, absWorkingDir: ROOT, metafile: true })),
+  );
+  const notices = thirdPartyNotices(ROOT, results.map((r) => /** @type {import('esbuild').Metafile} */ (r.metafile)));
+  fs.writeFileSync(path.join(outDir, "THIRD-PARTY-NOTICES.txt"), notices, "utf8");
+}
+
 // ── 各モード ──────────────────────────────────────────────────────────────────
 /**
  * ワンタイムビルド
@@ -128,7 +146,7 @@ async function buildOnce(baseUrl) {
   if (baseUrl === DEV_BASE_URL) {
     linkModel();
   }
-  await Promise.all([esbuild.build(BUNDLE), esbuild.build(WORKER_BUNDLE)]);
+  await buildBundles(DIST, [BUNDLE, WORKER_BUNDLE]);
   console.log("  Build done -> dist/");
 }
 
@@ -183,7 +201,7 @@ async function buildEngine() {
   for (const f of ["engine.html", "engine.css"]) {
     fs.copyFileSync(path.join(ROOT, "src/engine", f), path.join(ENGINE_OUT, f));
   }
-  await esbuild.build(ENGINE_BUNDLE);
+  await buildBundles(ENGINE_OUT, [ENGINE_BUNDLE]);
   console.log("  Engine build done -> desktop/src/TextToSvgDiagramsForExcel.Desktop/web/");
 }
 
