@@ -23,13 +23,28 @@ import { type TableKind, tableToMermaid } from "../core/tableToMermaid";
 import { TEMPLATES } from "../core/templates";
 import { type TextKind, textToMermaid } from "../core/textToMermaid";
 import { type AiTextKind, type CodeCheck, generateMermaid } from "../core/textModel";
-import { BrowserTextModel, CanceledError, isTextModelSupported, textModelSize } from "./textModelClient";
+import { BrowserTextModel, CanceledError, isTextModelSupported, textModelSize, TextTooLongError } from "./textModelClient";
 import { errorMessage, PX_TO_PT } from "../core/util";
 import { byId, localize } from "./dom";
 
 const RENDER_DEBOUNCE_MS = 250;
 // Whether From text uses the AI, remembered in this browser (on by default).
 const USE_AI_KEY = "fromText.useAi";
+// Reading or writing localStorage throws where the browser blocks this site's storage.
+function readUseAi(): boolean {
+  try {
+    return localStorage.getItem(USE_AI_KEY) !== "false";
+  } catch {
+    return true;
+  }
+}
+function saveUseAi(useAi: boolean) {
+  try {
+    localStorage.setItem(USE_AI_KEY, String(useAi));
+  } catch {
+    // The choice holds until the pane is closed.
+  }
+}
 const FILE_EXTENSIONS: Record<ImageFormat, string> = {
   png: "png",
   jpeg: "jpg",
@@ -78,6 +93,7 @@ Office.onReady(() => {
   const fromTextStatus = byId<HTMLDivElement>("from-text-status");
   const fromTextStatusText = byId<HTMLSpanElement>("from-text-status-text");
   const fromTextDownload = byId<HTMLButtonElement>("from-text-download");
+  const fromTextReplace = byId<HTMLButtonElement>("from-text-replace");
   const fromTextCancel = byId<HTMLButtonElement>("from-text-cancel");
 
   let renderDebounceTimer: number | undefined;
@@ -376,6 +392,11 @@ Office.onReady(() => {
   let aiAvailable = false;
   // Downloading or generating; the panel's controls wait meanwhile.
   let aiWorking = false;
+  // The run in progress. Canceling the model alone would miss a cancel while
+  // mermaid checks an answer, when the model has nothing to do.
+  let aiRun: AbortController | undefined;
+  // Code the AI made while the editor was changed, waiting for Replace.
+  let aiPendingCode: string | undefined;
 
   const useAi = () => aiAvailable && fromTextAi.checked;
 
@@ -395,18 +416,26 @@ Office.onReady(() => {
     fromTextKind.disabled = aiWorking;
     fromTextAi.disabled = aiWorking;
     fromTextCreate.disabled = aiWorking || fromTextInput.value.trim() === "";
+    fromTextDownload.disabled = fromTextCreate.disabled;
   }
 
-  function showFromTextStatus(text: string, options: { error?: boolean; download?: boolean; cancel?: boolean } = {}) {
+  function showFromTextStatus(text: string, options: { error?: boolean; download?: boolean; replace?: boolean; cancel?: boolean } = {}) {
     fromTextStatus.hidden = false;
     fromTextStatus.classList.toggle("error", !!options.error);
     fromTextStatusText.textContent = text;
     fromTextDownload.hidden = !options.download;
+    fromTextReplace.hidden = !options.replace;
     fromTextCancel.hidden = !options.cancel;
   }
 
   function hideFromTextStatus() {
     fromTextStatus.hidden = true;
+    aiPendingCode = undefined;
+  }
+
+  function cancelAi() {
+    aiRun?.abort();
+    textModel.cancel();
   }
 
   async function fromText() {
@@ -417,7 +446,7 @@ Office.onReady(() => {
 
   function closeFromText() {
     if (aiWorking) {
-      textModel.cancel();
+      cancelAi();
     }
     fromTextPanel.hidden = true;
   }
@@ -457,6 +486,13 @@ Office.onReady(() => {
    */
   async function createWithAi(confirmed: boolean) {
     hideFromTextStatus();
+    const run = new AbortController();
+    const throwIfCanceled = () => {
+      if (run.signal.aborted) throw new CanceledError();
+    };
+    const codeBefore = input.value;
+    const diagramBefore = currentDiagramId;
+    aiRun = run;
     aiWorking = true;
     updateFromTextControls();
     try {
@@ -472,38 +508,58 @@ Office.onReady(() => {
       showFromTextStatus(t("aiGenerating"), { cancel: true });
       const result = await generateMermaid(
         textModel.complete,
-        checkCode,
+        async (code) => {
+          const check = await checkCode(code);
+          throwIfCanceled();
+          return check;
+        },
         fromTextInput.value,
         fromTextKind.value as AiTextKind,
       );
+      throwIfCanceled();
       if (result.code.trim() === "") {
         throw new Error(t("aiNoCode"));
       }
-      hideFromTextStatus();
-      fromTextPanel.hidden = true;
-      // An answer mermaid cannot read still goes in: the editor shows its error.
-      await startNewDiagram(result.code);
+      // The user may have written code or loaded a diagram during the wait.
+      const codeChanged = input.value !== codeBefore && input.value.trim() !== "";
+      const diagramLoaded = currentDiagramId !== "" && currentDiagramId !== diagramBefore;
+      if (codeChanged || diagramLoaded) {
+        showFromTextStatus(t("aiEditorChanged"), { replace: true });
+        aiPendingCode = result.code;
+        return;
+      }
+      await useAiCode(result.code);
     } catch (e) {
       if (e instanceof CanceledError) {
         hideFromTextStatus();
+      } else if (e instanceof TextTooLongError) {
+        showFromTextStatus(t("aiTextTooLong"), { error: true });
       } else {
         showFromTextStatus(t("aiError", { message: errorMessage(e) }), { error: true });
       }
     } finally {
+      aiRun = undefined;
       aiWorking = false;
       updateFromTextControls();
     }
   }
 
+  /** Puts the AI's code in the editor. Code mermaid cannot read goes in too: the editor shows its error. */
+  async function useAiCode(code: string) {
+    hideFromTextStatus();
+    fromTextPanel.hidden = true;
+    await startNewDiagram(code);
+  }
+
   void isTextModelSupported().then((supported) => {
     aiAvailable = supported;
     fromTextAiOption.hidden = !supported;
-    fromTextAi.checked = supported && localStorage.getItem(USE_AI_KEY) !== "false";
+    fromTextAi.checked = supported && readUseAi();
     updateFromTextMode();
   });
 
   fromTextAi.addEventListener("change", () => {
-    localStorage.setItem(USE_AI_KEY, String(fromTextAi.checked));
+    saveUseAi(fromTextAi.checked);
     updateFromTextMode();
   });
   fromTextInput.addEventListener("input", updateFromTextControls);
@@ -519,7 +575,12 @@ Office.onReady(() => {
   fromTextCreate.addEventListener("click", () => void createFromText());
   fromTextClose.addEventListener("click", closeFromText);
   fromTextDownload.addEventListener("click", () => void createWithAi(true));
-  fromTextCancel.addEventListener("click", () => textModel.cancel());
+  fromTextReplace.addEventListener("click", () => {
+    if (aiPendingCode !== undefined) {
+      void useAiCode(aiPendingCode);
+    }
+  });
+  fromTextCancel.addEventListener("click", cancelAi);
 
   // ── Insert / Download ──────────────────────────────────────────────────────
   /**

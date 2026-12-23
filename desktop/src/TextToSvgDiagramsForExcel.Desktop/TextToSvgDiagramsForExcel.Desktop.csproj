@@ -13,7 +13,7 @@
     <Product>Text-to-SVG Diagrams for Excel</Product>
     <Company>msmsrep</Company>
     <!-- Synced from package.json by scripts/sync-version.js. -->
-    <Version>1.5.0</Version>
+    <Version>1.6.0</Version>
     <ApplicationIcon>Assets\icon.ico</ApplicationIcon>
     <RuntimeIdentifiers>win-x64;win-arm64</RuntimeIdentifiers>
     <SelfContained>true</SelfContained>

@@ -3,7 +3,7 @@
 //   status   -> status (whether the model is in this browser)
 //   load     -> progress* then loaded (downloads what is missing, loads it on the GPU)
 //   complete -> answer (the model's text for the prompt)
-//   any failure -> error
+//   any failure -> error (tooLong when the text does not fit the model)
 
 /** A model file, as models.json lists it. */
 export type ModelFile = { name: string; size: number; sha256: string };
@@ -20,4 +20,4 @@ export type WorkerResponse =
   | { type: "progress"; loaded: number; total: number }
   | { type: "loaded" }
   | { type: "answer"; text: string }
-  | { type: "error"; message: string };
+  | { type: "error"; message: string; tooLong?: boolean };
