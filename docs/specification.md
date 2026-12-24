@@ -4,7 +4,7 @@
 
 - 対象バージョン: 1.6.0（`package.json` / マニフェスト `1.6.0.0`）
 - 作成日: 2026-10-21
-- 更新日: 2026-10-23
+- 更新日: 2026-12-24
 
 ---
 
@@ -103,7 +103,19 @@ graph LR
 
 ### 3.2 表示言語
 
-`Office.context.displayLanguage`（Office の表示言語）が `ja` で始まるときは日本語、それ以外は英語で表示する。`taskpane.html` には英語を書き、`data-i18n`（文字）・`data-i18n-label`（`aria-label`）・`data-i18n-title`（ツールチップ）のメッセージ ID で起動時に置き換える。メッセージは `core/messages.ts` にあり、本書の英語の文言はその英語版である。mermaid のエラーメッセージ、テンプレート名、図の種類の名前（`Flowchart` など）は英語のまま。
+`Office.context.displayLanguage`（Office の表示言語）が `ja` で始まるときは日本語、それ以外は英語で表示する。`taskpane.html` には英語を書き、`data-i18n`（文字）・`data-i18n-label`（`aria-label`）・`data-i18n-title`（ツールチップ）のメッセージ ID で起動時に置き換える。メッセージは `core/messages.ts` にあり、本書の英語の文言はその英語版である。mermaid のエラーメッセージは英語のまま。図の種類の名前（テンプレート名を含む）は日本語にする。
+
+日本語では、機能の名前（リボンのタブ）を「ダイアグラム」、描いたもの 1 つ 1 つを「図」、Excel の図形になる形式だけを「図形」と呼ぶ。タブを「図」としないのは、Excel 自身の「図」（画像）と紛れるため。主な対応は次のとおり。
+
+| 英語 | 日本語 |
+|---|---|
+| Diagrams / Editor / New / Output | ダイアグラム / エディター / 新規作成 / 出力 |
+| Template / From cells / From text | テンプレート / セルから作成 / 文章から作成 |
+| Insert as / Download | 形式を選んで挿入 / ダウンロード |
+| Diagram / (No diagram selected) | 編集する図 / (新しい図) |
+| Keep current size / Insert to Excel | 現在のサイズを維持 / Excel に挿入 |
+| SVG (for shape conversion) / Shapes (editable) | SVG（図形に変換する用） / Excel の図形（編集可能） |
+| Replace / Keep（読み込みの確認） | 読み込む / キャンセル |
 
 ---
 
@@ -432,7 +444,7 @@ Cookie と外部送信は使用しない。ブラウザーに保存するのは�
 | `npm run build:engine` | `node build.js engine` | デスクトップ版の描画エンジン（`src/engine`）を `desktop/src/TextToSvgDiagramsForExcel.Desktop/web/` にビルド（[desktop-design.md](./desktop-design.md) §8） |
 | `npm run watch` | `node build.js watch` | ファイル監視ビルド（インラインソースマップ、開発 URL） |
 | `npm run dev-server` | `node build.js serve` | esbuild の HTTPS サーバ（ポート 3000）で `dist/` を配信 |
-| `npm run typecheck` | `tsc && tsc -p test` | ソースとテストの型チェック |
+| `npm run typecheck` | `tsc && tsc -p tsconfig.worker.json && tsc -p test` | ソース・Worker・テストの型チェック |
 | `npm test` | `vitest run` | テスト実行（§6.4） |
 | `npm run test:watch` | `vitest` | テストの監視実行 |
 | `npm version <patch\|minor\|major>` | — | `package.json` を更新し、`scripts/sync-version.js` でマニフェストと `.iss` のバージョン（4 桁）、デスクトップ版の csproj（3 桁）と `Package.appxmanifest`（4 桁）に反映 |
@@ -449,8 +461,8 @@ Cookie と外部送信は使用しない。ブラウザーに保存するのは�
    | `build` | `https://text-to-svg-diagrams-for-excel.msmsrep.workers.dev/dist` |
    | `dev` / `watch` / `serve` | `https://localhost:3000` |
 
-3. esbuild で `src/taskpane/taskpane.ts` を `dist/taskpane.js` にバンドルする（IIFE、ターゲット ES2017、ソースマップあり）。`src/taskpane/textModelWorker.ts` は `dist/textModelWorker.js`（ES モジュール、ES2022）にし、onnxruntime-web の `ort-wasm-simd-threaded.asyncify.wasm` / `.mjs` を `dist/` にコピーする。
-   - `dev` / `watch` / `serve` では、`npm run fetch-model` で取ったモデル（`desktop/models/<名前>/`）を `dist/models/<名前>/` にハードリンク（できなければコピー）する。ないときはその旨を出して続ける。`build` ではモデルを入れない（§6.3）。
+3. esbuild で `src/taskpane/taskpane.ts` を `dist/taskpane.js` にバンドルする（IIFE、ターゲット ES2017、ソースマップあり）。`src/taskpane/textModelWorker.ts` は `dist/textModelWorker.js`（ES モジュール、ES2022）にし、onnxruntime-web の `ort-wasm-simd-threaded.asyncify.mjs` を `dist/ort/<版>/` にコピーし、同じ場所に `.wasm` を 24 MiB 以下の部品に分けて置く（§6.3）。
+   - `dev` / `watch` / `serve` では、`npm run fetch-model` で取ったモデル（`desktop/models/<名前>/`）を `dist/models/<名前>/` に、サイトと同じ形（大きいファイルは部品に分け、ほかはハードリンク、できなければコピー）で置く。ないときはその旨を出して続ける。`build` ではモデルを入れない（§6.3）。
 4. `serve` では `office-addin-dev-certs` の証明書で esbuild の HTTPS サーバを起動する。証明書が無い場合はエラーメッセージを出して終了する。
 5. `engine` モードでは `dist/` を作らず、`src/engine/engine.html`・`engine.css` をコピーし、`src/engine/engine.ts` を `engine.js`（IIFE、ES2020、mermaid を含む）にバンドルする。
 6. 未知のモードを指定した場合はエラー終了する。

@@ -20,7 +20,7 @@
     <div id="load-confirm" role="alert" hidden>
       <span id="load-confirm-text"></span>
       <div class="confirm-buttons">
-        <button id="load-confirm-replace" class="action-btn" data-i18n="buttonReplace">Replace</button>
+        <button id="load-confirm-replace" class="action-btn" data-i18n="buttonLoad">Replace</button>
         <button id="load-confirm-keep" class="secondary-btn" data-i18n="buttonKeep">Keep</button>
       </div>
     </div>
@@ -39,9 +39,9 @@
         <label class="field-label" for="from-text-kind" data-i18n="fromTextKind">Diagram</label>
         <select id="from-text-kind">
           <option value="auto" data-i18n="fromTextAuto">Auto</option>
-          <option value="flowchart">Flowchart</option>
-          <option value="sequence">Sequence</option>
-          <option value="gantt" hidden>Gantt</option>
+          <option value="flowchart" data-i18n="typeFlowchart">Flowchart</option>
+          <option value="sequence" data-i18n="typeSequence">Sequence</option>
+          <option value="gantt" data-i18n="typeGantt" hidden>Gantt</option>
         </select>
         <button id="from-text-create" class="action-btn" data-i18n="buttonCreate" disabled>Create</button>
         <button id="from-text-close" class="secondary-btn" data-i18n="buttonClose">Close</button>

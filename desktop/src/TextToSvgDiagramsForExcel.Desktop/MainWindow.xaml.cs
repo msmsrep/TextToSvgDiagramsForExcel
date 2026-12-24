@@ -291,6 +291,7 @@ public partial class MainWindow : Window
         if (vertical)
         {
             EditorColumn.Width = new GridLength(1, GridUnitType.Star);
+            PreviewColumn.MinWidth = 0; // the unused column must not take space
             PreviewColumn.Width = SplitterColumn.Width = new GridLength(0);
             EditorRow.Height = editor;
             SplitterRow.Height = GridLength.Auto;
@@ -306,6 +307,7 @@ public partial class MainWindow : Window
             SplitterRow.Height = PreviewRow.Height = new GridLength(0);
             EditorColumn.Width = editor;
             SplitterColumn.Width = GridLength.Auto;
+            PreviewColumn.MinWidth = EditorColumn.MinWidth;
             PreviewColumn.Width = preview;
             PlaceParts(stacked: false);
             Splitter.Height = double.NaN;

@@ -279,6 +279,12 @@ button {
   align-items: center;
   gap: 8px;
 }
+/* Shrinks rather than pushing Close to another line in a narrow pane. */
+#from-text-kind {
+  flex: 1 1 5.5em;
+  min-width: 0;
+  max-width: 11em;
+}
 #from-text-status {
   font-size: 12px;
 }

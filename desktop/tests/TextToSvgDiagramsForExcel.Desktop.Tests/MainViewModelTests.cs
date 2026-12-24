@@ -94,7 +94,8 @@ public class MainViewModelTests
         var vm = await StartAsync();
 
         Assert.Equal("ja", _engine.Locale);
-        Assert.Equal("(図を選択していません)", vm.DiagramOptions[0].Label);
+        Assert.Equal("(新しい図)", vm.DiagramOptions[0].Label);
+        Assert.Equal(["自動", "フローチャート", "ガントチャート", "円グラフ"], vm.TableKinds.Select(k => k.Label));
     }
 
     [Fact]

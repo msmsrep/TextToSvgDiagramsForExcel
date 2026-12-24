@@ -349,7 +349,7 @@ COM の `SheetSelectionChange` は図形の選択では発生せず、Office.js 
 | 切り替え | 「View」→「Language」で `System` / `English` / `日本語`。保存し、再起動後に反映する |
 | C# の文言 | `Strings.resx` / `Strings.ja.resx`。XAML からはマークアップ拡張で参照する |
 | TS の文言 | 共通 TS のエラーなど（`Please render first`、`Shapes format supports flowcharts only.`、`tableToMermaid` の行エラーなど）は、`src/core/messages.ts` にメッセージ ID ごとの英語・日本語を持ち、`init` の `locale` で選ぶ |
-| 英語のまま | mermaid が出すエラー文（`Parse error on line N` など。行の特定は英語の文に依存する）、図の種類名（Flowchart、Gantt など Mermaid の用語）、`Mermaid Diagram`（代替テキストのタイトル。互換のため） |
+| 英語のまま | mermaid が出すエラー文（`Parse error on line N` など。行の特定は英語の文に依存する）、`Mermaid Diagram`（代替テキストのタイトル。互換のため） |
 | テスト | 英語と日本語でメッセージ ID の過不足がないことを vitest と xUnit で確かめる |
 | ストアの掲載情報 | 英語と日本語の両方を用意する |
 
@@ -359,7 +359,7 @@ COM の `SheetSelectionChange` は図形の選択では発生せず、Office.js 
 
 ## 7. 設定
 
-アドインは設定を保存しない（プライバシーポリシーでローカルストレージ不使用と明記）。デスクトップ版は以下を保存する。
+アドインが保存する設定は、AI を使うかどうかの選択（localStorage）だけ（仕様書 §5）。デスクトップ版は以下を保存する。
 
 | 項目 | 内容 |
 |---|---|
@@ -535,7 +535,7 @@ MSIX はマニフェストの Publisher と署名した証明書のサブジェ�
 
 ### 10.1 文言の日本語化の注意（アドイン）
 
-- `ribbon.test.ts` はマニフェストのメニュー項目名と `templates.ts` の名前を照合している。図の種類名は英語のまま（§6.3）なので照合は変えず、`Override` の日本語の文言は別のテストで ID の過不足を確かめる。
+- `ribbon.test.ts` はマニフェストのメニュー項目名と `templates.ts` の名前を照合している。`Override` の日本語の文言は、ID の過不足と `messages.ts` の日本語との一致を別のテストで確かめる。
 - `taskpane.html` の固定の文言は、起動時に `messages.ts` から設定する。
 
 ### 10.2 互換性の確認項目
@@ -630,7 +630,7 @@ Excel 16.0（ビルド 20527、Microsoft 365）と WebView2 で、テスト用�
 
 | 方式 | 状態 | 内容 |
 |---|---|---|
-| ルールベース | 実装済み（[新規] > [文章から]） | `src/core/textToMermaid.ts`。手順（1 行か 1 文ごと）→ 一直線のフローチャート、矢印（`A → B`、`A → B: ラベル`）→ フローチャート、字下げした箇条書き → 木構造、すべての行がメッセージ（`A → B: 内容`、`AがBに〇〇する`）→ シーケンス図。エンジンの `fromText` で呼ぶ。分岐は作れない |
+| ルールベース | 実装済み（[新規作成] > [文章から作成]） | `src/core/textToMermaid.ts`。手順（1 行か 1 文ごと）→ 一直線のフローチャート、矢印（`A → B`、`A → B: ラベル`）→ フローチャート、字下げした箇条書き → 木構造、すべての行がメッセージ（`A → B: 内容`、`AがBに〇〇する`）→ シーケンス図。エンジンの `fromText` で呼ぶ。分岐は作れない |
 | ローカル LLM | 画面につないだ（Debug ビルドのみ） | ONNX Runtime GenAI（NuGet `Microsoft.ML.OnnxRuntimeGenAI`）でモデルをプロセス内で動かす（`desktop/src/TextToSvgDiagramsForExcel.Generation`）。使うモデルは学習済みの 0.8B（`mermaid-0.8b-jaen4-qat128`、§14.5）に決めた。画面は §14.6 |
 
 Foundry Local や Ollama は localhost にサーバーを立てるため使わない。Phi Silica（Copilot+ PC 専用）は対象外とした。
@@ -740,7 +740,7 @@ Foundry Local や Ollama は localhost にサーバーを立てるため使わ�
 
 3. 出力の形: Mermaid を直接出させる形で十分な結果が出た。
 
-### 14.6 画面（[新規] > [文章から]）
+### 14.6 画面（[新規作成] > [文章から作成]）
 
 - 実行ファイルの隣に `models\text-to-mermaid`（`genai_config.json` のあるフォルダ）があるときだけ、ダイアログに「AI で作る（この PC の中で動きます）」のチェックを出す（`LocalTextModel.Find`）。ないときは今までどおりルールだけ。
 - チェックすると、図の種類にガントが加わり、説明文が AI 用に変わる。チェックの有無は設定（`UseAiForText`、既定はオン）に残す。

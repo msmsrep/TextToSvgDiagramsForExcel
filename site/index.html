@@ -8,6 +8,19 @@
       name="description"
       content="Mermaid 記法でダイアグラムを作成し、Excel のシートに画像として挿入する Office アドイン"
     />
+    <link rel="canonical" href="https://text-to-svg-diagrams-for-excel.msmsrep.workers.dev/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Text-to-SVG Diagrams for Excel" />
+    <meta property="og:title" content="Text-to-SVG Diagrams for Excel" />
+    <meta
+      property="og:description"
+      content="Mermaid 記法でダイアグラムを作成し、Excel のシートに画像として挿入する Office アドイン"
+    />
+    <meta property="og:url" content="https://text-to-svg-diagrams-for-excel.msmsrep.workers.dev/" />
+    <meta property="og:image" content="https://text-to-svg-diagrams-for-excel.msmsrep.workers.dev/images/hero.ja.png" />
+    <meta property="og:image:width" content="2560" />
+    <meta property="og:image:height" content="1440" />
+    <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" type="image/png" href="dist/assets/icon-32.png" />
     <style>
       :root {
@@ -123,6 +136,7 @@
         font-weight: 700;
         color: var(--text);
         text-decoration: none;
+        white-space: nowrap;
       }
       .brand img {
         width: 30px;
@@ -141,6 +155,7 @@
       .bar nav a {
         color: var(--muted);
         text-decoration: none;
+        white-space: nowrap;
       }
       .bar nav a:hover {
         color: var(--text);
@@ -535,6 +550,21 @@
       }
 
       @media (max-width: 860px) {
+        .bar {
+          flex-wrap: wrap;
+          gap: 8px 12px;
+          height: auto;
+          padding-top: 12px;
+          padding-bottom: 12px;
+        }
+        .bar nav {
+          flex-wrap: wrap;
+          gap: 6px 16px;
+          width: 100%;
+        }
+        .lang-switch {
+          margin-left: auto;
+        }
         .hero {
           padding-top: 48px;
           padding-bottom: 48px;
@@ -562,9 +592,6 @@
         .features,
         .gallery {
           grid-template-columns: 1fr;
-        }
-        .bar nav a {
-          display: none;
         }
         section {
           padding: 48px 0;
@@ -620,14 +647,24 @@
         </div>
         <figure class="shot">
           <img
+            class="ja"
+            src="images/demo-insert.ja.gif"
+            width="960"
+            height="540"
+            loading="lazy"
+            alt="[ダイアグラム] タブの [テンプレート] から [フローチャート] を選び、graph TD を graph LR に変えるとプレビューが更新され、[Excel に挿入] でシートに図が入る"
+          />
+          <img
+            class="en"
             src="images/demo-insert.gif"
             width="960"
             height="540"
+            loading="lazy"
             alt="On the Diagrams tab, pick Template then Flowchart, change graph TD to graph LR, watch the preview update, and click Insert to Excel to place the diagram on the sheet"
           />
         </figure>
         <p class="caption">
-          <span class="ja">[Diagrams] タブの [Template] からひな形を選び、コードを直して [Insert to Excel]。</span>
+          <span class="ja">[ダイアグラム] タブの [テンプレート] からひな形を選び、コードを直して [Excel に挿入]。</span>
           <span class="en">Pick a template on the Diagrams tab, edit the code, click Insert to Excel.</span>
         </p>
       </div>
@@ -650,7 +687,7 @@
             <div class="card">
               <h3><span class="ja">ワンクリックで挿入</span><span class="en">One-click insert</span></h3>
               <p>
-                <span class="ja">プレビューした画像をアクティブセルの位置に挿入します。新規作成や形式を選んだ挿入はリボンの [Diagrams] タブから。</span>
+                <span class="ja">プレビューした画像をアクティブセルの位置に挿入します。新規作成や形式を選んだ挿入はリボンの [ダイアグラム] タブから。</span>
                 <span class="en">Insert the previewed image at the active cell. Start new diagrams or insert in a chosen format from the Diagrams tab on the ribbon.</span>
               </p>
             </div>
@@ -658,27 +695,27 @@
               <h3><span class="ja">挿入後も再編集</span><span class="en">Re-edit later</span></h3>
               <p>
                 <span class="ja"
-                  >Mermaid コードは図の代替テキストに保存。シート上で図を選ぶ（または [Diagram]
+                  >Mermaid コードは図の代替テキストに保存。シート上で図を選ぶ（または [編集する図]
                   から選ぶ）だけで読み込み、編集・差し替えできます。</span
                 >
                 <span class="en"
                   >The code is kept in the image's alt text. Select the diagram on the sheet (or pick
-                  it from [Diagram]) to load, edit and replace it.</span
+                  it from Diagram) to load, edit and replace it.</span
                 >
               </p>
             </div>
             <div class="card">
               <h3><span class="ja">表から図を生成</span><span class="en">Diagrams from tables</span></h3>
               <p>
-                <span class="ja">選択したセルの表から、フローチャート・ガントチャート・円グラフのコードを作ります（[Diagrams] → [From cells]）。</span>
+                <span class="ja">選択したセルの表から、フローチャート・ガントチャート・円グラフのコードを作ります（[ダイアグラム] → [セルから作成]）。</span>
                 <span class="en">Turn the selected cells into flowchart, Gantt or pie chart code (Diagrams → From cells).</span>
               </p>
             </div>
             <div class="card">
               <h3><span class="ja">文章から図を作成</span><span class="en">Diagrams from text</span></h3>
               <p>
-                <span class="ja">手順ややり取りを普通の文章で書くと、ブラウザーの中で動く小さな AI がフローチャート・シーケンス図・ガントチャートにします（[Diagrams] → [From text]）。</span>
-                <span class="en">Describe steps or exchanges in plain sentences, and a small AI running in your browser turns them into a flowchart, sequence diagram or Gantt chart (Diagrams → From text).</span>
+                <span class="ja">手順ややり取りを普通の文章で書くと、ブラウザーの中で動く小さな AI がフローチャート・シーケンス図・ガントチャートにします（[ダイアグラム] → [文章から作成]）。AI には WebGPU の使える環境が必要です。</span>
+                <span class="en">Describe steps or exchanges in plain sentences, and a small AI running in your browser turns them into a flowchart, sequence diagram or Gantt chart (Diagrams → From text). The AI needs WebGPU.</span>
               </p>
             </div>
             <div class="card">
@@ -732,7 +769,7 @@
             <div>
               <h2><span class="ja">挿入したあとも、コードで直せる</span><span class="en">Fix it later, in code</span></h2>
               <p>
-                <span class="ja">挿入した図には Mermaid コードが代替テキストとして保存されます。シート上で図を選択するか <span class="path">[Diagram]</span> で図を選ぶとコードが読み込まれ、書き換えて <span class="path">[Insert to Excel]</span> を押すと同じ位置の図が差し替わります。</span>
+                <span class="ja">挿入した図には Mermaid コードが代替テキストとして保存されます。シート上で図を選択するか <span class="path">[編集する図]</span> で図を選ぶとコードが読み込まれ、書き換えて <span class="path">[Excel に挿入]</span> を押すと同じ位置の図が差し替わります。</span>
                 <span class="en">Each inserted diagram keeps its Mermaid code in its alt text. Select the diagram on the sheet or pick it in <span class="path">Diagram</span>, edit the code and click <span class="path">Insert to Excel</span>; the diagram is replaced in place.</span>
               </p>
               <p>
@@ -742,6 +779,15 @@
             </div>
             <figure class="shot">
               <img
+                class="ja"
+                src="images/demo-reedit.ja.gif"
+                width="960"
+                height="540"
+                loading="lazy"
+                alt="シート上の図を選ぶとコードがタスクペインに読み込まれ、「発注」を「入荷待ち」に変えて [Excel に挿入] を押すと、同じ場所で図が差し替わる"
+              />
+              <img
+                class="en"
                 src="images/demo-reedit.gif"
                 width="960"
                 height="540"
@@ -762,27 +808,27 @@
           </p>
           <div class="gallery">
             <figure>
-              <div class="shot"><img src="images/pane-sequence.png" width="380" height="547" loading="lazy" alt="Sequence diagram of a user placing an order" /></div>
+              <div class="shot"><img class="ja" src="images/pane-sequence.ja.png" width="380" height="548" loading="lazy" alt="利用者が注文するシーケンス図" /><img class="en" src="images/pane-sequence.png" width="380" height="540" loading="lazy" alt="Sequence diagram of a user placing an order" /></div>
               <figcaption><span class="ja">シーケンス図</span><span class="en">Sequence diagram</span></figcaption>
             </figure>
             <figure>
-              <div class="shot"><img src="images/pane-er.png" width="380" height="705" loading="lazy" alt="ER diagram of customers, orders, line items and products" /></div>
+              <div class="shot"><img class="ja" src="images/pane-er.ja.png" width="380" height="731" loading="lazy" alt="顧客・注文・明細・商品の ER 図" /><img class="en" src="images/pane-er.png" width="380" height="707" loading="lazy" alt="ER diagram of customers, orders, line items and products" /></div>
               <figcaption><span class="ja">ER 図</span><span class="en">ER diagram</span></figcaption>
             </figure>
             <figure>
-              <div class="shot"><img src="images/pane-gantt.png" width="380" height="580" loading="lazy" alt="Gantt chart of a release plan" /></div>
+              <div class="shot"><img class="ja" src="images/pane-gantt.ja.png" width="380" height="584" loading="lazy" alt="リリース計画のガントチャート" /><img class="en" src="images/pane-gantt.png" width="380" height="580" loading="lazy" alt="Gantt chart of a release plan" /></div>
               <figcaption><span class="ja">ガントチャート</span><span class="en">Gantt chart</span></figcaption>
             </figure>
             <figure>
-              <div class="shot"><img src="images/pane-class.png" width="380" height="739" loading="lazy" alt="Class diagram of Order and Item" /></div>
+              <div class="shot"><img class="ja" src="images/pane-class.ja.png" width="380" height="747" loading="lazy" alt="Order と Item のクラス図" /><img class="en" src="images/pane-class.png" width="380" height="743" loading="lazy" alt="Class diagram of Order and Item" /></div>
               <figcaption><span class="ja">クラス図</span><span class="en">Class diagram</span></figcaption>
             </figure>
             <figure>
-              <div class="shot"><img src="images/pane-state.png" width="380" height="702" loading="lazy" alt="State diagram of a document review" /></div>
+              <div class="shot"><img class="ja" src="images/pane-state.ja.png" width="380" height="709" loading="lazy" alt="書類の確認の状態遷移図" /><img class="en" src="images/pane-state.png" width="380" height="705" loading="lazy" alt="State diagram of a document review" /></div>
               <figcaption><span class="ja">状態遷移図</span><span class="en">State diagram</span></figcaption>
             </figure>
             <figure>
-              <div class="shot"><img src="images/pane-pie.png" width="380" height="567" loading="lazy" alt="Pie chart of sales by region" /></div>
+              <div class="shot"><img class="ja" src="images/pane-pie.ja.png" width="380" height="584" loading="lazy" alt="地域別の売上の円グラフ" /><img class="en" src="images/pane-pie.png" width="380" height="568" loading="lazy" alt="Pie chart of sales by region" /></div>
               <figcaption><span class="ja">円グラフ</span><span class="en">Pie chart</span></figcaption>
             </figure>
           </div>
@@ -793,7 +839,7 @@
         <div class="wrap">
           <h2><span class="ja">挿入形式</span><span class="en">Output formats</span></h2>
           <p class="sub">
-            <span class="ja">[Insert to Excel] の左のリスト、またはリボンの [Diagrams] → [Insert as] で選びます。迷ったら PNG で大丈夫です。</span>
+            <span class="ja">[Excel に挿入] の左のリスト、またはリボンの [ダイアグラム] → [形式を選んで挿入] で選びます。迷ったら PNG で大丈夫です。</span>
             <span class="en">Choose in the list next to Insert to Excel, or from Diagrams → Insert as on the ribbon. If unsure, PNG is fine.</span>
           </p>
           <div class="table-wrap">
@@ -822,12 +868,12 @@
                   <td>✓</td>
                 </tr>
                 <tr>
-                  <td>SVG (for shape conversion)<span class="badge"><span class="ja">試験的</span><span class="en">Beta</span></span></td>
+                  <td><span class="ja">SVG（図形に変換する用）</span><span class="en">SVG (for shape conversion)</span><span class="badge"><span class="ja">試験的</span><span class="en">Beta</span></span></td>
                   <td><span class="ja">Excel の [図形に変換] 用に整えた SVG。変換後は文字や色を Excel で直接編集できます。</span><span class="en">SVG tidied up for Excel's Convert to Shape. After converting, edit text and colors directly in Excel.</span></td>
                   <td>✓</td>
                 </tr>
                 <tr>
-                  <td>Shapes (editable)<span class="badge"><span class="ja">試験的</span><span class="en">Beta</span></span></td>
+                  <td><span class="ja">Excel の図形（編集可能）</span><span class="en">Shapes (editable)</span><span class="badge"><span class="ja">試験的</span><span class="en">Beta</span></span></td>
                   <td><span class="ja">フローチャートを Excel の図形とコネクタで挿入。図形を動かすと線もついてきます。フローチャート専用です。</span><span class="en">Inserts a flowchart as Excel shapes and connectors; lines follow when you move shapes. Flowcharts only.</span></td>
                   <td>—</td>
                 </tr>
@@ -852,11 +898,11 @@
 
           <div class="methods">
             <div class="method">
-              <span class="tag"><span class="ja">方法 1・かんたん</span><span class="en">Method 1 · Quick</span></span>
+              <span class="tag"><span class="ja">方法 1・ブラウザー版</span><span class="en">Method 1 · Web</span></span>
               <h3><span class="ja">マニフェストをアップロード</span><span class="en">Upload the manifest</span></h3>
               <p class="for">
-                <span class="ja">Excel for the web / Microsoft 365 版 Excel</span>
-                <span class="en">Excel for the web / Excel for Microsoft 365</span>
+                <span class="ja">Excel for the web（ブラウザー版）</span>
+                <span class="en">Excel for the web (in a browser)</span>
               </p>
               <ol class="steps">
                 <li>
@@ -870,28 +916,22 @@
                   </div>
                 </li>
                 <li>
-                  <span class="ja">Excel でブックを開き、<span class="path">[挿入] → [アドイン] → [個人用アドイン]</span> を開きます。</span>
-                  <span class="en">In Excel, open a workbook and go to <span class="path">Insert → Add-ins → My Add-ins</span>.</span>
-                  <ul>
-                    <li>
-                      <span class="ja">表示がない場合は <span class="path">[ホーム] → [アドイン] → [その他のアドイン]</span> から開きます。</span>
-                      <span class="en">If it's not there, use <span class="path">Home → Add-ins → More Add-ins</span>.</span>
-                    </li>
-                  </ul>
+                  <span class="ja">ブラウザーの Excel でブックを開き、<span class="path">[ホーム] → [アドイン] → [その他の設定]</span> を選びます。</span>
+                  <span class="en">In Excel in your browser, open a workbook and go to <span class="path">Home → Add-ins → More Settings</span>.</span>
                 </li>
                 <li>
-                  <span class="ja"><span class="path">[アドインをアップロード]</span>（または <span class="path">[マイ アドインのアップロード]</span>）を選び、ダウンロードした <code>manifest.xml</code> を指定します。</span>
+                  <span class="ja"><span class="path">[マイ アドインのアップロード]</span> を選び、ダウンロードした <code>manifest.xml</code> を指定します。</span>
                   <span class="en">Choose <span class="path">Upload My Add-in</span> and select the downloaded <code>manifest.xml</code>.</span>
                 </li>
               </ol>
               <p class="note">
-                <span class="ja">アップロードしたアドインは、そのアカウントやブラウザーの環境によっては後で一覧から消えることがあります。その場合は同じ手順で再度アップロードしてください。</span>
-                <span class="en">Depending on your account or browser, an uploaded add-in may disappear from the list later. If so, upload it again the same way.</span>
+                <span class="ja">登録はブラウザーに保存されます。閲覧データを消したときや別のブラウザーを使うときは、同じ手順でもう一度アップロードしてください。</span>
+                <span class="en">The registration is kept in your browser. If you clear its data or use another browser, upload the manifest again the same way.</span>
               </p>
             </div>
 
             <div class="method">
-              <span class="tag"><span class="ja">方法 2・常設</span><span class="en">Method 2 · Persistent</span></span>
+              <span class="tag"><span class="ja">方法 2・Windows 版</span><span class="en">Method 2 · Windows</span></span>
               <h3><span class="ja">共有フォルダーカタログ</span><span class="en">Shared folder catalog</span></h3>
               <p class="for">
                 <span class="ja">Windows 版 Excel（デスクトップ）</span>
@@ -907,7 +947,7 @@
                   <span class="en">Share the folder: right-click it in File Explorer → <span class="path">Properties → Sharing → Share</span>. Note the network path shown (e.g. <code>\\PCNAME\OfficeAddIns</code>).</span>
                 </li>
                 <li>
-                  <span class="ja">Excel で <span class="path">[ファイル] → [オプション] → [トラスト センター] → [トラスト センターの設定] → [信頼できるアドイン カタログ]</span> を開きます。</span>
+                  <span class="ja">Excel で <span class="path">[ファイル] → [オプション] → [トラスト センター] → [トラスト センターの設定] → [信頼されているアドイン カタログ]</span> を開きます。</span>
                   <span class="en">In Excel, open <span class="path">File → Options → Trust Center → Trust Center Settings → Trusted Add-in Catalogs</span>.</span>
                 </li>
                 <li>
@@ -915,17 +955,21 @@
                   <span class="en">Enter the share path in <span class="path">Catalog Url</span>, click <span class="path">Add catalog</span>, check <span class="path">Show in Menu</span>, click OK and restart Excel.</span>
                 </li>
                 <li>
-                  <span class="ja"><span class="path">[ホーム] → [アドイン] → [その他のアドイン] → [共有フォルダー]</span> から Text-to-SVG Diagrams for Excel を選んで <span class="path">[追加]</span>。</span>
-                  <span class="en">Go to <span class="path">Home → Add-ins → More Add-ins → Shared Folder</span>, select Text-to-SVG Diagrams for Excel and click <span class="path">Add</span>.</span>
+                  <span class="ja"><span class="path">[ホーム] → [アドイン] → [詳細設定] → [共有フォルダー]</span> から Text-to-SVG Diagrams for Excel を選んで <span class="path">[追加]</span>。</span>
+                  <span class="en">Go to <span class="path">Home → Add-ins → Advanced → Shared Folder</span>, select Text-to-SVG Diagrams for Excel and click <span class="path">Add</span>.</span>
                 </li>
               </ol>
+              <p class="note">
+                <span class="ja">共有フォルダーでの登録は、Microsoft が動作確認用としている方法で、組織での本番の配布には対応していません。更新でリボンが変わったときは、アドインを追加し直す必要があります。</span>
+                <span class="en">Microsoft intends shared folder catalogs for testing and does not support them for production deployment. When an update changes the ribbon, add the add-in again.</span>
+              </p>
             </div>
           </div>
 
           <div class="done">
             <h3><span class="ja">登録できたら</span><span class="en">Once it's registered</span></h3>
             <p>
-              <span class="ja">リボンに <span class="path">[Diagrams]</span> タブが追加されます。<span class="path">[Editor]</span> をクリックするとタスクペインが開きます。</span>
+              <span class="ja">リボンに <span class="path">[ダイアグラム]</span> タブが追加されます。<span class="path">[エディター]</span> をクリックするとタスクペインが開きます。</span>
               <span class="en">A <span class="path">Diagrams</span> tab is added to the ribbon. Click <span class="path">Editor</span> to open the task pane.</span>
             </p>
           </div>
@@ -942,7 +986,7 @@
           <div class="showcase">
           <ol class="usage">
             <li>
-              <span class="ja">図を挿入したいセルを選択し、<span class="path">[Diagrams] → [Editor]</span> でタスクペインを開きます。</span>
+              <span class="ja">図を挿入したいセルを選択し、<span class="path">[ダイアグラム] → [エディター]</span> でタスクペインを開きます。</span>
               <span class="en">Select the cell where the diagram should go and click <span class="path">Diagrams → Editor</span>.</span>
             </li>
             <li>
@@ -950,24 +994,37 @@
               <span class="en">Type Mermaid code in the editor; the preview appears below it.</span>
             </li>
             <li>
-              <span class="ja">ひな形から始めるときは、<span class="path">[Diagrams] → [Template]</span> で図の種類を選びます。タスクペインが開いてコードが入ります。</span>
+              <span class="ja">ひな形から始めるときは、<span class="path">[ダイアグラム] → [テンプレート]</span> で図の種類を選びます。タスクペインが開いてコードが入ります。</span>
               <span class="en">To start from a template, pick a diagram type in <span class="path">Diagrams → Template</span>; the task pane opens with the code.</span>
             </li>
             <li>
-              <span class="ja">表から作るときは、セル範囲を選択して <span class="path">[Diagrams] → [From cells]</span> で種類を選びます。コードが入力欄に入ります。</span>
+              <span class="ja">表から作るときは、セル範囲を選択して <span class="path">[ダイアグラム] → [セルから作成]</span> で種類を選びます。コードが入力欄に入ります。</span>
               <span class="en">To start from a table, select the cells and pick a diagram type in <span class="path">Diagrams → From cells</span>; the code goes into the editor.</span>
             </li>
             <li>
-              <span class="ja">形式（PNG / JPEG / SVG）を選んで <span class="path">[Insert to Excel]</span>。ファイルとして保存するときは右のダウンロードボタン。リボンの <span class="path">[Insert as]</span> / <span class="path">[Download]</span> からも形式を選んで実行できます。</span>
+              <span class="ja">文章から作るときは、<span class="path">[ダイアグラム] → [文章から作成]</span> を開き、手順ややり取りを書いて <span class="path">[作成]</span> を押します。</span>
+              <span class="en">To start from plain text, open <span class="path">Diagrams → From text</span>, describe the steps or exchanges and click <span class="path">Create</span>.</span>
+            </li>
+            <li>
+              <span class="ja">形式（PNG / JPEG / SVG）を選んで <span class="path">[Excel に挿入]</span>。ファイルとして保存するときは右のダウンロードボタン。リボンの <span class="path">[形式を選んで挿入]</span> / <span class="path">[ダウンロード]</span> からも形式を選んで実行できます。</span>
               <span class="en">Pick a format (PNG / JPEG / SVG) and click <span class="path">Insert to Excel</span>, or the download button next to it to save a file. <span class="path">Insert as</span> / <span class="path">Download</span> on the ribbon do the same with a format of your choice.</span>
             </li>
             <li>
-              <span class="ja">あとで直すときはシート上で図を選択するか、<span class="path">[Diagram]</span> から図を選ぶとコードが読み込まれ、編集して差し替えられます。</span>
+              <span class="ja">あとで直すときはシート上で図を選択するか、<span class="path">[編集する図]</span> から図を選ぶとコードが読み込まれ、編集して差し替えられます。</span>
               <span class="en">To change it later, select the diagram on the sheet or pick it in <span class="path">Diagram</span>; its code loads back in so you can edit and replace it.</span>
             </li>
           </ol>
           <figure class="shot">
             <img
+              class="ja"
+              src="images/hero.ja.png"
+              width="1280"
+              height="720"
+              loading="lazy"
+              alt="リボンの [ダイアグラム] タブを開いた Excel。シートのフローチャートを選択し、右のタスクペインに Mermaid のコード、プレビュー、出力の設定が表示されている"
+            />
+            <img
+              class="en"
               src="images/hero.png"
               width="1280"
               height="720"
@@ -988,23 +1045,27 @@
           </p>
           <details>
             <summary><span class="ja">インターネット接続は必要ですか？</span><span class="en">Do I need an internet connection?</span></summary>
-            <p><span class="ja">アドイン本体（HTML / JavaScript）をこのサイトから読み込むため、タスクペインを開くときは接続が必要です。入力したコードや図はどこにも送信されません。</span><span class="en">Yes, to load the add-in itself (HTML / JavaScript) from this site when the task pane opens. Your code and diagrams are never sent anywhere.</span></p>
+            <p><span class="ja">アドイン本体（HTML / JavaScript）をこのサイトから、Office の共通ライブラリ（office.js）を Microsoft のサーバーから読み込むため、タスクペインを開くときは接続が必要です。入力したコードや図はどこにも送信されません。</span><span class="en">Yes, to load the add-in itself (HTML / JavaScript) from this site and the Office library (office.js) from Microsoft when the task pane opens. Your code and diagrams are never sent anywhere.</span></p>
           </details>
           <details>
             <summary><span class="ja">SVG を選ぶとエラーになります。</span><span class="en">Inserting SVG fails.</span></summary>
             <p><span class="ja">お使いの Excel が SVG の挿入（ImageCoercion 1.2）に対応していません。PNG か JPEG を選んでください。</span><span class="en">Your Excel version doesn't support SVG insertion (ImageCoercion 1.2). Use PNG or JPEG instead.</span></p>
           </details>
           <details>
-            <summary><span class="ja">Shapes (editable) で「flowcharts only」と表示されます。</span><span class="en">Shapes (editable) says "flowcharts only".</span></summary>
+            <summary><span class="ja">「Excel の図形」形式で「フローチャートだけに対応しています」と表示されます。</span><span class="en">Shapes (editable) says "flowcharts only".</span></summary>
             <p><span class="ja">この形式はフローチャート（<code>graph</code> / <code>flowchart</code>）専用です。ほかの図は PNG などで挿入してください。</span><span class="en">That format supports flowcharts (<code>graph</code> / <code>flowchart</code>) only. Insert other diagrams as PNG or another image format.</span></p>
           </details>
           <details>
-            <summary><span class="ja">[Diagram] に図が出てきません。シート上で図を選んでもコードが読み込まれません。</span><span class="en">My diagram isn't listed in Diagram, or selecting it on the sheet doesn't load its code.</span></summary>
+            <summary><span class="ja">[編集する図] に図が出てきません。シート上で図を選んでもコードが読み込まれません。</span><span class="en">My diagram isn't listed in Diagram, or selecting it on the sheet doesn't load its code.</span></summary>
             <p><span class="ja">一覧に出る図、シート上で選んで読み込める図は、アクティブなシート上でこのアドインが挿入した図だけです。図のあるシートを開いてから、リストをもう一度開いてください。代替テキストのタイトル（Mermaid Diagram）を書き換えた図は対象外になります。</span><span class="en">Only diagrams this add-in inserted on the active sheet are listed and load when selected on the sheet. Switch to that sheet and open the list again. Diagrams whose alt text title (Mermaid Diagram) was changed are not included.</span></p>
           </details>
           <details>
             <summary><span class="ja">表からコードを作るには、どんな表にすればよいですか？</span><span class="en">How should my table look to generate code?</span></summary>
-            <p><span class="ja">フローチャートは「親 | 子 | ラベル」、ガントチャートは「タスク | 開始日 | 終了日または日数 | セクション」、円グラフは「項目 | 値」の順に列を並べます。Auto では 2 列目が日付ならガントチャート、数値なら円グラフになります。ガントチャートと円グラフでは 1 行目の見出しは自動で読み飛ばしますが、フローチャートでは見出しもノードになるので、データ行だけを選択してください。</span><span class="en">Use the columns parent | child | label for a flowchart, task | start | end or days | section for a Gantt chart, and label | value for a pie chart. Auto picks Gantt when the second column holds dates and pie when it holds numbers. A header row is skipped for Gantt and pie charts, but a flowchart turns it into nodes, so select the data rows only.</span></p>
+            <p><span class="ja">フローチャートは「親 | 子 | ラベル」、ガントチャートは「タスク | 開始日 | 終了日または日数 | セクション」、円グラフは「項目 | 値」の順に列を並べます。[自動] では 2 列目が日付ならガントチャート、数値なら円グラフになります。ガントチャートと円グラフでは 1 行目の見出しは自動で読み飛ばしますが、フローチャートでは見出しもノードになるので、データ行だけを選択してください。</span><span class="en">Use the columns parent | child | label for a flowchart, task | start | end or days | section for a Gantt chart, and label | value for a pie chart. Auto picks Gantt when the second column holds dates and pie when it holds numbers. A header row is skipped for Gantt and pie charts, but a flowchart turns it into nodes, so select the data rows only.</span></p>
+          </details>
+          <details>
+            <summary><span class="ja">[文章から作成] で AI を使うには何が必要ですか？</span><span class="en">What do I need to use AI in From text?</span></summary>
+            <p><span class="ja">ブラウザーで WebGPU が使える環境（Windows 版 Excel、Edge / Chrome の Excel for the web など）が必要です。使える環境では [AI で作る] が表示され、初回に約330MB を一度だけダウンロードします。使えない環境では、矢印（A -&gt; B）・箇条書き・手順・メッセージを決まったルールでフローチャートかシーケンス図にします（ガントチャートは作れません）。</span><span class="en">An environment with WebGPU, such as Excel on Windows, or Excel for the web in Edge or Chrome. There, Use AI is shown, and about 330 MB is downloaded once the first time. Elsewhere, fixed rules turn arrows (A -&gt; B), lists, steps and messages into a flowchart or sequence diagram (no Gantt charts).</span></p>
           </details>
           <details>
             <summary><span class="ja">旧名「Mermaid for Excel」から移行するには？</span><span class="en">How do I move from "Mermaid for Excel"?</span></summary>
@@ -1034,12 +1095,12 @@
               <span class="en">Cell values read to generate code from a table are used only to build the code inside the task pane.</span>
             </li>
             <li>
-              <span class="ja">「From text」の AI はタスクペインの中で動き、入力した文章を送信しません。</span>
+              <span class="ja">「文章から作成」の AI はタスクペインの中で動き、入力した文章を送信しません。</span>
               <span class="en">The AI in From text runs inside the task pane; the text you write is never sent.</span>
             </li>
             <li>
-              <span class="ja">通信は、アドイン本体（HTML / JavaScript）と、初めて AI を使うときの AI のモデル（約300MB、確認のうえ）をこのサイトから読み込むときだけで、ユーザーのデータは含みません。</span>
-              <span class="en">The only network traffic is loading the add-in itself (HTML / JavaScript) and, the first time you use AI and after asking, its model (about 300 MB) from this site. It contains none of your data.</span>
+              <span class="ja">このアドインの通信は、アドイン本体（HTML / JavaScript）と、初めて AI を使うときの AI のモデルなど（約330MB、確認のうえ）をこのサイトから、Office の共通ライブラリ（office.js）を Microsoft のサーバーから読み込むためのものです。入力した内容は送信しません。office.js には Microsoft のプライバシー ポリシーが適用されます。</span>
+              <span class="en">The add-in uses the network to load itself (HTML / JavaScript) and, the first time you use AI and after asking, the AI model and its runtime (about 330 MB) from this site, and the Office library (office.js) from Microsoft. It does not send what you enter. Microsoft's privacy policy applies to office.js.</span>
             </li>
             <li>
               <span class="ja">Cookie やトラッキング技術は使いません。ブラウザーに保存するのは、AI のモデルと、AI を使うかどうかの選択だけです。</span>

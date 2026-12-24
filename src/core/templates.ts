@@ -1,6 +1,9 @@
+import type { MessageId } from "./messages";
+
 export type Template = {
   id: string;
-  label: string;
+  /** The diagram type's name. */
+  label: MessageId;
   code: string;
 };
 
@@ -8,7 +11,7 @@ export type Template = {
 export const TEMPLATES: readonly Template[] = [
   {
     id: "flowchart",
-    label: "Flowchart",
+    label: "typeFlowchart",
     code: `graph TD
     A[Start] --> B{Condition}
     B -->|Yes| C[Process A]
@@ -18,7 +21,7 @@ export const TEMPLATES: readonly Template[] = [
   },
   {
     id: "sequence",
-    label: "Sequence",
+    label: "typeSequence",
     code: `sequenceDiagram
     participant User
     participant System
@@ -27,7 +30,7 @@ export const TEMPLATES: readonly Template[] = [
   },
   {
     id: "class",
-    label: "Class",
+    label: "typeClass",
     code: `classDiagram
     class Animal {
         +String name
@@ -40,7 +43,7 @@ export const TEMPLATES: readonly Template[] = [
   },
   {
     id: "state",
-    label: "State",
+    label: "typeState",
     code: `stateDiagram-v2
     [*] --> Draft
     Draft --> Review : submit
@@ -50,7 +53,7 @@ export const TEMPLATES: readonly Template[] = [
   },
   {
     id: "er",
-    label: "Entity relationship",
+    label: "typeEr",
     code: `erDiagram
     CUSTOMER ||--o{ ORDER : places
     ORDER ||--|{ ORDER_ITEM : contains
@@ -65,7 +68,7 @@ export const TEMPLATES: readonly Template[] = [
   },
   {
     id: "gantt",
-    label: "Gantt",
+    label: "typeGantt",
     code: `gantt
     dateFormat YYYY-MM-DD
     section Plan
@@ -76,7 +79,7 @@ export const TEMPLATES: readonly Template[] = [
   },
   {
     id: "pie",
-    label: "Pie",
+    label: "typePie",
     code: `pie
     "A" : 40
     "B" : 35
@@ -84,7 +87,7 @@ export const TEMPLATES: readonly Template[] = [
   },
   {
     id: "mindmap",
-    label: "Mindmap",
+    label: "typeMindmap",
     code: `mindmap
   root((Topic))
     Idea A
@@ -94,7 +97,7 @@ export const TEMPLATES: readonly Template[] = [
   },
   {
     id: "timeline",
-    label: "Timeline",
+    label: "typeTimeline",
     code: `timeline
     2024 : Planning
     2025 : Development

@@ -1650,15 +1650,18 @@ describe("Japanese", () => {
     expect(insertBtn().textContent).toBe("Excel に挿入");
     expect(downloadBtn().title).toBe("ダウンロード");
     expect(diagramSelect().getAttribute("aria-label")).toBe("アクティブ シートの Mermaid の図を選択");
-    expect(optionLabels()).toEqual([["", "(図を選択していません)"]]);
+    expect(optionLabels()).toEqual([["", "(新しい図)"]]);
     expect(formatSelect().selectedOptions[0].textContent).toBe("PNG");
-    expect(Array.from(formatSelect().options, (o) => o.textContent)).toContain("図形 (編集可能)");
+    expect(Array.from(formatSelect().options, (o) => o.textContent)).toContain("Excel の図形（編集可能）");
+    expect(Array.from(document.querySelectorAll("#from-text-kind option"), (o) => o.textContent)).toEqual([
+      "自動", "フローチャート", "シーケンス図", "ガントチャート",
+    ]);
   });
 
   it("shows the hint and errors in Japanese", async () => {
     type("");
     await vi.advanceTimersByTimeAsync(250);
-    expect(preview().textContent).toBe("Mermaid のコードを入力するか、リボンの [図] > [テンプレート] から始めてください");
+    expect(preview().textContent).toBe("Mermaid のコードを入力するか、リボンの [ダイアグラム] > [テンプレート] から始めてください");
 
     m.renderMermaid.mockRejectedValueOnce(new Error("Parse error"));
     type("x");

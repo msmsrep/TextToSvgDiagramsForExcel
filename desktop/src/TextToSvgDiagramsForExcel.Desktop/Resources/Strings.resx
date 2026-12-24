@@ -117,6 +117,18 @@
   <data name="TableAuto" xml:space="preserve">
     <value>Auto</value>
   </data>
+  <data name="Kind_Flowchart" xml:space="preserve">
+    <value>Flowchart</value>
+  </data>
+  <data name="Kind_Sequence" xml:space="preserve">
+    <value>Sequence</value>
+  </data>
+  <data name="Kind_Gantt" xml:space="preserve">
+    <value>Gantt</value>
+  </data>
+  <data name="Kind_Pie" xml:space="preserve">
+    <value>Pie</value>
+  </data>
   <data name="GoToLine" xml:space="preserve">
     <value>Go to line {0}</value>
   </data>

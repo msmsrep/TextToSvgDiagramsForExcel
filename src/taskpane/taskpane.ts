@@ -697,7 +697,7 @@ Office.onReady(() => {
 
       savedCode = mermaidCode;
       // Known without asking Excel, in case listing fails.
-      const name = diagramItems.find((item) => item.id === replaceId)?.name ?? t("labelDiagram");
+      const name = diagramItems.find((item) => item.id === replaceId)?.name ?? t("insertedDiagram");
       updateDiagramOptions(
         [
           ...diagramItems.filter((item) => item.id !== replaceId),
