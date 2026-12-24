@@ -103,7 +103,19 @@ graph LR
 
 ### 3.2 表示言語
 
-`Office.context.displayLanguage`（Office の表示言語）が `ja` で始まるときは日本語、それ以外は英語で表示する。`taskpane.html` には英語を書き、`data-i18n`（文字）・`data-i18n-label`（`aria-label`）・`data-i18n-title`（ツールチップ）のメッセージ ID で起動時に置き換える。メッセージは `core/messages.ts` にあり、本書の英語の文言はその英語版である。mermaid のエラーメッセージ、テンプレート名、図の種類の名前（`Flowchart` など）は英語のまま。
+`Office.context.displayLanguage`（Office の表示言語）が `ja` で始まるときは日本語、それ以外は英語で表示する。`taskpane.html` には英語を書き、`data-i18n`（文字）・`data-i18n-label`（`aria-label`）・`data-i18n-title`（ツールチップ）のメッセージ ID で起動時に置き換える。メッセージは `core/messages.ts` にあり、本書の英語の文言はその英語版である。mermaid のエラーメッセージは英語のまま。図の種類の名前（テンプレート名を含む）は日本語にする。
+
+日本語では、機能の名前（リボンのタブ）を「ダイアグラム」、描いたもの 1 つ 1 つを「図」、Excel の図形になる形式だけを「図形」と呼ぶ。タブを「図」としないのは、Excel 自身の「図」（画像）と紛れるため。主な対応は次のとおり。
+
+| 英語 | 日本語 |
+|---|---|
+| Diagrams / Editor / New / Output | ダイアグラム / エディター / 新規作成 / 出力 |
+| Template / From cells / From text | テンプレート / セルから作成 / 文章から作成 |
+| Insert as / Download | 形式を選んで挿入 / ダウンロード |
+| Diagram / (No diagram selected) | 編集する図 / (新しい図) |
+| Keep current size / Insert to Excel | 現在のサイズを維持 / Excel に挿入 |
+| SVG (for shape conversion) / Shapes (editable) | SVG（図形に変換する用） / Excel の図形（編集可能） |
+| Replace / Keep（読み込みの確認） | 読み込む / キャンセル |
 
 ---
 

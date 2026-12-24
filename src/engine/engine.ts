@@ -174,7 +174,7 @@ export function createEngine(preview: HTMLElement): Engine {
     },
 
     async templates() {
-      return TEMPLATES.map(({ id, label, code }) => ({ id, name: label, code }));
+      return TEMPLATES.map(({ id, label, code }) => ({ id, name: t(label), code }));
     },
   };
 
@@ -198,7 +198,7 @@ export function createEngine(preview: HTMLElement): Engine {
 }
 
 // Where the desktop app's menu offers templates, for the preview hint.
-const MENU_NAMES: Record<Locale, string> = { en: "New > Template", ja: "[新規] > [テンプレート]" };
+const MENU_NAMES: Record<Locale, string> = { en: "New > Template", ja: "[新規作成] > [テンプレート]" };
 const menuName = () => MENU_NAMES[getLocale()];
 
 /** Connects the engine to WebView2; requests are handled one at a time, in order. */

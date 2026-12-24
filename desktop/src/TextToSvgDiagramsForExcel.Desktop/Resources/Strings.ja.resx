@@ -28,22 +28,22 @@
     <value>終了(_X)</value>
   </data>
   <data name="Menu_New" xml:space="preserve">
-    <value>新規(_N)</value>
+    <value>新規作成(_N)</value>
   </data>
   <data name="Menu_Template" xml:space="preserve">
     <value>テンプレート(_T)</value>
   </data>
   <data name="Menu_FromCells" xml:space="preserve">
-    <value>セルから(_C)</value>
+    <value>セルから作成(_C)</value>
   </data>
   <data name="Menu_Output" xml:space="preserve">
     <value>出力(_O)</value>
   </data>
   <data name="Menu_InsertAs" xml:space="preserve">
-    <value>形式を指定して挿入(_I)</value>
+    <value>形式を選んで挿入(_I)</value>
   </data>
   <data name="Menu_SaveAs" xml:space="preserve">
-    <value>形式を指定して保存(_S)</value>
+    <value>形式を選んで保存(_S)</value>
   </data>
   <data name="Menu_Copy" xml:space="preserve">
     <value>画像をコピー(_C)</value>
@@ -70,7 +70,7 @@
     <value>言語はアプリを再起動すると切り替わります。</value>
   </data>
   <data name="Label_Diagram" xml:space="preserve">
-    <value>図</value>
+    <value>編集する図</value>
   </data>
   <data name="Label_Size" xml:space="preserve">
     <value>サイズ</value>
@@ -79,7 +79,7 @@
     <value>形式</value>
   </data>
   <data name="NoDiagramSelected" xml:space="preserve">
-    <value>(図を選択していません)</value>
+    <value>(新しい図)</value>
   </data>
   <data name="Tooltip_Refresh" xml:space="preserve">
     <value>シートの図を読み込み直す</value>
@@ -97,25 +97,37 @@
     <value>Excel に挿入</value>
   </data>
   <data name="Button_Replace" xml:space="preserve">
-    <value>置き換える</value>
+    <value>読み込む</value>
   </data>
   <data name="Button_Keep" xml:space="preserve">
-    <value>残す</value>
+    <value>キャンセル</value>
   </data>
   <data name="KeepCurrentSize" xml:space="preserve">
-    <value>今の大きさを保つ</value>
+    <value>現在のサイズを維持</value>
   </data>
   <data name="SizeWidth" xml:space="preserve">
     <value>幅 (pt)</value>
   </data>
   <data name="FormatSvgOffice" xml:space="preserve">
-    <value>SVG (図形変換用)</value>
+    <value>SVG（図形に変換する用）</value>
   </data>
   <data name="FormatShapes" xml:space="preserve">
-    <value>図形 (編集可能)</value>
+    <value>Excel の図形（編集可能）</value>
   </data>
   <data name="TableAuto" xml:space="preserve">
     <value>自動</value>
+  </data>
+  <data name="Kind_Flowchart" xml:space="preserve">
+    <value>フローチャート</value>
+  </data>
+  <data name="Kind_Sequence" xml:space="preserve">
+    <value>シーケンス図</value>
+  </data>
+  <data name="Kind_Gantt" xml:space="preserve">
+    <value>ガントチャート</value>
+  </data>
+  <data name="Kind_Pie" xml:space="preserve">
+    <value>円グラフ</value>
   </data>
   <data name="GoToLine" xml:space="preserve">
     <value>{0} 行目へ移動</value>
@@ -172,7 +184,7 @@
     <value>この Excel では SVG を挿入できません。PNG か JPEG を使ってください。</value>
   </data>
   <data name="ShapesCannotBeSaved" xml:space="preserve">
-    <value>図形はファイルに保存できません。</value>
+    <value>「Excel の図形」形式はファイルに保存できません。</value>
   </data>
   <data name="SelectCellRange" xml:space="preserve">
     <value>シートでセル範囲を選択してください。</value>
@@ -218,7 +230,7 @@ https://go.microsoft.com/fwlink/p/?LinkId=2124703 からインストールし、
     <value>予期しないエラーが発生しました: {0}</value>
   </data>
   <data name="Menu_FromText" xml:space="preserve">
-    <value>文章から(_X)...</value>
+    <value>文章から作成(_X)...</value>
   </data>
   <data name="FromText_Title" xml:space="preserve">
     <value>文章から図を作成</value>

@@ -34,7 +34,7 @@ describe("ribbon commands", () => {
   });
 
   it("list every template in the Template menu, in order", () => {
-    expect(menuLabels("TemplateMenu")).toEqual(TEMPLATES.map((t) => t.label));
+    expect(menuLabels("TemplateMenu")).toEqual(TEMPLATES.map((t) => MESSAGES.en[t.label]));
   });
 
   it("offer the same formats as the task pane's format select", () => {
@@ -49,12 +49,12 @@ describe("ribbon commands", () => {
     );
   });
 
-  it("have Japanese text, except for diagram type and file format names", () => {
+  it("have Japanese text, except for file format names", () => {
     const ids = Array.from(MANIFEST.matchAll(/<bt:String id="([^"]+)"/g), ([, id]) => id);
     const translated = new Set(
       Array.from(MANIFEST.matchAll(/<bt:String id="([^"]+)" DefaultValue="[^"]*">\s*<bt:Override Locale="ja-JP"/g), ([, id]) => id),
     );
-    const english = /^(Template\.\w+|Cells\.(flowchart|gantt|pie)|(Insert|Download)\.(png|jpeg|svg))\.Label$/;
+    const english = /^(Insert|Download)\.(png|jpeg|svg)\.Label$/;
     expect(ids.filter((id) => !translated.has(id) && !english.test(id))).toEqual([]);
     expect(ids.filter((id) => translated.has(id) && english.test(id))).toEqual([]);
   });
@@ -69,6 +69,12 @@ describe("ribbon commands", () => {
     expect(ja.get("Insert.svgOffice.Label")).toBe(MESSAGES.ja.formatSvgOffice);
     expect(ja.get("Insert.shapes.Label")).toBe(MESSAGES.ja.formatShapes);
     expect(ja.get("Download.svgOffice.Label")).toBe(MESSAGES.ja.formatSvgOffice);
+    for (const { id, label } of TEMPLATES) {
+      expect(ja.get(`Template.${id}.Label`)).toBe(MESSAGES.ja[label]);
+    }
+    expect(ja.get("Cells.flowchart.Label")).toBe(MESSAGES.ja.typeFlowchart);
+    expect(ja.get("Cells.gantt.Label")).toBe(MESSAGES.ja.typeGantt);
+    expect(ja.get("Cells.pie.Label")).toBe(MESSAGES.ja.typePie);
     // The preview hint points at the Template menu on the Diagrams tab.
     expect(MESSAGES.ja.ribbonTemplateMenu).toBe(`リボンの [${ja.get("Tab.Label")}] > [${ja.get("Template.Label")}]`);
   });

@@ -26,7 +26,7 @@ vi.mock("../src/core/flowchartModel", async (importOriginal) => ({
 }));
 
 import { connect, createEngine, type Engine, type EngineResponse, type WebViewHost } from "../src/engine/engine";
-import { setLocale } from "../src/core/messages";
+import { setLocale, t } from "../src/core/messages";
 import { TEMPLATES } from "../src/core/templates";
 
 const SVG = '<svg xmlns="http://www.w3.org/2000/svg" id="mermaid-graph" viewBox="0 0 120 40"><text>A</text></svg>';
@@ -60,7 +60,7 @@ describe("init", () => {
   it("initializes mermaid and shows the hint in the chosen language", async () => {
     expect(await call("init", { locale: "ja" })).toMatchObject({ result: null });
     expect(m.initMermaid).toHaveBeenCalled();
-    expect(preview.textContent).toBe("Mermaid のコードを入力するか、[新規] > [テンプレート] から始めてください");
+    expect(preview.textContent).toBe("Mermaid のコードを入力するか、[新規作成] > [テンプレート] から始めてください");
   });
 
   it("falls back to English for other locales", async () => {
@@ -269,7 +269,13 @@ describe("parse", () => {
 
 describe("templates", () => {
   it("lists the templates", async () => {
-    expect((await call("templates")).result).toEqual(TEMPLATES.map((t) => ({ id: t.id, name: t.label, code: t.code })));
+    expect((await call("templates")).result).toEqual(TEMPLATES.map(({ id, label, code }) => ({ id, name: t(label), code })));
+  });
+
+  it("names them in Japanese", async () => {
+    setLocale("ja");
+    const templates = (await call("templates")).result as { name: string }[];
+    expect(templates[0].name).toBe("フローチャート");
   });
 });
 

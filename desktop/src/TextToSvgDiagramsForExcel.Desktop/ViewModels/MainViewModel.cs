@@ -79,22 +79,22 @@ public sealed class MainViewModel : ObservableObject
         TableKinds =
         [
             new("auto", Strings.Get("TableAuto")),
-            new("flowchart", "Flowchart"),
-            new("gantt", "Gantt"),
-            new("pie", "Pie"),
+            new("flowchart", Strings.Get("Kind_Flowchart")),
+            new("gantt", Strings.Get("Kind_Gantt")),
+            new("pie", Strings.Get("Kind_Pie")),
         ];
         TextKinds =
         [
             new("auto", Strings.Get("TableAuto")),
-            new("flowchart", "Flowchart"),
-            new("sequence", "Sequence"),
+            new("flowchart", Strings.Get("Kind_Flowchart")),
+            new("sequence", Strings.Get("Kind_Sequence")),
         ];
         AiTextKinds =
         [
             new("auto", Strings.Get("TableAuto")),
-            new("flowchart", "Flowchart"),
-            new("sequence", "Sequence"),
-            new("gantt", "Gantt"),
+            new("flowchart", Strings.Get("Kind_Flowchart")),
+            new("sequence", Strings.Get("Kind_Sequence")),
+            new("gantt", Strings.Get("Kind_Gantt")),
         ];
         DiagramOptions = [NoDiagram];
 
