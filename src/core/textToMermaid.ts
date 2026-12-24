@@ -10,11 +10,14 @@ type Message = { from: string; to: string; text: string; reply: boolean };
 
 // "->", "-->", "->>", "=>", "→", "⇒" and the like.
 const ARROW = /\s*(?:-+>>?|=+>|[→⇒➡⟶➔])\s*/;
-// "-", "*", "・", "1.", "1)", "①", "(1)" at the start of a line.
-const BULLET = /^(?:[-*+・•●○◆■□]|\d+[.)．、]|[①-⑳]|[(（]\d+[)）])\s*/;
+// "-", "*", "・", "1.", "1.2.", "1)", "①", "(1)" at the start of a line, but
+// not the start of a number ("1.5", "-5") or an arrow ("->").
+const BULLET = /^(?:[*・•●○◆■□]|[-+](?![-\d>])|\d+(?:[.．]\d+)*(?:[.．](?!\d)|[)、])|[①-⑳]|[(（]\d+[)）])\s*/;
 // Words that only join steps: "まず", "次に", "then", ...
+// English ones need a separator, so "Nextcloud" stays whole, and "first" and
+// "next" a comma, as they also begin names ("First name").
 const CONNECTIVE =
-  /^(?:まず(?:は)?|最初に|はじめに|初めに|次に|その後|そのあと|それから|そして|続いて|最後に|最終的に|終わりに|first(?:ly)?|then|next|after that|and then|finally|lastly)(?:\s*[、,，]\s*|\s+|(?=\S))/i;
+  /^(?:(?:まず(?:は)?|最初に|はじめに|初めに|次に|その後|そのあと|それから|そして|続いて|最後に|最終的に|終わりに)(?:\s*[、,，]\s*|\s+|(?=\S))|(?:firstly|then|after that|and then|finally|lastly)(?:\s*[、,，]\s*|\s+)|(?:first|next)\s*[、,，]\s*)/i;
 // "顧客が店員に注文する", "店員から顧客へ商品を渡す".
 const JA_MESSAGE = /^(.+?)(?:から|が)(.+?)(?:へ|に)[、,]?\s*(.+)$/;
 const REPLY = /返|応答|回答|reply|respond|return/i;
@@ -168,6 +171,9 @@ function arrowFlowchart(lines: Line[]): string {
       }
     }
     const names = parts.map(clean).filter(Boolean);
+    if (names.length === 0) {
+      continue;
+    }
     if (names.length === 1) {
       out.push(`    ${nodes.shared(names[0])}`);
       continue;
@@ -178,6 +184,9 @@ function arrowFlowchart(lines: Line[]): string {
       chain += ` ${arrow} ${nodes.shared(name)}`;
     }
     out.push(`    ${chain}`);
+  }
+  if (out.length === 1) {
+    throw new Error(t("textEmpty"));
   }
   return out.join("\n");
 }

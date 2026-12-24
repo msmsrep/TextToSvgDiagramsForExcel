@@ -128,6 +128,16 @@ describe("tableToMermaid", () => {
       expect(gen([["a:b\nc", OCT1, 1]])).toMatch(/ {4}a：b c : 2026-10-01, 1d$/);
     });
 
+    it("keeps task names from being read as mermaid keywords", () => {
+      const code = gen([["title x", OCT1, 1], ["Section 2", OCT1, 1], ["%% a", OCT1, 1], ["Titles", OCT1, 1]]);
+      expect(code.split("\n").slice(3)).toEqual([
+        "    \u200Btitle x : 2026-10-01, 1d",
+        "    \u200BSection 2 : 2026-10-01, 1d",
+        "    \u200B%% a : 2026-10-01, 1d",
+        "    Titles : 2026-10-01, 1d",
+      ]);
+    });
+
     it("reports rows with a missing task name, start or end using the sheet row number", () => {
       expect(() => gen([["A", OCT1, 1], ["", OCT1, 1]], "gantt", 5)).toThrow("Row 6: the task name is empty.");
       expect(() => gen([["A", OCT1, 1], ["B", "soon", 1]], "gantt", 5)).toThrow("Row 6: the start must be a date.");
@@ -145,6 +155,18 @@ describe("tableToMermaid", () => {
       expect(gen([["Item", "Value"], ["Dogs", 30], ["Cats", 12.5]])).toBe(
         ['pie', '    "Dogs" : 30', '    "Cats" : 12.5'].join("\n"),
       );
+    });
+
+    it("adds up rows with the same label", () => {
+      expect(gen([["A", 0.1], ["B", 2], ["A", 0.2]])).toBe('pie\n    "A" : 0.3\n    "B" : 2');
+    });
+
+    it.each(["h:mm", "[h]:mm", "[mm]:ss", "mm:ss.0", "[$-409]h:mm AM/PM"])("takes %s for a number, not a date", (format) => {
+      expect(gen([["A", { serial: 0.5, format }]])).toBe('pie\n    "A" : 0.5');
+    });
+
+    it.each(["yyyy/m/d h:mm", "mmm", "d"])("takes %s for a date", (format) => {
+      expect(gen([["A", { serial: 46296, format }, 1]])).toMatch(/^gantt/);
     });
 
     it("uses the raw value rather than the displayed text", () => {

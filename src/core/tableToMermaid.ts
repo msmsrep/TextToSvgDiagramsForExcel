@@ -84,10 +84,19 @@ function toCell(value: unknown, text: string, format: string, date1904: boolean)
   return iso ? { kind: "date", text: iso } : { kind: "text", text: str };
 }
 
-/** True for number formats that show a date, such as "yyyy/m/d" or "m月d日". */
+/**
+ * True for number formats that show a date, such as "yyyy/m/d" or "m月d日",
+ * but not only a time ("h:mm", "[h]:mm", "mm:ss"), where "m" is minutes.
+ */
 function isDateFormat(format: string): boolean {
-  // Ignore quoted text, escaped characters and [Red] / [$-ja-JP] sections.
-  return /[ymd]/i.test(format.replace(/"[^"]*"|\\.|\[[^\]]*\]/g, ""));
+  const unquoted = format.replace(/"[^"]*"|\\./g, "");
+  // Ignore [Red] / [$-ja-JP] sections.
+  const codes = unquoted.replace(/\[[^\]]*\]/g, "");
+  if (/[yd]/i.test(codes)) {
+    return true;
+  }
+  const time = /[hs]/i.test(codes) || /\[(?:h+|m+|s+)\]/i.test(unquoted);
+  return !time && /m/i.test(codes);
 }
 
 /** Converts a serial date in Excel's 1900 (or 1904) date system to YYYY-MM-DD. */
@@ -179,6 +188,17 @@ function flowchartText(text: string): string {
   return text.replace(/"/g, "#quot;").replace(/\r?\n/g, "<br>");
 }
 
+// Task names that mermaid would read as a statement, a date or a comment.
+const GANTT_KEYWORD =
+  /^(?:(?:gantt|dateFormat|inclusiveEndDates|topAxis|axisFormat|tickInterval|includes|excludes|todayMarker|weekday|weekend|title|accTitle|accDescr|accDescription|section|click|href|call|\d{4}-\d{2}-\d{2})\b|[%}])/i;
+
+/** The task name on one line; a zero-width space in front keeps it from being read as a keyword. */
+function ganttTask(text: string): string {
+  // A colon would end the task name, so use the full-width one.
+  const name = oneLine(text).replace(/:/g, "：");
+  return GANTT_KEYWORD.test(name) ? `\u200B${name}` : name;
+}
+
 function gantt(rows: Row[]): string {
   const lines = ["gantt", "    dateFormat YYYY-MM-DD", "    inclusiveEndDates"];
   let section = "";
@@ -202,21 +222,24 @@ function gantt(rows: Row[]): string {
       section = sec.text;
       lines.push(`    section ${oneLine(section)}`);
     }
-    // A colon would end the task name, so use the full-width one.
-    lines.push(`    ${oneLine(task.text).replace(/:/g, "：")} : ${start.text}, ${finish}`);
+    lines.push(`    ${ganttTask(task.text)} : ${start.text}, ${finish}`);
   }
   return lines.join("\n");
 }
 
 function pie(rows: Row[]): string {
-  const lines = ["pie"];
+  // mermaid keeps only the first of slices with the same label, so add them up.
+  const totals = new Map<string, number>();
   for (const row of dataRows(rows, "number")) {
     const [label, value] = [0, 1].map((i) => cell(row, i));
     if (value.kind !== "number") {
       throw new Error(t("tableValueNotNumber", { row: row.number }));
     }
     // Pie labels cannot contain double quotes.
-    lines.push(`    "${oneLine(label.text).replace(/"/g, "'")}" : ${value.value}`);
+    const name = oneLine(label.text).replace(/"/g, "'");
+    const total = totals.get(name);
+    // 15 digits, as Excel shows, hides binary fractions (0.1 + 0.2).
+    totals.set(name, total === undefined ? value.value : Number((total + value.value).toPrecision(15)));
   }
-  return lines.join("\n");
+  return ["pie", ...Array.from(totals, ([name, value]) => `    "${name}" : ${value}`)].join("\n");
 }

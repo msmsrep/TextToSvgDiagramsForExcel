@@ -482,6 +482,20 @@ describe("sheet diagram dropdown", () => {
     expect(errorText()).toBe("");
   });
 
+  it("keeps the current diagram when loading the list fails", async () => {
+    selectDiagram("id-1");
+    await flush();
+    m.listDiagrams.mockRejectedValue(new Error("Excel busy"));
+
+    diagramSelect().dispatchEvent(new Event("focus"));
+    await flush();
+    expect(diagramSelect().value).toBe("id-1");
+
+    activateSheet();
+    await flush();
+    expect(optionLabels()).toEqual([["", "(No diagram selected)"]]);
+  });
+
   it("reloads the list without a selection when another sheet is activated", async () => {
     selectDiagram("id-1");
     await flush();
@@ -1134,6 +1148,19 @@ describe("insert", () => {
     await click(insertBtn());
 
     expect(diagramSelect().value).toBe("new-id");
+  });
+
+  it("replaces the inserted shape next even when the list cannot be reloaded", async () => {
+    selectDiagram("id-1");
+    await flush();
+    m.listDiagrams.mockRejectedValue(new Error("Excel busy"));
+    await click(insertBtn());
+    const inserted = diagramSelect().value;
+    expect(inserted).not.toBe("");
+    expect(inserted).not.toBe("id-1");
+
+    await click(insertBtn());
+    expect(m.insertImageShape).toHaveBeenLastCalledWith(RASTER, "graph TD\nX-->Y", inserted);
   });
 
   it("inserts the serialized SVG when SVG is selected and supported", async () => {

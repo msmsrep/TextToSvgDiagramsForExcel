@@ -246,13 +246,15 @@ export function extractFlowchart(svgEl: SVGSVGElement, data: FlowchartData): Sha
   const loops = new Set<string>();
   for (const edge of data.edges) {
     if (edge.pattern === "invisible") continue;
-    // Mermaid draws a self-loop as paths "<id>-cyclic-special-1", "-mid" and
-    // "-2" through two helper nodes, and only one loop per node.
+    // Mermaid draws only one self-loop per node: as a path of its own, or
+    // before 11.17 as paths "<id>-cyclic-special-1", "-mid" and "-2" through
+    // two helper nodes.
     const selfLoop = edge.start === edge.end;
     if (selfLoop && loops.has(edge.start)) continue;
-    const firstId = selfLoop ? `${edge.start}-cyclic-special-1` : edge.id;
+    const split = selfLoop && !paths.has(edge.id);
+    const firstId = split ? `${edge.start}-cyclic-special-1` : edge.id;
     const first = pointsOf(firstId);
-    const last = selfLoop ? pointsOf(`${edge.start}-cyclic-special-2`) : first;
+    const last = split ? pointsOf(`${edge.start}-cyclic-special-2`) : first;
     if (!first || !last) continue;
     if (selfLoop) loops.add(edge.start);
     const path = paths.get(firstId)!;

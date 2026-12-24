@@ -28,7 +28,9 @@ public sealed class ExcelException(string message, Exception? inner = null) : Ex
 /// <summary>
 /// Excel operations on the target window (the active Excel's window) and its
 /// workbook, as the add-in's excelShapes.ts / excelTable.ts. Shape IDs are
-/// strings, as in the add-in. Calls are made on the UI thread.
+/// strings, as in the add-in, and name their sheet: Excel numbers shapes per
+/// sheet, so the number alone could mean another sheet's shape. Calls are made
+/// on the UI thread.
 /// </summary>
 public interface IExcelGateway : IDisposable
 {

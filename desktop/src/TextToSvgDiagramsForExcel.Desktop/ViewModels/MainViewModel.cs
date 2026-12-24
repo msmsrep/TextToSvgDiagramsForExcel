@@ -638,12 +638,13 @@ public sealed class MainViewModel : ObservableObject
         if (changed)
         {
             HideConfirm();
-            UpdateDiagramOptions(TryList(), "");
+            UpdateDiagramOptions(TryList() ?? [], "");
         }
         return changed;
     }
 
-    private IReadOnlyList<DiagramItem> TryList()
+    /// <summary>The sheet's diagrams, or null when a connected Excel does not answer (such as while a cell is edited).</summary>
+    private IReadOnlyList<DiagramItem>? TryList()
     {
         if (_excel.Status.State != ExcelState.Connected)
         {
@@ -656,7 +657,7 @@ public sealed class MainViewModel : ObservableObject
         catch (ExcelException)
         {
             // Ignore load failures so rendering and inserting remain available.
-            return [];
+            return _excel.Status.State == ExcelState.Connected ? null : [];
         }
         finally
         {
@@ -668,7 +669,15 @@ public sealed class MainViewModel : ObservableObject
     public void RefreshDiagrams(string? selectedId = null)
     {
         bool changed = EnsureTarget();
-        UpdateDiagramOptions(TryList(), changed ? "" : selectedId ?? CurrentDiagramId);
+        string id = changed ? "" : selectedId ?? CurrentDiagramId;
+        var items = TryList();
+        if (items is null && id != "" && id == CurrentDiagramId)
+        {
+            // Keep the list, or Insert would add a second diagram instead of
+            // replacing the current one. IDs name their sheet, so an old list is safe.
+            return;
+        }
+        UpdateDiagramOptions(items ?? [], id);
     }
 
     private void UpdateDiagramOptions(IReadOnlyList<DiagramItem> items, string selectedId)
@@ -808,7 +817,13 @@ public sealed class MainViewModel : ObservableObject
             // Inserted since the last refresh, or on a sheet switched to without an event.
             using (MessageFilter.Quiet())
             {
-                UpdateDiagramOptions(TryList(), CurrentDiagramId);
+                if (TryList() is not { } items)
+                {
+                    // Busy: look at this selection again at the next poll.
+                    _lastPolledId = null;
+                    return;
+                }
+                UpdateDiagramOptions(items, CurrentDiagramId);
             }
         }
         await OnDiagramSelectedOnSheetAsync(id);
@@ -941,7 +956,10 @@ public sealed class MainViewModel : ObservableObject
             }
 
             _savedCode = code;
-            RefreshDiagrams(insertedId);
+            // Known without asking Excel, in case listing fails.
+            string name = _items.FirstOrDefault(item => item.Id == replaceId)?.Name ?? Office.AltTextTitle;
+            UpdateDiagramOptions([.. _items.Where(item => item.Id != replaceId), new DiagramItem(insertedId, name, code)], insertedId);
+            RefreshDiagrams();
         });
     }
 

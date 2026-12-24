@@ -277,6 +277,46 @@ public class MainViewModelTests
     }
 
     [Fact]
+    public async Task KeepsTheCurrentDiagramWhenListingFails()
+    {
+        var vm = await StartAsync(D1, D2);
+        await vm.ChooseDiagramAsync("1");
+        vm.KeepCurrentSize = false;
+        _excel.ListFails = true;
+
+        vm.OnActivated();
+        Assert.Equal("1", vm.CurrentDiagramId);
+
+        await vm.InsertAsync("png");
+        Assert.EndsWith(" 1", _excel.Calls.Last(c => c.StartsWith("picture")));
+        // The next insert replaces the inserted diagram, though it was never listed.
+        string inserted = vm.CurrentDiagramId;
+        Assert.NotEqual("", inserted);
+        await vm.InsertAsync("png");
+        Assert.EndsWith($" {inserted}", _excel.Calls.Last(c => c.StartsWith("picture")));
+    }
+
+    [Fact]
+    public async Task DropsTheCurrentDiagramWhenListingFailsOnAnotherSheet()
+    {
+        var vm = await StartAsync(D1);
+        await vm.ChooseDiagramAsync("1");
+        _excel.ListFails = true;
+
+        _excel.RaiseSheetChanged();
+
+        Assert.Equal("", vm.CurrentDiagramId);
+    }
+
+    [Theory]
+    [InlineData(unchecked((int)0x80010001), true)]
+    [InlineData(unchecked((int)0x8001010A), true)]
+    [InlineData(unchecked((int)0x800AC472), true)]
+    [InlineData(unchecked((int)0x800A03EC), false)]
+    public void TellsABusyExcelFromOtherErrors(int hresult, bool busy) =>
+        Assert.Equal(busy, ComErrors.IsRejected(new System.Runtime.InteropServices.COMException("x", hresult)));
+
+    [Fact]
     public async Task ReloadsWithoutASelectionWhenTheSheetChanges()
     {
         var vm = await StartAsync(D1, D2);

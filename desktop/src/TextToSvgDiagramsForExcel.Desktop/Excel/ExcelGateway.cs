@@ -170,6 +170,9 @@ public sealed class ExcelGateway : IExcelGateway
                 return;
             }
             using var _ = MessageFilter.Quiet();
+            // The workbook may have been saved under another name since. Before
+            // taking the workbook here: both share one RCW, which this releases.
+            TryRefreshName();
             using var s = new ComScope();
             dynamic workbook = s.T(((dynamic)sheet).Parent);
             if ((string)workbook.Name == Status.WorkbookName)
@@ -267,10 +270,20 @@ public sealed class ExcelGateway : IExcelGateway
         _ => Strings.Get("ExcelNotFound"),
     };
 
-    public IReadOnlyList<DiagramItem> ListDiagrams() => Run(s =>
+    /// <summary>The active sheet's name and shapes, taken together so IDs match the shapes.</summary>
+    private (string Sheet, dynamic Shapes) ActiveShapes(ComScope s)
     {
         dynamic sheet = s.T(_window!.ActiveSheet);
-        dynamic shapes = s.T(sheet.Shapes);
+        return ((string)sheet.Name, s.T(sheet.Shapes));
+    }
+
+    /// <summary>The shape's number and its sheet: other sheets have shapes with the same number.</summary>
+    private static string ShapeId(string sheet, dynamic shape) =>
+        string.Create(CultureInfo.InvariantCulture, $"{(int)shape.ID}@{sheet}");
+
+    public IReadOnlyList<DiagramItem> ListDiagrams() => Run(s =>
+    {
+        (string sheet, dynamic shapes) = ActiveShapes(s);
         var items = new List<DiagramItem>();
         int count = shapes.Count;
         for (int i = 1; i <= count; i++)
@@ -282,7 +295,7 @@ public sealed class ExcelGateway : IExcelGateway
             }
             string code = (string)shape.AlternativeText ?? "";
             items.Add(new DiagramItem(
-                ((int)shape.ID).ToString(CultureInfo.InvariantCulture),
+                ShapeId(sheet, shape),
                 (string)shape.Name,
                 // Excel may store line breaks as \r; the editor and the saved-code check use \n.
                 code.Replace("\r\n", "\n").Replace('\r', '\n')));
@@ -290,13 +303,13 @@ public sealed class ExcelGateway : IExcelGateway
         return (IReadOnlyList<DiagramItem>)items;
     });
 
-    private static dynamic? FindShape(ComScope s, dynamic shapes, string id)
+    private static dynamic? FindShape(ComScope s, string sheet, dynamic shapes, string id)
     {
         int count = shapes.Count;
         for (int i = 1; i <= count; i++)
         {
             dynamic shape = s.T(shapes.Item(i));
-            if (((int)shape.ID).ToString(CultureInfo.InvariantCulture) == id)
+            if (ShapeId(sheet, shape) == id)
             {
                 return shape;
             }
@@ -304,13 +317,13 @@ public sealed class ExcelGateway : IExcelGateway
         return null;
     }
 
-    private static dynamic FindDiagram(ComScope s, dynamic shapes, string id) =>
-        FindShape(s, shapes, id) ?? throw new ExcelException(Strings.Get("DiagramNoLongerExists"));
+    private static dynamic FindDiagram(ComScope s, string sheet, dynamic shapes, string id) =>
+        FindShape(s, sheet, shapes, id) ?? throw new ExcelException(Strings.Get("DiagramNoLongerExists"));
 
     public double GetDiagramWidth(string id) => Run(s =>
     {
-        dynamic shapes = s.T(s.T(_window!.ActiveSheet).Shapes);
-        return (double)FindDiagram(s, shapes, id).Width;
+        (string sheet, dynamic shapes) = ActiveShapes(s);
+        return (double)FindDiagram(s, sheet, shapes, id).Width;
     });
 
     public bool IsSvgInsertSupported() => Run(_ =>
@@ -324,14 +337,14 @@ public sealed class ExcelGateway : IExcelGateway
     private sealed record Placement(double Left, double Top, string? Name);
 
     /// <summary>Where the new shape goes: the replaced diagram's place and name, or the active cell.</summary>
-    private Placement LoadPlacement(ComScope s, dynamic shapes, string? replaceId)
+    private Placement LoadPlacement(ComScope s, string sheet, dynamic shapes, string? replaceId)
     {
         if (replaceId is null)
         {
             dynamic cell = s.T(_window!.ActiveCell);
             return new Placement((double)cell.Left, (double)cell.Top, null);
         }
-        dynamic target = FindDiagram(s, shapes, replaceId);
+        dynamic target = FindDiagram(s, sheet, shapes, replaceId);
         return new Placement((double)target.Left, (double)target.Top, (string)target.Name);
     }
 
@@ -341,7 +354,7 @@ public sealed class ExcelGateway : IExcelGateway
     /// anything here fails, which must not leave the user with neither.
     /// (Excel allows two shapes with one name, as the add-in relies on too.)
     /// </summary>
-    private static void Finish(ComScope s, dynamic shapes, dynamic diagram, Placement placement, string code, string? replaceId)
+    private static void Finish(ComScope s, string sheet, dynamic shapes, dynamic diagram, Placement placement, string code, string? replaceId)
     {
         diagram.Left = placement.Left;
         diagram.Top = placement.Top;
@@ -350,7 +363,7 @@ public sealed class ExcelGateway : IExcelGateway
         if (replaceId is not null)
         {
             diagram.Name = placement.Name;
-            FindShape(s, shapes, replaceId)?.Delete();
+            FindShape(s, sheet, shapes, replaceId)?.Delete();
         }
     }
 
@@ -371,8 +384,8 @@ public sealed class ExcelGateway : IExcelGateway
 
     public string InsertPicture(byte[] data, string extension, double widthPt, double heightPt, string code, string? replaceId) => Run(s =>
     {
-        dynamic shapes = s.T(s.T(_window!.ActiveSheet).Shapes);
-        var placement = LoadPlacement(s, shapes, replaceId);
+        (string sheet, dynamic shapes) = ActiveShapes(s);
+        Placement placement = LoadPlacement(s, sheet, shapes, replaceId);
         string path = WriteTempFile(data, extension);
         try
         {
@@ -396,8 +409,8 @@ public sealed class ExcelGateway : IExcelGateway
                     {
                         picture.LockAspectRatio = Office.MsoTrue;
                     }
-                    Finish(s, shapes, picture, placement, code, replaceId);
-                    return ((int)picture.ID).ToString(CultureInfo.InvariantCulture);
+                    Finish(s, sheet, shapes, picture, placement, code, replaceId);
+                    return ShapeId(sheet, picture);
                 }
                 catch
                 {
@@ -434,8 +447,8 @@ public sealed class ExcelGateway : IExcelGateway
         {
             throw new ExcelException(Strings.Get("DiagramHasNoShapes"));
         }
-        dynamic shapes = s.T(s.T(_window!.ActiveSheet).Shapes);
-        var placement = LoadPlacement(s, shapes, replaceId);
+        (string sheet, dynamic shapes) = ActiveShapes(s);
+        Placement placement = LoadPlacement(s, sheet, shapes, replaceId);
         return WithoutScreenUpdating(() =>
         {
             var created = new List<dynamic>();
@@ -443,8 +456,8 @@ public sealed class ExcelGateway : IExcelGateway
             try
             {
                 diagram = BuildShapes(s, shapes, model, placement, created);
-                Finish(s, shapes, diagram, placement, code, replaceId);
-                return ((int)diagram.ID).ToString(CultureInfo.InvariantCulture);
+                Finish(s, sheet, shapes, diagram, placement, code, replaceId);
+                return ShapeId(sheet, diagram);
             }
             catch
             {
@@ -701,7 +714,7 @@ public sealed class ExcelGateway : IExcelGateway
             {
                 shape = s.T(shape.ParentGroup);
             }
-            return ((int)shape.ID).ToString(CultureInfo.InvariantCulture);
+            return ShapeId((string)s.T(_window.ActiveSheet).Name, shape);
         });
     }
 }

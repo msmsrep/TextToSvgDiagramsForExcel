@@ -201,6 +201,19 @@ describe("extractFlowchart", () => {
     ]);
   });
 
+  it("reads a self-loop drawn as one path (mermaid 11.17)", () => {
+    // Of two loops on a node, mermaid draws the last.
+    svg.querySelector(".edgePaths")!.insertAdjacentHTML(
+      "beforeend",
+      `<path class="flowchart-link" data-edge="true" data-id="L_A_A_1" data-points="${points([50, 60], [50, 80], [70, 80], [60, 60])}"></path>`,
+    );
+    const loop = { id: "L_A_A_0", start: "A", end: "A", arrowTypeStart: "none", arrowTypeEnd: "arrow_point", pattern: "normal" };
+    const { edges } = extractFlowchart(svg, { ...DATA, edges: [loop, { ...loop, id: "L_A_A_1" }] });
+
+    expect(edges).toHaveLength(1);
+    expect(edges[0]).toMatchObject({ from: "A", to: "A", begin: { x: 37.5, y: 45 }, end: { x: 45, y: 45 }, connectorType: "Elbow" });
+  });
+
   it("returns non-empty edge labels as text boxes with their background", () => {
     expect(extractFlowchart(svg, DATA).labels).toEqual([
       {
