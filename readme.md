@@ -18,7 +18,7 @@ This is an unofficial tool and is not affiliated with the Mermaid project. It wa
 - **Diagrams ribbon tab** — Start new diagrams, insert and download from the *Diagrams* tab; the task pane keeps just the editor, preview and output settings
 - **Templates** — Pick a diagram type from *Diagrams > Template* to start from a short example (flowchart, sequence, class, state, ER, Gantt, pie, mindmap, timeline)
 - **Code from selected cells** — Select a table and pick a type from *Diagrams > From cells* to get flowchart (`parent | child | label`), Gantt (`task | start | end or days | section`) or pie chart (`label | value`) code
-- **Diagram from text** — Write steps, messages or a schedule in plain sentences and pick *Diagrams > From text* to get the code. Where the browser has WebGPU (Excel for Windows and Excel on the web in Edge or Chrome), a small AI model (about 300 MB, downloaded once and kept in the browser) makes flowcharts, sequence diagrams and Gantt charts; elsewhere fixed rules turn arrows (`A -> B`), lists and steps into code. The text never leaves your PC
+- **Diagram from text** — Write steps, messages or a schedule in plain sentences and pick *Diagrams > From text* to get the code. Where the browser has WebGPU (Excel for Windows and Excel on the web in Edge or Chrome), a small AI model (about 330 MB with its runtime, downloaded once and kept in the browser) makes flowcharts, sequence diagrams and Gantt charts; elsewhere fixed rules turn arrows (`A -> B`), lists and steps into code. The text never leaves your PC
 - **PNG / JPEG / SVG output** — Choose your output format and download the image directly
 - **Output size** — Set the size as a scale (50–200%) or a width in points. When replacing a diagram, *Keep current size* (on by default) keeps its width on the sheet
 - **Editable shapes (experimental)** — Insert a flowchart as native Excel shapes and connectors (`Shapes (editable)`), or as an SVG simplified for Excel's *Convert to Shape* (`SVG (for shape conversion)`), so people without the add-in can edit it
@@ -85,11 +85,15 @@ To sideload and debug, run `npm start` while the development server is running.
 
 ## Registering the Add-in in Excel
 
-1. Open Excel
-2. **[Insert]** → **[Add-ins]** → **[My Add-ins]** → **[Upload My Add-in]**
+In Excel for the web:
+
+1. Open a workbook in Excel in your browser
+2. **[Home]** → **[Add-ins]** → **[More Settings]** → **[Upload My Add-in]**
 3. Select `dist/manifest.xml` (built with `npm run build:dev` when using the development server)
 
-An **[Open Text-to-SVG]** button will be added to the Home tab.
+In Excel on Windows, use `npm start` during development, or a shared folder catalog otherwise ([method 2 on the landing page](https://text-to-svg-diagrams-for-excel.msmsrep.workers.dev/?lang=en#install)).
+
+A **[Diagrams]** tab is added to the ribbon. Click **[Editor]** to open the task pane.
 
 ## Scripts
 
@@ -227,7 +231,7 @@ The build generates them; see [licenses/README.md](licenses/README.md) (Japanese
 
 ## Privacy Policy
 
-Last updated: December 20, 2026
+Last updated: December 24, 2026
 
 ### Data Collection
 
@@ -243,9 +247,9 @@ Text-to-SVG Diagrams for Excel does **not** collect any personal information or 
 
 ### Access to External Services
 
-This add-in loads its application files (HTML/JavaScript) from a hosting server.  
-The first time you use AI in *From text*, it also downloads the AI model (about 300 MB) from the same server, after asking.  
-No user data is included in this communication.
+This add-in loads its application files (HTML/JavaScript) from a hosting server, and the Office library (office.js) from Microsoft.  
+The first time you use AI in *From text*, it also downloads the AI model and its runtime (about 330 MB) from the hosting server, after asking.  
+The add-in does not send what you enter in this communication. Microsoft's privacy policy applies to office.js.
 
 ### Cookies and Tracking
 

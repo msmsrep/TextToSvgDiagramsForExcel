@@ -4,7 +4,7 @@
 
 - 対象バージョン: 1.6.0（`package.json` / マニフェスト `1.6.0.0`）
 - 作成日: 2026-10-21
-- 更新日: 2026-10-23
+- 更新日: 2026-12-24
 
 ---
 
@@ -444,7 +444,7 @@ Cookie と外部送信は使用しない。ブラウザーに保存するのは�
 | `npm run build:engine` | `node build.js engine` | デスクトップ版の描画エンジン（`src/engine`）を `desktop/src/TextToSvgDiagramsForExcel.Desktop/web/` にビルド（[desktop-design.md](./desktop-design.md) §8） |
 | `npm run watch` | `node build.js watch` | ファイル監視ビルド（インラインソースマップ、開発 URL） |
 | `npm run dev-server` | `node build.js serve` | esbuild の HTTPS サーバ（ポート 3000）で `dist/` を配信 |
-| `npm run typecheck` | `tsc && tsc -p test` | ソースとテストの型チェック |
+| `npm run typecheck` | `tsc && tsc -p tsconfig.worker.json && tsc -p test` | ソース・Worker・テストの型チェック |
 | `npm test` | `vitest run` | テスト実行（§6.4） |
 | `npm run test:watch` | `vitest` | テストの監視実行 |
 | `npm version <patch\|minor\|major>` | — | `package.json` を更新し、`scripts/sync-version.js` でマニフェストと `.iss` のバージョン（4 桁）、デスクトップ版の csproj（3 桁）と `Package.appxmanifest`（4 桁）に反映 |
@@ -461,8 +461,8 @@ Cookie と外部送信は使用しない。ブラウザーに保存するのは�
    | `build` | `https://text-to-svg-diagrams-for-excel.msmsrep.workers.dev/dist` |
    | `dev` / `watch` / `serve` | `https://localhost:3000` |
 
-3. esbuild で `src/taskpane/taskpane.ts` を `dist/taskpane.js` にバンドルする（IIFE、ターゲット ES2017、ソースマップあり）。`src/taskpane/textModelWorker.ts` は `dist/textModelWorker.js`（ES モジュール、ES2022）にし、onnxruntime-web の `ort-wasm-simd-threaded.asyncify.wasm` / `.mjs` を `dist/` にコピーする。
-   - `dev` / `watch` / `serve` では、`npm run fetch-model` で取ったモデル（`desktop/models/<名前>/`）を `dist/models/<名前>/` にハードリンク（できなければコピー）する。ないときはその旨を出して続ける。`build` ではモデルを入れない（§6.3）。
+3. esbuild で `src/taskpane/taskpane.ts` を `dist/taskpane.js` にバンドルする（IIFE、ターゲット ES2017、ソースマップあり）。`src/taskpane/textModelWorker.ts` は `dist/textModelWorker.js`（ES モジュール、ES2022）にし、onnxruntime-web の `ort-wasm-simd-threaded.asyncify.mjs` を `dist/ort/<版>/` にコピーし、同じ場所に `.wasm` を 24 MiB 以下の部品に分けて置く（§6.3）。
+   - `dev` / `watch` / `serve` では、`npm run fetch-model` で取ったモデル（`desktop/models/<名前>/`）を `dist/models/<名前>/` に、サイトと同じ形（大きいファイルは部品に分け、ほかはハードリンク、できなければコピー）で置く。ないときはその旨を出して続ける。`build` ではモデルを入れない（§6.3）。
 4. `serve` では `office-addin-dev-certs` の証明書で esbuild の HTTPS サーバを起動する。証明書が無い場合はエラーメッセージを出して終了する。
 5. `engine` モードでは `dist/` を作らず、`src/engine/engine.html`・`engine.css` をコピーし、`src/engine/engine.ts` を `engine.js`（IIFE、ES2020、mermaid を含む）にバンドルする。
 6. 未知のモードを指定した場合はエラー終了する。

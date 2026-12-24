@@ -191,7 +191,7 @@ async function serve() {
   console.log(`\n  Text-to-SVG Diagrams for Excel:`);
   console.log(`  ${DEV_BASE_URL}/taskpane.html`);
   console.log(
-    `\n  In Excel, choose manifest.xml from Insert > Add-ins > Upload My Add-in\n`,
+    `\n  In Excel for the web, choose manifest.xml from Home > Add-ins > More Settings > Upload My Add-in\n`,
   );
 }
 
