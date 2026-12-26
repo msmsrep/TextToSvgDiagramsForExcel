@@ -52,11 +52,26 @@ export async function getFlowchartData(code: string): Promise<FlowchartData | nu
   return { nodes, edges };
 }
 
-/** Checks the code's syntax without rendering; throws mermaid's error when it is invalid. */
+/**
+ * Checks the code without rendering and returns its type; throws mermaid's error when it is
+ * invalid. A gantt chart's dates are worked out too: mermaid.parse accepts a task without a
+ * length, or tasks that wait for each other, and only drawing fails (an error, or bars at NaN).
+ */
 export async function parseMermaid(code: string): Promise<string> {
   const { diagramType } = await mermaid.parse(code);
+  if (diagramType === "gantt") {
+    const diagram = await mermaid.mermaidAPI.getDiagramFromText(code);
+    const db = diagram.db as unknown as { getTasks(): { task: string; startTime?: Date; endTime?: Date }[] };
+    // Reading the tasks throws on a date it cannot read.
+    const undated = db.getTasks().find((t) => !isDate(t.startTime) || !isDate(t.endTime));
+    if (undated) {
+      throw new Error(`The task "${undated.task.trim()}" has no start or end date.`);
+    }
+  }
   return diagramType;
 }
+
+const isDate = (date: Date | undefined) => date !== undefined && !Number.isNaN(date.getTime());
 
 /** Renders Mermaid code to an SVG string. */
 export async function renderMermaid(code: string): Promise<string> {

@@ -1,0 +1,53 @@
+=== flowchart
+$a=Jira|Linear|Asana|Trello|Notion
+$b=CircleCI|Jenkins|Travis CI|Buildkite
+$c=Datadog|New Relic|Grafana|Splunk
+A bug is filed in $a. The developer writes a fix and pushes it, and $b runs the tests. If $b reports a failure, the developer corrects the code and pushes again. ## a Bug filed in $a ; b Write a fix ; c Push the code ; d $b runs the tests ; e? $b reports a failure? Yes>f No>+ ; f Correct the code >c
+~The security scan with Snyk comes next. A critical finding blocks the release. ## g Security scan with Snyk ; h? Critical finding? Yes>i No>+ ; i Block the release >.
+The fix is deployed to Kubernetes. ## j Deploy the fix to Kubernetes
+~Someone watches the dashboard in $c for 20 minutes and rolls back if errors rise. ## k Watch the dashboard in $c ; l? Errors rise? Yes>m No>+ ; m Roll back >.
+The issue in $a is closed. ## n Close the issue in $a
+=== flowchart
+$a=QuickBooks|Xero|FreshBooks|NetSuite
+$b=PayPal|Wise|Square|Adyen
+$p=Margaret|Oluwaseun|Priya|Siobhan
+$p exports the payouts from $b every Monday and imports them into $a. ## a $p exports the payouts from $b ; b Import them into $a
+If a payout has no matching invoice, $p searches the Gmail archive for it. If it is still missing, $p writes to the customer; otherwise the payout is matched. ## c? Matching invoice? No>d Yes>f ; d Search the Gmail archive ; e? Still missing? Yes>e2 No>f ; e2 Write to the customer >. ; f Match the payout
+~On the last day of the month the report goes to Hartley & Moss Accounting. ## g Send the report to Hartley & Moss Accounting
+=== flowchart
+$a=Raspberry Pi 5|Jetson Nano|Orange Pi 5
+$b=Home Assistant|openHAB|Node-RED
+$c=Zigbee2MQTT|ESPHome|Mosquitto
+To set up $b on a $a, flash the image with balenaEtcher and boot the board. If the green LED does not blink, flash the image again. ## a Flash the image with balenaEtcher ; b Boot the $a ; c? Green LED blinks? No>a Yes>+
+Open the web page of $b and create an account. ## d Open the web page of $b ; e Create an account
+~Install $c and pair the sensors. If a sensor does not pair, replace its CR2032 battery and pair it again. ## f Install $c ; g Pair the sensors ; h? Sensor paired? No>i Yes>+ ; i Replace the CR2032 battery >g
+Make a backup to the Synology NAS. ## j Make a backup to the Synology NAS
+=== sequence
+$a=Algolia|Elasticsearch|Meilisearch|Typesense
+$b=Shopify|WooCommerce|Magento|BigCommerce
+$c=Cloudflare|Fastly|Akamai|CloudFront
+A shopper types a word in the Next.js storefront. The Next.js storefront sends the word to $a, and $a returns the product IDs. The storefront then asks $b for the prices, and $b returns them. ## U=Shopper ; N=Next.js storefront ; A=$a ; B=$b ; C=$c ; U>N Type a word ; N>A Send the word ; A=>N Product IDs ; N>B Ask for the prices ; B=>N Prices
+~The images come from $c. ## N>C Get the images ; C=>N Images
+The Next.js storefront shows the results to the shopper. ## N=>U Show the results
+~When a product changes, $b sends a webhook to the Next.js storefront, which updates the index in $a and purges the cache in $c. ## B>N Send a webhook ; N>A Update the index ; N>C Purge the cache
+=== sequence
+$a=Okta|Azure AD|OneLogin|Ping Identity
+$b=Workday|BambooHR|Rippling|Personio
+$c=Zoom|Dropbox|Salesforce|Figma
+When a new employee is added to $b, $b notifies $a. $a creates the account and asks $c to open a license. $c confirms the license to $a. ## H=$b ; O=$a ; Z=$c ; J=Jamf ; E=New employee ; I=IT desk ; H>O Notify of the new employee ; O>Z Open a license ; Z=>O License confirmed
+~$a also tells Jamf to prepare a MacBook, and Jamf reports to the IT desk when it is ready. ## O>J Prepare a MacBook ; J>I MacBook is ready
+$a sends a welcome email to the new employee. If the employee does not sign in within three days, $a informs the IT desk. ## O>E Send a welcome email ; opt No sign-in within three days ; O>I Inform ; end
+=== sequence
+$a=Dr. Nakamura|Dr. O'Brien|Dr. Kowalczyk|Dr. Adeyemi
+$b=Quest Diagnostics|Labcorp|Eurofins
+$c=Walgreens|CVS|Boots
+$a orders a blood panel from $b through Epic. Epic sends the order to $b, and $b returns the results to Epic. ## A=$a ; E=Epic ; Q=$b ; P=$c ; M=Mrs. Petrova ; A>E Order a blood panel ; E>Q Send the order ; Q=>E Results
+Epic shows $a the results. If the iron is low, $a sends a prescription to $c, and $c tells Mrs. Petrova that it is ready. If everything is fine, $a sends Mrs. Petrova a message. ## E>A Show the results ; alt Iron is low ; A>P Send a prescription ; P>M Prescription is ready ; else Everything is fine ; A>M Send a message ; end
+=== gantt
+$a=Snowflake|Databricks|Redshift|BigQuery
+$b=Tableau|Looker|Power BI|Metabase
+Moving the reports to $a: Accenture audits the old Oracle tables for 9 days from 2027-08-02, and Fivetran is set up in the 6 days after that. ## title Moving the reports to $a ; [Preparation] ; a1 Audit the old Oracle tables 2027-08-02 9d ; a2 Set up Fivetran @a1 6d
+The data is copied to $a in 14 days. ## [Migration] ; b1 Copy the data to $a @a2 14d
+~Meanwhile the $b dashboards are rebuilt from 2027-08-16 to 2027-09-10. ## [Reports] ; c1 Rebuild the $b dashboards 2027-08-16 2027-09-10
+~Training with Udemy runs for 5 days from 2027-09-13. ## [Training] ; d1 Training with Udemy 2027-09-13 5d
+Oracle is switched off on 2027-09-30. ## [Finish] ; e1 Switch off Oracle 2027-09-30 *

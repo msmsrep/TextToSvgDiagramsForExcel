@@ -1,0 +1,96 @@
+=== flowchart
+$w=The front desk|The mailroom|The office manager
+$d=three|five|two
+$w receives every package that comes to the building. The clerk scans the label and looks up the recipient. ## a Receive the package ; b Scan the label ; c Look up the recipient
+~If the recipient no longer works here, the package goes back to the sender. ## d? Recipient still works here? No>e Yes>+ ; e Return the package to the sender >.
+~If the box is damaged, the clerk takes a photo and notifies the carrier. ## f? Box damaged? Yes>g No>+ ; g Take a photo ; h Notify the carrier >+
+The clerk puts the package on the shelf and emails the recipient. If nobody picks it up within $d days, the clerk emails again. ## i Put the package on the shelf ; j Email the recipient ; k? Picked up within $d days? No>j Yes>+
+~When someone comes for it, the clerk checks their ID. Without an ID, the package stays on the shelf. ## l Check the ID ; m? ID shown? No>j2 Yes>+ ; j2 Keep the package on the shelf >l
+Finally the recipient signs the log. ## n Recipient signs the log
+=== flowchart
+$t=technician|repair engineer|bench technician
+$n=30|14|60
+Here is how our repair shop works. A customer drops off a device and describes the problem. The clerk opens a repair ticket. ## a Customer drops off a device ; b Open a repair ticket
+~If the device is out of warranty, the clerk explains the repair fee. If the customer does not accept the fee, the device is handed back. ## c? Out of warranty? Yes>d No>+ ; d Explain the repair fee ; e? Customer accepts the fee? Yes>+ No>f ; f Hand back the device >.
+The $t takes the device apart and looks for the cause. ## g Take the device apart ; h Look for the cause
+~When a spare part is not in stock, the shop orders it and waits for the delivery. ## i? Spare part in stock? No>j Yes>+ ; j Order the part ; k Wait for the delivery >+
+The $t replaces the part and tests the device. If the test fails, the $t looks for the cause again. ## l Replace the part ; m Test the device ; n? Test passed? No>h Yes>+
+~The $t cleans the device and writes down what was done. ## o Clean the device ; p Write down what was done
+The clerk calls the customer. If the device is not collected within $n days, it is sent by mail; otherwise the customer picks it up at the counter. ## q Call the customer ; r? Collected within $n days? Yes>s No>t ; s Hand over at the counter >+ ; t Send the device by mail >+
+The ticket is closed. ## u Close the ticket
+=== flowchart
+$p=museum|gallery|archive
+Borrowing an object from another $p takes several steps. The curator writes a loan request and sends it to the lender. If the lender refuses, the curator looks for a similar object and writes a new request. ## a Write a loan request ; b Send it to the lender ; c? Lender refuses? Yes>d No>+ ; d Look for a similar object >a
+~Once the lender agrees, the registrar arranges insurance. If the value is over one million dollars, the board has to approve the insurance. If the board says no, the loan is cancelled. ## e Arrange insurance ; f? Value over one million dollars? Yes>g No>+ ; g? Board approves? Yes>+ No>h ; h Cancel the loan >.
+Both sides sign the loan agreement. ## i Sign the loan agreement
+An art handler packs the object and a courier brings it. On arrival the conservator checks its condition. If there is new damage, the conservator writes a report and informs the lender. ## j Pack the object ; k Courier brings the object ; l Check its condition ; m? New damage? Yes>n No>+ ; n Write a damage report ; o Inform the lender >+
+The object goes on display. ## p Put the object on display
+~While it is on display, the staff measure the humidity every day. If it is too high, they adjust the air conditioning and measure again. ## q Measure the humidity ; r? Humidity too high? Yes>s No>+ ; s Adjust the air conditioning >q
+When the exhibition ends, the object is packed again and returned. ## t Pack the object again ; u Return the object
+=== flowchart
+$q=orders table|billing database|customer table
+$r=on-call engineer|database team|release manager
+Runbook for changing the schema of the $q:
+1. Write the migration script and have a teammate review it. If the review finds a problem, fix the script and ask for another review. ## a Write the migration script ; b Teammate reviews it ; c? Review finds a problem? Yes>d No>+ ; d Fix the script >b
+~2. Run the script on a copy of the production data. If it takes longer than ten minutes, split it into smaller steps and run it again. ## e Run the script on a copy ; f? Longer than ten minutes? Yes>g No>+ ; g Split it into smaller steps >e
+~3. Announce the maintenance window to the users. ## h Announce the maintenance window
+4. Take a snapshot of the database. ## i Take a snapshot
+5. Run the script in production. ## j Run the script in production
+6. Compare the row counts. If they do not match, restore the snapshot and call the $r. ## k Compare the row counts ; l? Row counts match? No>m Yes>+ ; m Restore the snapshot ; n Call the $r >.
+~7. Watch the error rate for one hour. ## o Watch the error rate for one hour
+8. Delete the old columns and close the ticket. ## p Delete the old columns ; q Close the ticket
+=== flowchart
+$h=nurse|midwife|care coordinator
+A patient is ready to go home from the hospital. The doctor signs the discharge order, and the $h goes through the checklist. ## a Doctor signs the discharge order ; b $h goes through the checklist
+~If the patient lives alone, a social worker arranges home care. ## c? Patient lives alone? Yes>d No>+ ; d Arrange home care >+
+~The pharmacist compares the new medicines with the old ones. If two of them do not go together, the pharmacist calls the doctor, who changes the prescription, and the comparison is done again. ## e Compare the new medicines with the old ones ; f? Medicines go together? No>g Yes>+ ; g Call the doctor ; h Change the prescription >e
+The $h explains the care instructions. If the patient cannot repeat them, the $h explains them again. ## i Explain the care instructions ; j? Patient can repeat them? No>i Yes>+
+~The front desk books a follow-up visit. ## k Book a follow-up visit
+Then the ride is chosen. Patients who can walk take a taxi, patients in a wheelchair take the accessible van, and patients on a stretcher go by ambulance. ## l? How the patient travels Can_walk>m Wheelchair>n Stretcher>o ; m Take a taxi >+ ; n Take the accessible van >+ ; o Go by ambulance >+
+Housekeeping cleans the room, and the bed is marked as free. ## p Clean the room ; q Mark the bed as free
+=== flowchart
+$s=drone|rover|inspection robot
+The $s inspects the pipeline on its own. It starts at the dock and loads today's route. ## a Start at the dock ; b Load today's route
+~If the wind is above the limit, it waits an hour and checks again. ## c? Wind above the limit? Yes>d No>+ ; d Wait an hour >c
+It moves to the next checkpoint and takes a picture. ## e Move to the next checkpoint ; f Take a picture
+~A blurry picture is taken again. ## g? Picture blurry? Yes>f No>+
+If the picture shows a crack, the $s measures the crack. A crack longer than five centimeters triggers an alarm; a shorter one is only added to the report. ## h? Crack visible? Yes>i No>+ ; i Measure the crack ; j? Longer than five centimeters? Yes>k No>l ; k Trigger an alarm >+ ; l Add it to the report >+
+~If the battery is below 20 percent, it goes back to the dock to charge and then continues the route. ## m? Battery below 20 percent? Yes>n No>+ ; n Go back to the dock to charge >+
+If there are checkpoints left, it moves on to the next one. Otherwise it returns to the dock and uploads the report. ## o? Checkpoints left? Yes>e No>p ; p Return to the dock ; q Upload the report
+=== flowchart
+$c=city council|housing office|planning department
+$m=60|45|90
+Building a garden shed needs a permit from the $c. First check the size of the shed. A shed under ten square meters needs no permit, so you can start building right away. ## a Check the size of the shed ; b? Under ten square meters? Yes>z No>+
+For a larger shed, draw a site plan and fill in the application form. ## c Draw a site plan ; d Fill in the application form
+~If the shed is closer than two meters to the fence, get a signature from the neighbor. If the neighbor refuses, move the shed on the plan. ## e? Closer than two meters to the fence? Yes>f No>+ ; f? Neighbor signs? Yes>+ No>g ; g Move the shed on the plan >e
+Pay the fee and submit the application. ## h Pay the fee ; i Submit the application
+The $c answers within $m days. If it asks for changes, correct the plan and submit the application again. If it rejects the application, you can appeal. If it approves, start building. ## j? Answer from the $c Changes>k Rejected>l Approved>z ; k Correct the plan >i ; l Appeal >. ; z Start building
+~When the shed is finished, an inspector visits. If something is wrong, fix it and ask for a new visit. ## m Inspector visits ; n? Something wrong? Yes>o No>+ ; o Fix it >m
+Keep the permit with the papers of the house. ## p Keep the permit with the papers
+=== flowchart
+$k=chatbot|voice assistant|help widget
+When a customer opens the $k, it greets them and asks what they need. ## a Greet the customer ; b Ask what they need
+The $k sorts the question into billing, technical or other. For billing it shows the latest invoice. For technical questions it searches the help articles. Everything else goes straight to an agent. ## c? Kind of question Billing>d Technical>e Other>j ; d Show the latest invoice >f ; e Search the help articles >f
+It asks whether that solved the problem. If yes, it asks for a rating and ends the chat. ## f? Problem solved? Yes>g No>+ ; g Ask for a rating ; h End the chat >.
+~If not, it asks the customer to describe the problem in other words and tries once more. If that does not help either, it offers an agent. ## i Ask to describe it in other words ; i2 Try once more ; i3? Solved this time? Yes>g No>+
+~Outside office hours no agent is available, so the $k takes an email address and opens a ticket. ## k? Within office hours? Yes>+ No>l ; l Take an email address ; m Open a ticket >.
+During the chat with the agent, the $k shows the agent the conversation so far. After the chat the agent writes a summary. ## j Pass the customer to an agent ; n Show the conversation so far ; o Agent writes a summary
+=== flowchart
+$b=brewery|bakery|dairy
+$x=supplier|farm|mill
+Quality control at the $b starts when a delivery arrives from the $x. A worker weighs the sacks and compares the weight with the order. If the weight is wrong, the worker calls the $x and notes the difference. ## a Delivery arrives ; b Weigh the sacks ; c? Weight matches the order? No>d Yes>+ ; d Call the $x ; e Note the difference >+
+~A sample goes to the lab. If the lab finds mold, the whole delivery is rejected. ## f Send a sample to the lab ; g? Mold found? Yes>h No>+ ; h Reject the whole delivery >.
+The sacks are stored by date, and the oldest ones are used first. ## i Store the sacks by date ; j Use the oldest ones first
+Each batch is tasted before packing. A good batch is packed, an average batch is sold at a discount, and a bad batch is thrown away. ## k Taste the batch ; l? Result Good>m Average>n Bad>o ; m Pack the batch >+ ; n Sell at a discount >+ ; o Throw the batch away >+
+~If two bad batches come in a row, the line is stopped and cleaned before the next batch. ## p? Two bad batches in a row? Yes>q No>+ ; q Stop the line ; r Clean the line >k
+At the end of the day the manager signs the quality log. ## s Manager signs the quality log
+=== flowchart
+$g=volunteer|coach|trip leader
+Checklist for the school hiking trip
+- The $g chooses a trail and checks the weather forecast ## a Choose a trail ; b Check the weather forecast
+- If a storm is coming, the trip is moved to the next weekend and the forecast is checked again ## c? Storm coming? Yes>d No>+ ; d Move the trip to the next weekend >b
+~- Parents sign a permission slip; students without one stay at school ## e? Permission slip signed? Yes>+ No>f ; f Stay at school >.
+- On the day, the $g counts the students and hands out the maps ## g Count the students ; h Hand out the maps
+~- At the halfway point the group rests, and if anyone is hurt, the $g gives first aid and calls a car ## i Rest at the halfway point ; j? Anyone hurt? Yes>k No>+ ; k Give first aid ; l Call a car >+
+- At the end the $g counts the students again; if someone is missing, two adults go back to look for them ## m Count the students again ; n? Someone missing? Yes>o No>+ ; o Two adults go back to look >m
+- The bus takes everyone home ## p Bus takes everyone home

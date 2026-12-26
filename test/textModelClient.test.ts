@@ -52,13 +52,13 @@ describe("BrowserTextModel", () => {
 
   it("starts a new worker after the script failed to load", async () => {
     const model = newModel();
-    const failed = model.isDownloaded();
+    const failed = model.downloadState();
     FakeWorker.all[0].onerror!({ message: "" });
     await expect(failed).rejects.toThrow("The text model failed to start.");
 
-    const next = model.isDownloaded();
-    FakeWorker.all[1].answer({ type: "status", downloaded: true });
-    expect(await next).toBe(true);
+    const next = model.downloadState();
+    FakeWorker.all[1].answer({ type: "status", state: "downloaded" });
+    expect(await next).toBe("downloaded");
   });
 
   it("keeps the loaded model when only the text is too long", async () => {

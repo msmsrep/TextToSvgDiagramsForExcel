@@ -1,7 +1,7 @@
 {
   "textModel": {
-    "name": "mermaid-0.8b-jaen4-qat128",
-    "release": "model-mermaid-0.8b-jaen4-qat128",
+    "name": "mermaid-0.8b-jaen7r64-s3-qat128",
+    "release": "model-mermaid-0.8b-jaen7r64-s3-qat128",
     "webPartSize": 25165824,
     "files": [
       {
@@ -17,17 +17,17 @@
       {
         "name": "model.onnx",
         "size": 380021,
-        "sha256": "f986adce3700d0d2c0364fef798fd098d00d67ba6b6e51c638c14a84d5ab0830"
+        "sha256": "0f7388d7375c7dfca93a0244ae97ab3190773a39096d3e13a7a4f232b2ef1820"
       },
       {
         "name": "model.onnx.data",
         "size": 293750272,
-        "sha256": "4223bd25db73e0552f9c663c7a269ed2a14843982c1f5d7f5a4400b17e93573a"
+        "sha256": "7aa1d1a5747a9d133e424e7c735446b4b4c3788a5eb142eb9e5bba90b550bc88"
       },
       {
         "name": "text-to-mermaid.json",
-        "size": 1114,
-        "sha256": "cafcc3c65c06aebb7421e351a07cb0cd158b0adf7d48bb2ce8fc58256b3f8ba0"
+        "size": 1218,
+        "sha256": "e0b7f1d55acb5494a1d67ba736765443e8f4fa34497b3a6d00d9e435476aa3ce"
       },
       {
         "name": "tokenizer.json",

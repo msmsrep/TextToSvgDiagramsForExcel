@@ -11,7 +11,10 @@ With --teacher (a trained model's merged folder, same vocabulary), the model als
 the teacher's whole choice of next token (knowledge distillation), not only the token in
 the data. Used to train a model with fewer layers (experiments/drop_layers.py) from the 24-layer one.
 
-<out>/adapter is the LoRA adapter, <out>/merged the base model with it merged in,
+With --full, every weight except the word table is trained instead of a LoRA (use a lower
+--lr, such as 3e-5). The weights are kept in float32, since small steps vanish in bfloat16.
+
+<out>/adapter is the LoRA adapter (not with --full), <out>/merged the base model with it merged in,
 ready for the ONNX Runtime GenAI model builder (see README.md), and <out>/log.json
 the losses. Everything runs on this PC.
 """
@@ -81,10 +84,15 @@ def distill_loss(student_logits, teacher_logits, labels, temperature: float):
     return kl * temperature * temperature
 
 
+def mixed(model, device):
+    """bfloat16 arithmetic for a model kept in float32 (--full); does nothing for the others."""
+    return torch.autocast("cuda", dtype=torch.bfloat16, enabled=device == "cuda" and model.dtype == torch.float32)
+
+
 def evaluate(model, items, size, pad_id, device) -> float:
     model.eval()
     total, count = 0.0, 0
-    with torch.no_grad():
+    with torch.no_grad(), mixed(model, device):
         for ids, labels, mask in batches(items, size, pad_id, None):
             out = model(input_ids=ids.to(device), attention_mask=mask.to(device), labels=labels.to(device))
             tokens = int((labels[:, 1:] != -100).sum())
@@ -102,6 +110,7 @@ def main() -> int:
     parser.add_argument("--epochs", type=int, default=3)
     parser.add_argument("--lr", type=float, default=2e-4)
     parser.add_argument("--rank", type=int, default=16)
+    parser.add_argument("--full", action="store_true", help="train the weights themselves, not a LoRA (--rank is unused)")
     parser.add_argument("--batch", type=int, default=8)
     parser.add_argument("--grad-accum", type=int, default=2)
     parser.add_argument("--max-len", type=int, default=1024, help="longer pairs (in tokens) are skipped")
@@ -135,12 +144,17 @@ def main() -> int:
     print(f"{len(train)} pairs to learn, {len(val)} to measure ({len(records) - len(train) - len(val)} too long)", file=sys.stderr)
 
     dtype = torch.bfloat16 if args.device == "cuda" else torch.float32
-    model = AutoModelForCausalLM.from_pretrained(args.base, dtype=dtype).to(args.device)
+    model = AutoModelForCausalLM.from_pretrained(args.base, dtype=torch.float32 if args.full else dtype).to(args.device)
     model.gradient_checkpointing_enable()
     model.enable_input_require_grads()
-    model = get_peft_model(model, LoraConfig(r=args.rank, lora_alpha=args.rank * 2, lora_dropout=0.05,
-                                             target_modules="all-linear", task_type="CAUSAL_LM"))
-    model.print_trainable_parameters()
+    if args.full:
+        model.get_input_embeddings().weight.requires_grad_(False)
+        model.get_output_embeddings().weight.requires_grad_(False)
+        print(f"{sum(p.numel() for p in model.parameters() if p.requires_grad):,} weights to learn", file=sys.stderr)
+    else:
+        model = get_peft_model(model, LoraConfig(r=args.rank, lora_alpha=args.rank * 2, lora_dropout=0.05,
+                                                 target_modules="all-linear", task_type="CAUSAL_LM"))
+        model.print_trainable_parameters()
     teacher = None
     if args.teacher:
         teacher = AutoModelForCausalLM.from_pretrained(args.teacher, dtype=dtype).to(args.device).eval()
@@ -151,7 +165,8 @@ def main() -> int:
     total_steps = steps_per_epoch * args.epochs
     if args.max_steps:
         total_steps = min(total_steps, args.max_steps)
-    optimizer = torch.optim.AdamW([p for p in model.parameters() if p.requires_grad], lr=args.lr, weight_decay=0.0)
+    optimizer = torch.optim.AdamW([p for p in model.parameters() if p.requires_grad], lr=args.lr, weight_decay=0.0,
+                                  fused=args.full or None)  # fused: less memory at each step
     schedule = get_cosine_schedule_with_warmup(optimizer, max(1, total_steps // 20), total_steps)
 
     log = {"args": vars(args), "train": len(train), "val": len(val), "epochs": []}
@@ -163,7 +178,8 @@ def main() -> int:
         running, seen = 0.0, 0
         for i, (ids, labels, mask) in enumerate(batches(train, args.batch, pad_id, rng)):
             ids, labels, mask = ids.to(args.device), labels.to(args.device), mask.to(args.device)
-            out_ = model(input_ids=ids, attention_mask=mask, labels=labels)
+            with mixed(model, args.device):
+                out_ = model(input_ids=ids, attention_mask=mask, labels=labels)
             loss = out_.loss
             if teacher is not None:
                 with torch.no_grad():
@@ -191,8 +207,11 @@ def main() -> int:
         if step >= total_steps:
             break
 
-    model.save_pretrained(out / "adapter")
-    merged = model.merge_and_unload()
+    if args.full:
+        merged = model.to(dtype)
+    else:
+        model.save_pretrained(out / "adapter")
+        merged = model.merge_and_unload()
     merged.save_pretrained(out / "merged", safe_serialization=True)
     tokenizer.save_pretrained(out / "merged")
     log["seconds"] = round(time.time() - started)

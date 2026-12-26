@@ -176,7 +176,7 @@ winapp がない端末では、`.cer` を「ローカル コンピューター�
 **2. インストールする**
 
 ```powershell
-Add-AppxPackage desktop/out/Dev/TextToSvgDiagramsForExcel.Dev_1.6.0.0.msixbundle
+Add-AppxPackage desktop/out/Dev/TextToSvgDiagramsForExcel.Dev_1.6.1.0.msixbundle
 ```
 
 - `.msixbundle` をダブルクリックしてもインストールできます。

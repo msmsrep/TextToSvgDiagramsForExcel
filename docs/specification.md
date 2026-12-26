@@ -2,7 +2,7 @@
 
 本書は現行実装（`src/core/*.ts`（デスクトップ版と共通のコード）, `src/taskpane/*.ts`, `src/taskpane/taskpane.html`, `src/taskpane/taskpane.css`, `manifest.xml`, `build.js`, `Installer/TextToSvgDiagramsForExcel.iss`）から起こした仕様書である。記述は実装の挙動を正とする。主要な挙動は `test/` の自動テストで検証している（§6.4）。
 
-- 対象バージョン: 1.6.0（`package.json` / マニフェスト `1.6.0.0`）
+- 対象バージョン: 1.6.1（`package.json` / マニフェスト `1.6.1.0`）
 - 作成日: 2026-10-21
 - 更新日: 2026-12-24
 
@@ -404,9 +404,9 @@ mermaid が報告する行は、mermaid が前処理した後のコードの行�
 
 **AI で作る**:
 - `navigator.gpu.requestAdapter()` がアダプターを返し、Worker があり、Cache Storage を実際に使える（サイトのデータの保存を禁じられていない）ときだけ、[Use AI (runs in this browser)] を表示する。既定はオンで、選択は localStorage（`fromText.useAi`）に保存する。オフにすると種類から `Gantt` を外し（選んでいたら `Auto` に戻す）、説明文をルール用に戻す。
-- モデルは `models.json` の `textModel`（`mermaid-0.8b-jaen4-qat128`）。アドインと同じサイトの `models/<名前>/` から Web Worker（`textModelWorker.js`）が読み、Cache Storage（`text-to-mermaid-model`）に保存する。サイトは 24 MiB を超えるファイルを部品（`<ファイル>.partN`、§6.3）で配るので、部品ごとに取って保存する（Chromium の Cache Storage は約 290MB の項目も受け付けない）。onnxruntime-web の WASM も同じように `/dist/ort/<版>/` から取って保存し、`env.wasm.wasmBinary` で渡す。モデルと WASM の部品以外の項目（別のモデル、別の版の WASM）は削除する。HTTP キャッシュには入れない（`cache: "no-store"`。二重に持たないため）。
-- 初回（保存されていないとき）は、大きさ（モデルと WASM の合計、MB）と「文章は送信しない」ことを示して [Download] を出し、押されたときだけダウンロードする。ダウンロード中は進み具合（%）を、生成中は `Creating with AI...` を表示し、[Cancel] で止められる（Worker を終了する）。そのあいだ文章・種類・AI の選択は変えられない。欄を閉じても止める。
-- 生成は ONNX Runtime Web の WebGPU で行い、KV キャッシュと conv / recurrent の状態は GPU に置いたまま次のトークンに渡す。手順と作り直しはデスクトップ版の `MermaidGenerator`（学習済みモデルの場合）と同じ（`textModel.ts`、共有の試験データ `test/fixtures/textModel.json`）: ChatML（考えない形式）で依頼し、閉じたコードブロックで止め、`MermaidTidy` と同じ整形のあと `mermaid.parse` で確かめる。読めないときや種類が違うときは最大 2 回作り直す（種類が `Auto` なら最初は答えが選んだ種類を付けて温度 0、その後は温度 0.7、top-p 0.9）。
+- モデルは `models.json` の `textModel`（`mermaid-0.8b-jaen7r64-s3-qat128`）。アドインと同じサイトの `models/<名前>/` から Web Worker（`textModelWorker.js`）が読み、Cache Storage（`text-to-mermaid-model`）に保存する。サイトは 24 MiB を超えるファイルを部品（`<ファイル>.partN`、§6.3）で配るので、部品ごとに取って保存する（Chromium の Cache Storage は約 290MB の項目も受け付けない）。onnxruntime-web の WASM も同じように `/dist/ort/<版>/` から取って保存し、`env.wasm.wasmBinary` で渡す。モデルと WASM の部品以外の項目（別のモデル、別の版の WASM）は削除する。HTTP キャッシュには入れない（`cache: "no-store"`。二重に持たないため）。
+- 初回（保存されていないとき）は、大きさ（モデルと WASM の合計、MB）と「文章は送信しない」ことを示して [Download] を出し、押されたときだけダウンロードする。別の（前の）モデルが保存されているときは、新しいモデルと入れ替えることを示す文にする。前のモデルは、ダウンロードを始めるときに消す。ダウンロード中は進み具合（%）を、生成中は `Creating with AI...` を表示し、[Cancel] で止められる（Worker を終了する）。そのあいだ文章・種類・AI の選択は変えられない。欄を閉じても止める。
+- 生成は ONNX Runtime Web の WebGPU で行い、KV キャッシュと conv / recurrent の状態は GPU に置いたまま次のトークンに渡す。手順と作り直しはデスクトップ版の `MermaidGenerator`（学習済みモデルの場合）と同じ（`textModel.ts`、共有の試験データ `test/fixtures/textModel.json`）: ChatML（考えない形式）で依頼し、閉じたコードブロックで止め、`MermaidTidy` と同じ整形と `MermaidSpelling` と同じつづりの直し（`spelling.ts`）のあと、`mermaid.parse` と、ガントの日付が決まるかで確かめる。読めないときや種類が違うときは最大 2 回作り直す（種類が `Auto` なら最初は答えが選んだ種類を付けて温度 0、その後は温度 0.7、top-p 0.9）。
 - 保存した部品は大きさを、読み込んだファイルは `models.json` の SHA-256 も確かめ、合わなければ消して一度だけ取り直す。
 - 文章のトークン数と答えの上限（768）の合計がモデルの文脈長（`genai_config.json` の `context_length`、4096）を超えるときは作らず、文章が長すぎることを表示する。
 - 待っているあいだに入力欄のコードが変わったり、別の図を読み込んだりしたときは、置き換えるかを欄で尋ね、[Replace] を押したときだけ置き換える。

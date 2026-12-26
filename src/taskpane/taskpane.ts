@@ -486,8 +486,8 @@ Office.onReady(() => {
   }
 
   /**
-   * Makes the code with the model. The first time, it asks before
-   * downloading the model; `confirmed` is the answer.
+   * Makes the code with the model. The first time, and when the
+   * add-in has a new model, it asks before downloading it; `confirmed` is the answer.
    */
   async function createWithAi(confirmed: boolean) {
     hideFromTextStatus();
@@ -501,9 +501,10 @@ Office.onReady(() => {
     aiWorking = true;
     updateFromTextControls();
     try {
-      if (!confirmed && !(await textModel.isDownloaded())) {
+      const state = confirmed ? "downloaded" : await textModel.downloadState();
+      if (state !== "downloaded") {
         const size = Math.round(textModelSize() / 1e6);
-        showFromTextStatus(t("aiDownloadConfirm", { size }), { download: true });
+        showFromTextStatus(t(state === "outdated" ? "aiUpdateConfirm" : "aiDownloadConfirm", { size }), { download: true });
         return;
       }
       showFromTextStatus(t("aiDownloading", { percent: 0 }), { cancel: true });

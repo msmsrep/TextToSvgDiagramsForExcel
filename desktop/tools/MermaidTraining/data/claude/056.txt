@@ -1,0 +1,125 @@
+=== flowchart
+A courier tries to deliver the parcel. If nobody is home, the courier leaves a note and tries again the next day. After the second failed try, the parcel goes to the pickup point. Once delivered, the customer signs for it.
+---
+flowchart TD
+    A["Courier tries to deliver the parcel"] --> B{"Somebody is home?"}
+    B -->|"Yes"| C["Customer signs for it"]
+    B -->|"No"| D{"Second failed try?"}
+    D -->|"No"| E["Leave a note"]
+    E --> F["Try again the next day"]
+    F --> B
+    D -->|"Yes"| G["Parcel goes to the pickup point"]
+=== flowchart
+A scholarship form is checked for missing papers. Complete forms are read by two teachers, and the committee then picks the winners. Students who are rejected at any step get a letter with the reason.
+---
+flowchart TD
+    A["Check the scholarship form"] --> B{"Missing papers?"}
+    B -->|"Yes"| C["Send a letter with the reason"]
+    B -->|"No"| D["Two teachers read the form"]
+    D --> E{"Rejected?"}
+    E -->|"Yes"| C
+    E -->|"No"| F{"Committee picks the student?"}
+    F -->|"Yes"| G["Winner"]
+    F -->|"No"| C
+=== flowchart
+Members borrow a tool from the shed by scanning its tag. They use it and bring it back within three days. If the tool is already reserved, the scanner beeps and the tool stays in the shed.
+---
+flowchart TD
+    A["Scan the tag of the tool"] --> B{"Already reserved?"}
+    B -->|"Yes"| C["Scanner beeps"]
+    C --> D["Tool stays in the shed"]
+    B -->|"No"| E["Borrow the tool"]
+    E --> F["Use it"]
+    F --> G["Bring it back within three days"]
+=== flowchart
+For every name on the guest list, the assistant checks for an address. Guests without one are asked for it by phone. An invitation is printed for each guest with an address. After the last name, all invitations are posted together.
+---
+flowchart TD
+    A["Take the next name on the guest list"] --> B{"Has an address?"}
+    B -->|"No"| C["Ask for it by phone"]
+    B -->|"Yes"| D["Print an invitation"]
+    C --> D
+    D --> E{"Last name?"}
+    E -->|"No"| A
+    E -->|"Yes"| F["Post all invitations together"]
+=== flowchart
+A caller chooses a language. Spanish calls go to the Madrid office, French calls to the Paris office, and all other calls to the main desk. If the office does not answer within a minute, the caller can leave a message.
+---
+flowchart TD
+    A["Caller chooses a language"] --> B{"Language?"}
+    B -->|"Spanish"| C["Madrid office"]
+    B -->|"French"| D["Paris office"]
+    B -->|"Other"| E["Main desk"]
+    C --> F{"Answers within a minute?"}
+    D --> F
+    E --> F
+    F -->|"No"| G["Caller can leave a message"]
+    F -->|"Yes"| H["Talk to the office"]
+=== flowchart
+To activate a gift card, scan it and choose the amount. If the card is damaged, take a new one from the drawer and scan that. If the payment is refused, cancel the activation. Otherwise print the receipt and hand over the card.
+---
+flowchart TD
+    A["Scan the gift card"] --> B{"Card is damaged?"}
+    B -->|"Yes"| C["Take a new one from the drawer"]
+    C --> A
+    B -->|"No"| D["Choose the amount"]
+    D --> E{"Payment is refused?"}
+    E -->|"Yes"| F["Cancel the activation"]
+    E -->|"No"| G["Print the receipt"]
+    G --> H["Hand over the card"]
+=== flowchart
+If the projector shows no picture, check the cable first. If it is loose, push it in. If it is fine, choose the right input. If there is still no picture, call the technician.
+---
+flowchart TD
+    A["Check the cable"] --> B{"Loose?"}
+    B -->|"Yes"| C["Push it in"]
+    B -->|"No"| D["Choose the right input"]
+    C --> E{"Still no picture?"}
+    D --> E
+    E -->|"Yes"| F["Call the technician"]
+    E -->|"No"| G["Start the presentation"]
+=== flowchart
+When the washing powder runs low, the sensor adds it to the shopping list. The list is ordered every Friday. If the shop is out of stock, a similar brand is ordered instead. The delivery arrives on Saturday.
+---
+flowchart TD
+    A["Washing powder runs low"] --> B["Sensor adds it to the shopping list"]
+    B --> C{"Shop is out of stock?"}
+    C -->|"No"| D["Order the list on Friday"]
+    C -->|"Yes"| E["Order a similar brand"]
+    D --> F["Delivery arrives on Saturday"]
+    E --> F
+=== flowchart
+A user asks to close an account. The system checks for unpaid bills. If there are any, the user has to pay them first. Then the system waits 14 days. If the user logs in during that time, the request is cancelled; otherwise the account is deleted.
+---
+flowchart TD
+    A["User asks to close an account"] --> B{"Unpaid bills?"}
+    B -->|"Yes"| C["User pays the bills"]
+    C --> D["Wait 14 days"]
+    B -->|"No"| D
+    D --> E{"User logs in?"}
+    E -->|"Yes"| F["Cancel the request"]
+    E -->|"No"| G["Delete the account"]
+=== flowchart
+Samples arrive at the lab and get a barcode. Any sample above 8 degrees is thrown away and the sender is told. The others are tested. Unclear results are tested once more, and clear results are released to the doctor.
+---
+flowchart TD
+    A["Samples arrive at the lab"] --> B["Get a barcode"]
+    B --> C{"Above 8 degrees?"}
+    C -->|"Yes"| D["Throw the sample away"]
+    D --> E["Tell the sender"]
+    C -->|"No"| F["Test the sample"]
+    F --> G{"Clear result?"}
+    G -->|"No"| F
+    G -->|"Yes"| H["Release the result to the doctor"]
+=== flowchart
+Before the ferry leaves, the crew counts the passengers. If the number is over the limit, the last passengers wait for the next ferry. The crew then closes the ramp. If the wind is too strong, the trip is called off and tickets are refunded.
+---
+flowchart TD
+    A{"Wind is too strong?"} -->|"Yes"| B["Call off the trip"]
+    B --> C["Refund the tickets"]
+    A -->|"No"| D["Crew counts the passengers"]
+    D --> E{"Over the limit?"}
+    E -->|"Yes"| F["Last passengers wait for the next ferry"]
+    F --> G["Close the ramp"]
+    E -->|"No"| G
+    G --> H["Ferry leaves"]

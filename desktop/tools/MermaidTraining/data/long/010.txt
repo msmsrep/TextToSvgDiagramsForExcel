@@ -1,0 +1,75 @@
+=== flowchart
+$c=gym|pool|climbing hall
+$n=48|24|72
+This is the procedure for an injury at the $c. The staff member on duty stops the activity and looks at the injury. ## a Stop the activity ; b Look at the injury
+A minor injury is treated with the first aid kit. For a serious injury, the staff member calls an ambulance and someone waits at the entrance to show the way. ## c? Serious injury? No>d Yes>e ; d Treat with the first aid kit >+ ; e Call an ambulance ; f Wait at the entrance to show the way >+
+~If the person is a minor, the parents are called. If they do not answer, the emergency contact is called. ## g? Person is a minor? Yes>h No>+ ; h Call the parents ; i? Parents answer? Yes>+ No>j ; j Call the emergency contact >+
+The staff member fills in an accident report within $n hours. ## k Fill in an accident report
+~If equipment caused the accident, it is locked away until a technician has checked it. When the check finds a defect, the equipment is replaced; otherwise it goes back into use. ## l? Equipment caused the accident? Yes>m No>+ ; m Lock the equipment away ; n Technician checks it ; o? Defect found? Yes>p No>q ; p Replace the equipment >+ ; q Put it back into use >+
+The manager reads the report and files it. ## r Manager reads the report ; s File the report
+=== flowchart
+$t=paralegal|junior associate|legal assistant
+Taking on a new client at our law firm. The receptionist writes down the client's details, and a $t searches for conflicts of interest. If there is a conflict, the firm declines the case and recommends another firm. ## a Write down the client's details ; b Search for conflicts of interest ; c? Conflict found? Yes>d No>+ ; d Decline the case ; e Recommend another firm >.
+~The client then has a free 30-minute meeting with a lawyer. If the lawyer thinks the case is weak, the lawyer tells the client so, and the client decides whether to go on. A client who does not want to go on pays nothing. ## f Free meeting with a lawyer ; g? Case is weak? Yes>h No>+ ; h Tell the client ; i? Client wants to go on? Yes>+ No>j ; j Pay nothing >.
+The lawyer proposes a fee. If the client finds it too high, the lawyer offers payment in installments. ## k Propose a fee ; l? Fee too high for the client? Yes>m No>+ ; m Offer payment in installments >+
+The client signs the engagement letter, and the $t opens a file. ## n Client signs the engagement letter ; o Open a file
+~The $t adds all court dates to the calendar. ## p Add the court dates to the calendar
+=== flowchart
+$m=cookies|bread rolls|muffins
+$d=metal detector|X-ray scanner
+The packing line for $m runs without an operator most of the time. The oven belt drops the $m onto the cooling belt. A sensor measures their temperature, and the belt keeps moving until they are below 30 degrees. ## a Drop the $m onto the cooling belt ; b Measure the temperature ; c? Below 30 degrees? No>d Yes>+ ; d Keep the belt moving >b
+~A camera looks at the shape. Broken ones fall into a bin and are sold as animal feed. ## e Camera looks at the shape ; f? Broken? Yes>g No>+ ; g Drop into a bin ; h Sell as animal feed >.
+The machine fills a bag and weighs it. Bags that are too light go back to be filled up. ## i Fill a bag ; j Weigh the bag ; k? Too light? Yes>i No>+
+~Every bag passes the $d. If it finds something, the line stops and an operator checks the bag before the line starts again. ## l Pass the $d ; m? Something found? Yes>n No>+ ; n Stop the line ; o Operator checks the bag ; o2 Start the line again >+
+Twelve bags go into a box, and the box gets a label. While the pallet has room, the box is stacked on it; a full pallet is wrapped and taken to the warehouse. ## p Put twelve bags into a box ; q Label the box ; r Stack the box on the pallet ; s? Pallet full? No>i Yes>t ; t Wrap the pallet ; u Take it to the warehouse
+=== flowchart
+$s=Senior engineers|Team leads|Architects
+$x=a design review|a kickoff meeting
+How we decide whether to buy or build a tool. Somebody describes the need in a one-page note. $s read the note and ask whether an existing tool already covers the need. If one does, we simply use it. ## a Describe the need in a one-page note ; b $s read the note ; c? Existing tool covers the need? Yes>d No>+ ; d Use the existing tool >.
+We compare up to three products on the market. If none of them fits, we build our own. If one fits, we ask for the price. ## e Compare up to three products ; f? One of them fits? No>j Yes>g ; g Ask for the price ; h? Price within the budget? Yes>i No>j
+When the price is within the budget, we buy it and run a one-month pilot. When it is not, we build our own as well. ## i Buy it ; i2 Run a one-month pilot ; i3? Pilot successful? Yes>+ No>e
+If the pilot fails, we go back to comparing products. ## k Roll it out to everyone >z
+Building starts with $x, and the first version has to be ready in six weeks. ## j Start with $x ; l Build the first version in six weeks >z
+Either way, somebody is named as the owner of the tool. ## z Name an owner of the tool
+=== flowchart
+$a=turtle|seal|dolphin
+Stranded $a protocol for beach patrols:
+First, keep people and dogs away and call the rescue center. The rescue center asks for a photo to see whether the $a is alive. If it is dead, the patrol records the place and the city removes the body. ## a Keep people and dogs away ; b Call the rescue center ; c? The $a is alive? No>d Yes>+ ; d Record the place ; e City removes the body >.
+~If it is alive, keep its skin wet and shaded until the team comes. ## f Keep its skin wet and shaded
+The rescue team examines it. A healthy $a is carried back to the water. An injured one is taken to the clinic. ## g Rescue team examines it ; h? Injured? No>i Yes>j ; i Carry it back to the water >n ; j Take it to the clinic
+The vet treats it and tests its blood every week. As long as the results are poor, the treatment goes on. ## k Vet treats it ; l Test its blood every week ; m? Results still poor? Yes>k No>+
+~Once it is healthy, it gets a satellite tag. ## o Attach a satellite tag
+It is released at a quiet beach. ## p Release it at a quiet beach
+In both cases the center adds the $a to its database. ## n Add the $a to the database
+=== sequence
+$p=broker|leasing agent|real estate agent
+$b=bank|credit union|lender
+Renting an office step by step. The company tells the $p what it needs. The $p asks the building owner for a viewing, and the owner proposes a date. The $p passes the date on to the company. ## C=Company ; P=$p ; O=Building owner ; B=$b ; L=Lawyer ; M=Movers ; C>P Explain what it needs ; P>O Ask for a viewing ; O=>P Proposed date ; P=>C Pass the date on
+After the viewing, the company makes an offer to the $p, who forwards it to the owner. If the owner accepts, the owner sends the $p a draft lease. If the owner refuses, the $p asks the company for a higher offer. ## C>P Make an offer ; P>O Forward the offer ; alt Owner accepts ; O=>P Draft lease ; else Owner refuses ; O=>P Refusal ; P>C Ask for a higher offer ; end
+~The company sends the lease to its lawyer, and the lawyer returns it with comments. ## C>L Send the lease ; L=>C Comments
+~The owner wants a guarantee, so the company asks its $b for one, and the $b sends the guarantee to the owner. ## C>B Ask for a guarantee ; B>O Send the guarantee
+The company signs the lease and pays the first rent to the owner, and the owner hands over the keys. ## C>O Sign the lease ; C>O Pay the first rent ; O=>C Hand over the keys
+~The company books the movers, and the movers confirm the day. ## C>M Book the day ; M=>C Confirm the day
+=== sequence
+$r=recommendation service|ranking service|search service
+$k=Redis|Memcached
+How the home page of the music app is loaded. The music app sends the session token to the gateway. The gateway asks the auth service to check the token, and the auth service returns the user ID. ## A=Music app ; G=Gateway ; S=Auth service ; R=$r ; K=$k ; D=Track database ; L=Listener ; A>G Send the session token ; G>S Check the token ; S=>G User ID
+~If the token has expired, the gateway tells the music app to sign in again, and the music app shows the login screen to the listener. ## opt Token has expired ; G=>A Sign in again ; A>L Show the login screen ; end
+The gateway asks the $r for playlists. The $r looks in $k first. If the playlists are there, it returns them right away. If not, it reads the listening history from the track database, saves the new playlists in $k, and returns them. ## G>R Ask for playlists ; R>K Look for the playlists ; alt Playlists are there ; K=>R Playlists ; R=>G Playlists ; else Not there ; K=>R Nothing found ; R>D Read the listening history ; D=>R Listening history ; R>K Save the new playlists ; R=>G Playlists ; end
+The gateway sends the playlists to the music app, which shows them to the listener. ## G=>A Playlists ; A>L Show the playlists
+~Every time the listener skips a song, the music app reports it to the gateway. ## loop Every skipped song ; L>A Skip a song ; A>G Report the skip ; end
+=== sequence
+$t=translator|court interpreter|sign language interpreter
+The clerk of the court needs a $t for a hearing. The clerk sends a request to the agency. The agency asks a $t about the date, and the $t answers. ## K=Clerk ; A=Agency ; T=$t ; J=Judge ; L=Lawyer ; F=Finance office ; K>A Send a request ; A>T Ask about the date ; T=>A Answer
+If the $t is free, the agency confirms the booking to the clerk. If not, the agency suggests another date, and the clerk asks the judge to move the hearing. ## alt Free on that date ; A=>K Confirm the booking ; else Not free ; A=>K Suggest another date ; K>J Ask to move the hearing ; J=>K New date ; end
+~The lawyer sends the documents to the clerk, and the clerk forwards them to the $t. ## L>K Send the documents ; K>T Forward the documents
+During the hearing the judge asks questions, and the $t repeats them for the witness. The witness answers, and the $t translates the answers for the judge. ## J>T Ask questions ; W=Witness ; T>W Repeat the questions ; W=>T Answers ; T=>J Translated answers
+~Afterwards the $t sends a time sheet to the agency, the agency bills the finance office, and the finance office pays the agency. ## T>A Send a time sheet ; A>F Send the bill ; F>A Pay the bill
+=== gantt
+$v=vineyard|orchard|olive grove
+Year plan for the $v. Pruning lasts from 2027-01-11 to 2027-02-19. After the pruning, the branches are cleared away in 8 days, and the supports are repaired in the 12 days after that. ## title Year plan for the $v ; [Winter] ; a1 Pruning 2027-01-11 2027-02-19 ; a2 Clear away the branches @a1 8d ; a3 Repair the supports @a2 12d
+~New trees and vines are planted from 2027-03-22 for 10 days. ## [Spring] ; b1 Plant new trees and vines 2027-03-22 10d
+~The watering system is checked for 3 days from 2027-04-12 and then runs for 120 days. ## [Water] ; c1 Check the watering system 2027-04-12 3d ; c2 Run the watering system @c1 120d
+The harvest starts on 2027-09-06 and takes four weeks. Sorting the fruit takes 5 days after the harvest. ## [Autumn] ; d1 Harvest 2027-09-06 28d ; d2 Sort the fruit @d1 5d
+~A harvest party takes place on 2027-10-16. ## d3 Harvest party 2027-10-16 1d
+The books are closed on 2027-12-20. ## [End of the year] ; e1 Close the books 2027-12-20 *

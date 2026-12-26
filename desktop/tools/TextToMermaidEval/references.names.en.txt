@@ -1,0 +1,97 @@
+=== name-flow-figma
+flowchart TD
+    A["Priyanka draws the component in Figma"] --> B["Tobias builds it in Storybook"]
+    B --> C["Chromatic compares the screenshots"]
+    C --> D{"Match?"}
+    D -->|"Yes"| E["Tobias merges the branch"]
+    D -->|"No"| F["Tobias fixes the component"]
+    F --> C
+=== name-flow-router
+flowchart TD
+    A["Unplug the old Netgear router"] --> B["Connect the Archer AX55 to the modem"]
+    B --> C{"Color of the WAN light"}
+    C -->|"Orange"| D["Call Comcast"]
+    C -->|"Green"| E["Install OpenWrt"]
+    E --> F["Set the Wi-Fi password"]
+=== name-flow-invoices
+flowchart TD
+    A["Import receipts from Expensify into QuickBooks"] --> B["Ms. Okonkwo checks the totals"]
+    B --> C{"Totals agree?"}
+    C -->|"Yes"| D["QuickBooks closes the month"]
+    C -->|"No"| E["Mr. Lindqvist corrects the receipts in Expensify"]
+    E --> A
+=== name-seq-twilio
+sequenceDiagram
+    participant C as Caller
+    participant T as Twilio
+    participant H as Heroku app
+    participant Z as Zendesk
+    C->>T: Dial the hotline
+    T->>H: Send the call details
+    H->>Z: Look up the caller
+    Z-->>H: Open tickets
+    H-->>T: Which agent to use
+    T-->>C: Connect
+=== name-seq-kafka
+sequenceDiagram
+    participant M as MySQL
+    participant D as Debezium
+    participant K as Kafka
+    participant F as Flink
+    participant S as Snowflake
+    participant L as Looker
+    M->>D: Send its change log
+    D->>K: Publish the changes
+    K->>F: Deliver the changes
+    F->>S: Write the totals
+    L->>S: Query
+    S-->>L: Totals
+=== name-seq-suppliers
+sequenceDiagram
+    participant H as Halvorsen Marine
+    participant M as Marchetti Foundry
+    participant R as Rotterdam warehouse
+    H->>M: Order two winches
+    M->>R: Ask for stock
+    R-->>M: One is left
+    M->>H: Offer a partial delivery
+    H-->>M: Accept
+=== name-seq-passkey
+sequenceDiagram
+    participant F as Firefox
+    participant K as Keycloak
+    participant Y as YubiKey
+    F->>K: Ask for a login challenge
+    K-->>F: Login challenge
+    F->>Y: Pass the challenge
+    Y-->>F: Signature
+    F->>K: Send the signature
+    K-->>F: Session cookie
+=== name-seq-homekit
+sequenceDiagram
+    participant O as Oluwaseun
+    participant H as HomePod
+    participant B as Philips Hue bridge
+    O->>H: Ask Siri to dim the lights
+    H->>B: Send the command
+    B-->>H: Confirm the change
+    H-->>O: Tell that it is done
+=== name-seq-vet
+sequenceDiagram
+    participant A as Mrs. Abernathy
+    participant N as Dr. Nakagawa
+    participant I as IDEXX
+    A->>N: Bring her dog Biscuit
+    N->>I: Send a blood sample
+    I-->>N: Return the results
+    N-->>A: Prescribe Apoquel
+=== name-gantt-jira
+gantt
+    title Moving from Trello to Jira
+    dateFormat YYYY-MM-DD
+    section Migration
+    Atlassian contract :a1, 2027-02-01, 10d
+    Trello export :a2, after a1, 5d
+    Jira setup :a3, after a2, 12d
+    Confluence templates :a4, 2027-03-08, 8d
+    Go-live :milestone, a5, 2027-03-22, 0d

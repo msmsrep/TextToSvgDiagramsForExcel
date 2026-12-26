@@ -64,6 +64,15 @@ public class TextModelFixtureTests
     }
 
     [Fact]
+    public void CorrectsSpelling()
+    {
+        foreach (var c in Cases("spelling"))
+        {
+            Assert.Equal(c[2].GetString(), MermaidSpelling.Fix(c[0].GetString()!, c[1].GetString()!));
+        }
+    }
+
+    [Fact]
     public void AsksATunedModelAsInTraining()
     {
         foreach (var c in Cases("tunedRequest"))

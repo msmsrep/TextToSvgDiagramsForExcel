@@ -55,6 +55,10 @@ public sealed class MermaidGenerator(IChatModel model, Func<string, Cancellation
             var grammar = Tuned && UseGrammar ? MermaidGrammar.For(grammarKind) : null;
             var answer = await model.CompleteAsync(messages, MaxTokens, MermaidPrompt.IsComplete, cancellationToken, temperature, grammar);
             var code = MermaidTidy.Apply(MermaidPrompt.ExtractCode(answer));
+            if (Tuned)
+            {
+                code = MermaidSpelling.Fix(text, code);
+            }
             var result = string.IsNullOrWhiteSpace(code)
                 ? new CodeCheck(false, Message: "The answer has no Mermaid code.")
                 : await check(code, cancellationToken);

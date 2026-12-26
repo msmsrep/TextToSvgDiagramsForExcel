@@ -52,6 +52,15 @@ async function handle(request) {
   }
   try {
     const { diagramType } = await mermaid.parse(String(request));
+    if (diagramType === "gantt") {
+      // As parseMermaid (src/core/render.ts): dates that only drawing would trip over.
+      const { db } = await mermaid.mermaidAPI.getDiagramFromText(String(request));
+      const isDate = (date) => date !== undefined && !Number.isNaN(date.getTime());
+      const undated = db.getTasks().find((t) => !isDate(t.startTime) || !isDate(t.endTime));
+      if (undated) {
+        throw new Error(`The task "${undated.task.trim()}" has no start or end date.`);
+      }
+    }
     return { valid: true, type: diagramType };
   } catch (e) {
     return { valid: false, message: e instanceof Error ? e.message : String(e) };

@@ -12,16 +12,16 @@
 dotnet run --project desktop/tools/TextToMermaidEval
 
 # ローカルモデルも測る（作り直しは最大 2 回）
-dotnet run --project desktop/tools/TextToMermaidEval -c Release -- --model desktop/models/mermaid-0.8b-jaen4-qat128 --repairs 2
+dotnet run --project desktop/tools/TextToMermaidEval -c Release -- --model desktop/models/mermaid-0.8b-jaen7r64-s3-qat128 --repairs 2
 ```
 
 英語のケースで測るときは `--cases` を付ける。正解は、同じフォルダの `references.en.txt` を使う（`cases.<言語>.json` に `references.<言語>.txt` が対応する）。
 
 ```bash
-dotnet run --project desktop/tools/TextToMermaidEval -c Release -- --cases desktop/tools/TextToMermaidEval/cases.en.json --model desktop/models/mermaid-0.8b-jaen4-qat128 --repairs 0
+dotnet run --project desktop/tools/TextToMermaidEval -c Release -- --cases desktop/tools/TextToMermaidEval/cases.en.json --model desktop/models/mermaid-0.8b-jaen7r64-s3-qat128 --repairs 0
 ```
 
-使うモデルは、この用途に学習させた `mermaid-0.8b-jaen4-qat128`（作り方は `desktop/tools/MermaidTraining/README.md`）。フォルダに `text-to-mermaid.json` があれば、指示や例を付けずに文章だけを送る。
+使うモデルは、この用途に学習させた `mermaid-0.8b-jaen7r64-s3-qat128`（作り方は `desktop/tools/MermaidTraining/README.md`）。フォルダに `text-to-mermaid.json` があれば、指示や例を付けずに文章だけを送る。
 
 ## 指標
 
@@ -34,6 +34,7 @@ dotnet run --project desktop/tools/TextToMermaidEval -c Release -- --cases deskt
 | conditions | フローチャートの分岐で、正解と同じ矢印についた条件（「はい」「いいえ」など）が正解と合った数 |
 | valid on 1st try | 作り直しなしで読めた数 |
 | keyword recall | 期待する語（`keywords`）がコードに含まれた割合。内容の目安で、分岐の正しさまでは見ない |
+| foreign words | 文章にない語がラベルに出たケースの数。固有名詞の写し間違い（「GitHub」→「GraphQL」）と、つづりの崩れ（「Reqest」）を見る（下の「文章にない語」） |
 | avg s / max s | 1 件あたりの時間（作り直しを含む） |
 
 `structure` は数が足りているかを見るだけで、分岐の向きや並びの正しさまでは見ない。そこは `content` と `conditions` で見る。
@@ -68,6 +69,37 @@ dotnet run --project desktop/tools/TextToMermaidEval -c Release -- --rescore des
 - `--grammar off` を付けると、学習済みのモデルを `MermaidGrammar` で縛らずに作らせる（既定は縛る。アプリと同じ）。
 - `--ff on` を付けると、文法が 1 通りしか許さないトークンを早送りする（既定は切。アプリと同じ）。
 
+## 文章にない語（`foreign words`）
+
+- 日本語の文章では、ラベルの中の 3 文字以上の英字とカタカナの語のうち、文章にも正解の図にもないものを数える。漢字に化けたもの（「SAML」→「サ姆」）は拾えない。
+- 英語の文章では、言い換え（"sent" → "Send"）を拾わないように、英語のケースと正解のどれかに出てくる語は数えない。途中に大文字のある語（"GraphQL"）は、ほかのケースにあっても数える。ふつうの言い換えが少し混ざるので、値そのものより、モデルどうしの差を見る。
+
+## 長文と固有名詞のケース（`cases.long.*.json`、`cases.names.*.json`）
+
+2026-12-24 に足した。ふだんの評価は短い文章（日本語は最長 131 字）だけなので、別の組にした。ふだんの評価の値は、これまでの結果とそのまま比べられる。
+
+| 組 | 件数 | 中身 |
+|---|---|---|
+| `long.ja` / `long.en` | 16 / 10 | 日本語 322〜380 字、英語 728〜959 字。1 つの図に手順・やり取り・作業が 10〜20 |
+| `names.ja` / `names.en` | 16 / 10 | 製品名、会社名、人名、型番の多い短い文章。`keywords` は写すべき名前なので、`keyword recall` が名前を正しく写せた割合になる |
+
+外したケースを見て学習データを足してよい（取り置きのケースとは違う）。件数が少ないので、幅は広い。
+
+## アドイン版を測る（`web/`）
+
+アドイン版は WebGPU で動き、文法の縛りもないので、デスクトップ版とは答えが違う。アドインと同じコード（Worker、作り直し、`mermaid.parse`）でケースを解き、同じ採点をする。
+
+```bash
+npm run build:dev
+node desktop/tools/TextToMermaidEval/web/serve.mjs
+```
+
+表示されたアドレスを WebGPU のあるブラウザーで開く。`?cases=ja,long.ja` のように組を選ぶ。答えは組ごとに `desktop/out/eval/web/<組>.json` に入る。サーバーはこの PC からしか見えない。
+
+```bash
+dotnet run --project desktop/tools/TextToMermaidEval -c Release -- --cases desktop/tools/TextToMermaidEval/cases.long.ja.json --answers desktop/out/eval/web/long.ja.json
+```
+
 ## 誤差の幅と、2 つの結果の比べ方
 
 `content` の列の括弧の中は、95% の幅。ケースを選び直したとき（同じ件数を、重なりを許して 4,000 回引き直す）に平均が動く範囲で、150 件ではおよそ ±0.03、24 件では ±0.1 になる。
@@ -80,10 +112,20 @@ dotnet run --project desktop/tools/TextToMermaidEval -c Release -- --compare des
 
 差の平均と、その 95% の幅が出る。幅が 0 をまたぐときは「within chance」で、良くなったとも悪くなったとも言えない。たとえば `jaen2` → `jaen3`（日本語）は +0.015（−0.012〜+0.043）で誤差の範囲。24 層 → 16 層は −0.116（−0.160〜−0.074）ではっきり悪い。
 
+## 複数の答えから選ぶ（`consensus.mjs`）
+
+`--samples 4` を付けると、いつもの答えのほかに、温度 0.7（`--sample-temp` で変える）の答えを 4 つ作って保存する。`consensus.mjs` は、ほかの答えと最も似たものを選んだときの `content` を出す。結果は [MermaidTraining](../MermaidTraining/README.md) に書いた（不採用）。
+
+```powershell
+dotnet run --project desktop/tools/TextToMermaidEval -c Release -- --model <フォルダー> --samples 4
+node desktop/tools/TextToMermaidEval/consensus.mjs <保存した .json> desktop/tools/TextToMermaidEval/references.ja.txt
+```
+
 ## 取り置きのケース（`cases.holdout.*.json`）
 
 日本語 40 件（フローチャート 22、シーケンス 12、ガント 6）と英語 24 件（13、8、3）。これまでの評価で外したケースに合わせて学習データを足してきたため、評価のケースに合わせ込んでいないかを確かめるために作った（2026-11-19）。
 
+- 長文の取り置き（`cases.holdout.long.*.json`、日本語 8 件と英語 6 件）は 2026-12-24 に足した。長い学習データを足し始めたので、その採用を決めるときにだけ使う。
 - 採用を決める前の確認にだけ使う。外したケースを見て学習データを足すのは、ふだんの評価（`cases.ja.json` と `cases.en.json`）だけにする。取り置きのケースに合わせて足すと、確かめる役に立たなくなる。
 - 型はふだんの評価と同じ（分岐、3 つ以上に分かれる分岐、繰り返し、「先に」「〜の前に」、状態の移り変わり、矢印・箇条書き・番号つき、階層、仲介役を通すやり取り、`alt` / `opt` / `loop`、並行と節目のあるガント）。題材は、学習データとふだんの評価のどちらとも重ならないものにした（文章の 3 文字の並びの重なり（Jaccard）がどれとも 0.25 未満）。
 - `make_data.py` は `cases.*.json` をすべて読むので、取り置きのケースに似た組も学習データから落とされる。

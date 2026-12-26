@@ -1,0 +1,160 @@
+=== name-flow-terraform
+flowchart TD
+    A["開発者がTerraformの設定をBitbucketに登録"] --> B{"Jenkinsが差分を確認<br>問題がない？"}
+    B -->|"はい"| C["AWSに反映"]
+    B -->|"いいえ"| D["Microsoft Teamsに知らせる"]
+    C --> E["Datadogで監視"]
+=== name-flow-photo-retouch
+flowchart TD
+    A["写真をLightroomに取り込む"] --> B["明るさを直す"]
+    B --> C{"合成が必要？"}
+    C -->|"はい"| D["Photoshopで加工"]
+    C -->|"いいえ"| E["JPEGで書き出す"]
+    D --> E
+    E --> F["Dropboxで納品"]
+=== name-flow-crm
+flowchart TD
+    A["HubSpotに届いた問い合わせをSalesforceに登録"] --> B{"見込みが高い？"}
+    B -->|"はい"| C["佐々木さんがZoomで商談"]
+    B -->|"いいえ"| D["メールマガジンの配信先に加える"]
+    C --> E["Kintoneに議事録を残す"]
+=== name-flow-model-number
+flowchart TD
+    A["KX-240が起動しない"] --> B{"画面にE-17が出ている？"}
+    B -->|"はい"| C["RTX5070を挿し直す"]
+    B -->|"いいえ"| D["BIOSを初期化"]
+    C --> E["Windowsを起動"]
+    D --> E
+=== name-flow-people
+flowchart TD
+    A["小野寺さんがサンプルを焙煎"] --> B{"ナカムラさんが味を確かめる<br>合格？"}
+    B -->|"はい"| C["ウィリアムズさんがサントス港の業者に発注"]
+    B -->|"いいえ"| A
+=== name-seq-github-actions
+sequenceDiagram
+    participant G as GitHub Actions
+    participant D as Docker Hub
+    participant K as Kubernetes
+    participant S as Slack
+    G->>D: イメージを送る
+    D-->>G: 受け取りの結果
+    G->>K: 更新を依頼
+    K-->>G: 完了
+    G->>S: 通知
+=== name-seq-print-server
+sequenceDiagram
+    participant T as タブレット
+    participant P as プリントサーバー
+    participant C as クラウドストレージ
+    participant L as ラベルプリンター
+    T->>P: 印刷を依頼
+    P->>C: ひな形を要求
+    C-->>P: ひな形
+    P->>L: データを送る
+    L-->>P: 完了
+    P-->>T: 結果を知らせる
+=== name-seq-stripe
+sequenceDiagram
+    participant C as お客様
+    participant S as Shopify
+    participant P as Stripe
+    participant G as SendGrid
+    C->>S: 購入を確定
+    S->>P: 決済を依頼
+    P-->>S: 決済番号
+    S->>G: 確認メールの送信を頼む
+    G->>C: メールを届ける
+=== name-seq-cache-db
+sequenceDiagram
+    participant N as Nginx
+    participant F as FastAPI
+    participant R as Redis
+    participant P as PostgreSQL
+    N->>F: リクエストを渡す
+    F->>R: 値を問い合わせる
+    R-->>F: 値がない
+    F->>P: 検索
+    P-->>F: 結果
+    F-->>N: 応答
+=== name-seq-voice
+sequenceDiagram
+    participant F as 家族
+    participant A as Alexa
+    participant S as SwitchBotのサーバー
+    participant H as ハブミニ
+    participant E as エアコン
+    F->>A: 部屋を涼しくして
+    A->>S: 指示を送る
+    S->>H: 運転の指示
+    H->>E: 運転の信号
+    S-->>A: 結果
+    A-->>F: 声で答える
+=== name-seq-trading
+sequenceDiagram
+    participant Y as ヤマネ精機
+    participant T as トーレス物産
+    participant H as ハノイ工場
+    Y->>T: ベアリングを注文
+    T->>H: 生産を指示
+    H-->>T: 出荷日を回答
+    T-->>Y: 納期を伝える
+    H->>Y: 製品を直送
+=== name-seq-saml
+sequenceDiagram
+    participant E as 社員
+    participant C as Chrome
+    participant B as Box
+    participant O as Okta
+    E->>C: Boxを開く
+    C->>B: アクセス
+    B-->>C: Oktaに転送
+    C->>O: ログイン情報を送る
+    O-->>C: SAMLの応答
+    C->>B: SAMLの応答を渡す
+    B-->>C: ファイルの一覧を表示
+=== name-seq-mqtt
+sequenceDiagram
+    participant R as Raspberry Pi
+    participant M as Mosquitto
+    participant T as Telegraf
+    participant I as InfluxDB
+    participant G as Grafana
+    R->>M: 温度を送る
+    M->>T: 温度を配る
+    T->>I: 書き込む
+    G->>I: 直近の値を問い合わせる
+    I-->>G: 値
+=== name-seq-llm
+sequenceDiagram
+    participant E as 社員
+    participant U as チャット画面
+    participant L as LangChain
+    participant S as Elasticsearch
+    participant C as Claude
+    E->>U: 質問
+    U->>L: 質問を渡す
+    L->>S: 社内文書を探す
+    S-->>L: 候補
+    L->>C: 質問と候補を送る
+    C-->>L: 回答
+    L-->>U: 回答
+=== name-gantt-sap
+gantt
+    title SAP S/4HANAへの移行
+    dateFormat YYYY-MM-DD
+    section 移行
+    Azureの環境構築 :a1, 2027-01-12, 20d
+    マスターデータの移行 :a2, after a1, 15d
+    Tableauの帳票の作り直し :a3, after a2, 25d
+    ユーザートレーニング :a4, 2027-04-05, 10d
+    切り替え :milestone, a5, 2027-05-06, 0d
+=== name-gantt-festival
+gantt
+    title 音楽フェスの準備
+    dateFormat YYYY-MM-DD
+    section 準備
+    ザ・ハリケーンズとの出演交渉 :a1, 2027-03-01, 14d
+    モーリス企画のポスター制作 :a2, after a1, 10d
+    ドローン撮影の許可申請 :a3, 2027-04-01, 21d
+    ステージの設営 :a4, 2027-05-20, 3d
+    本番 :milestone, a5, 2027-05-23, 0d

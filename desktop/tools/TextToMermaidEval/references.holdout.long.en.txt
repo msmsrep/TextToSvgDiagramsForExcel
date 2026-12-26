@@ -1,0 +1,149 @@
+=== h-long-flow-auction
+flowchart TD
+    A["Specialist examines the painting"] --> B{"Gap in the provenance?"}
+    B -->|"Yes"| C["Compare with the register of stolen art"]
+    B -->|"No"| F["Set an estimate"]
+    C --> D{"Found there?"}
+    D -->|"Yes"| E["Inform the police"]
+    D -->|"No"| F
+    F --> G["Propose a reserve price to the consignor"]
+    G --> H{"Consignor agrees?"}
+    H -->|"No"| I["Consignor suggests another figure"]
+    H -->|"Yes"| J["Photograph the painting"]
+    I --> G
+    J --> K["Print it in the catalogue"]
+    K --> L["Open the bidding"]
+    L --> M{"Highest bid reaches the reserve price?"}
+    M -->|"Yes"| N["Painting is sold"]
+    M -->|"No"| Q["Offer it privately for a month"]
+    N --> O["Buyer pays within ten days"]
+    O --> P["Ship the painting to the buyer"]
+    Q --> R["Return it to the consignor"]
+=== h-long-flow-lifeguard
+flowchart TD
+    A["Look at the waves and the wind"] --> B{"Conditions"}
+    B -->|"Calm"| C["Raise the green flag"]
+    B -->|"Moderate"| D["Raise the yellow flag"]
+    B -->|"Dangerous"| E["Raise the red flag"]
+    C --> G["Count the swimmers"]
+    D --> G
+    E --> F["Wait an hour"]
+    F --> A
+    G --> H{"More than fifty?"}
+    H -->|"Yes"| I["Call a second guard"]
+    H -->|"No"| J["Watch the water"]
+    I --> J
+    J --> K{"Somebody in trouble?"}
+    K -->|"Yes"| L["Swim out with the rescue board"]
+    K -->|"No"| Q["Take down the flag"]
+    L --> M["Radio the harbor"]
+    M --> N{"Person unconscious?"}
+    N -->|"Yes"| O["Call the helicopter"]
+    N -->|"No"| P["Check them in the first aid room"]
+    O --> Q
+    P --> Q
+    Q --> R["Write the daily log"]
+    R --> S["Lock the tower"]
+=== h-long-flow-recall
+flowchart TD
+    A["Collect the complaints"] --> B["Look for a pattern"]
+    B --> C{"Fewer than three describe the same problem?"}
+    C -->|"Yes"| D["Watch the case for another month"]
+    C -->|"No"| E["Lab breaks ten toys from the same lot"]
+    D --> A
+    E --> F{"Any toy dangerous?"}
+    F -->|"No"| G["Answer the customers"]
+    F -->|"Yes"| I["Stop the sales"]
+    G --> H["Close the case"]
+    I --> J["Inform the safety authority"]
+    J --> K{"Decision of the authority"}
+    K -->|"Repair"| L["Mail a new part to every buyer"]
+    K -->|"Refund"| M["Retailers take the toy back"]
+    L --> O["Check how many buyers have responded"]
+    M --> N["Return the money"]
+    N --> O
+    O --> P{"Less than half?"}
+    P -->|"Yes"| Q["Send out a second notice"]
+    P -->|"No"| R["Send the final report to the board"]
+    Q --> O
+=== h-long-seq-observatory
+sequenceDiagram
+    participant A as Astronomer
+    participant S as Scheduler
+    participant R as Review panel
+    participant O as Operator
+    participant T as Telescope
+    participant W as Weather station
+    participant D as Data archive
+    A->>S: Send a proposal
+    S->>R: Ask for a score
+    R-->>S: Score
+    alt High score
+        S-->>A: Date of the night
+    else Low score
+        S-->>A: Comments of the panel
+    end
+    O->>W: Ask for the humidity
+    W-->>O: Humidity
+    opt Too humid
+        O->>A: Dome stays closed
+    end
+    A->>O: Give the coordinates
+    O->>T: Point the telescope
+    loop Every exposure
+        T->>D: Send an image
+        D->>A: Show a preview
+    end
+    O->>T: Park the telescope
+    O->>S: Send the night log
+    D->>A: Send a link to the calibrated images
+=== h-long-seq-wedding-cake
+sequenceDiagram
+    participant C as Couple
+    participant B as Baker
+    participant P as Planner
+    participant V as Venue
+    participant F as Florist
+    participant D as Driver
+    C->>B: Describe the cake
+    B-->>C: Sketch
+    loop Until the couple is happy
+        C->>B: Ask for changes
+        B-->>C: New sketch
+    end
+    C->>B: Pay a deposit
+    B-->>C: Receipt
+    B->>P: Ask about allergies among the guests
+    P-->>B: List
+    P->>V: Ask about room in the refrigerator
+    alt Room in the refrigerator
+        V-->>P: Confirm
+        P->>B: Deliver the day before
+    else No room
+        V-->>P: No room
+        P->>B: Deliver on the morning of the wedding
+    end
+    F->>B: Bring sugar-free flowers
+    B->>D: Hand over the cake
+    D->>V: Deliver the cake
+    V->>P: Send a photo of the cake
+=== h-long-gantt-school-bus
+gantt
+    title Electric school buses
+    dateFormat YYYY-MM-DD
+    section Buses
+    Energy audit :a1, 2027-02-15, 2027-03-12
+    Choose a supplier :a2, after a1, 14d
+    Build the buses :a3, after a2, 100d
+    section Depot
+    New power lines :b1, 2027-04-05, 30d
+    Install the chargers :b2, after b1, 20d
+    section Routes
+    Route planning :c1, 2027-05-10, 35d
+    Comments from parents :c2, after c1, 10d
+    section Drivers
+    Train the drivers :d1, after a3 b2, 8d
+    Test week :d2, after d1, 7d
+    section Start
+    Sell the old diesel buses :e1, 2027-08-02, 2027-08-20
+    New buses start running :milestone, e2, 2027-08-30, 0d

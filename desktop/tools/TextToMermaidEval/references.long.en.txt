@@ -1,0 +1,227 @@
+=== long-flow-grant
+flowchart TD
+    A["Organization submits an application"] --> B{"Eligible?"}
+    B -->|"No"| C["Send a rejection letter"]
+    B -->|"Yes"| D{"Application complete?"}
+    D -->|"No"| E["Ask for the missing documents"]
+    E --> D
+    D -->|"Yes"| F["Three outside reviewers score it"]
+    F --> G{"Average score seven or higher?"}
+    G -->|"No"| C
+    G -->|"Yes"| H["Finance team looks at the budget"]
+    H --> I{"Budget within the limit?"}
+    I -->|"No"| J["Ask to revise the budget"]
+    J --> H
+    I -->|"Yes"| K{"Board approves?"}
+    K -->|"Yes"| L["Sign the agreement"]
+    L --> M["Pay the award"]
+    K -->|"No"| N["Put on the waiting list"]
+=== long-flow-lab-sample
+flowchart TD
+    A["Courier brings the samples to the front desk"] --> B["Clerk scans the barcode"]
+    B --> C{"Barcode readable?"}
+    C -->|"No"| D["Print a new label"]
+    D --> B
+    C -->|"Yes"| E{"Tube damaged?"}
+    E -->|"Yes"| F["Discard the sample"]
+    F --> G["Ask the ward to draw a new one"]
+    E -->|"No"| H["Spin in the centrifuge"]
+    H --> I["Load into the analyzer"]
+    I --> J["Analyzer measures the sample"]
+    J --> K{"Values within the normal range?"}
+    K -->|"Yes"| L["Release automatically"]
+    K -->|"No"| M["Measure a second time"]
+    M --> N{"Second result confirms the first?"}
+    N -->|"No"| O["Recalibrate the analyzer"]
+    O --> J
+    N -->|"Yes"| P["Pathologist reviews it"]
+    P --> Q{"Critical values?"}
+    Q -->|"Yes"| R["Phone the doctor"]
+    Q -->|"No"| S["Add to the report"]
+=== long-flow-podcast
+flowchart TD
+    A["Producer picks a topic"] --> B["Make a list of possible guests"]
+    B --> C["Invite a guest"]
+    C --> D{"Guest accepts?"}
+    D -->|"No"| C
+    D -->|"Yes"| E["Send the questions"]
+    E --> F["Book the studio"]
+    F --> G["Engineer tests the microphones"]
+    G --> H["Record the conversation"]
+    H --> I["Editor cuts the audio and adds the music"]
+    I --> J{"Producer wants changes?"}
+    J -->|"Yes"| I
+    J -->|"No"| K{"Guest asks to remove something?"}
+    K -->|"Yes"| L["Editor removes it"]
+    K -->|"No"| M["Writer prepares the show notes"]
+    K -->|"No"| N["Designer makes the cover image"]
+    L --> M
+    L --> N
+    M --> O["Schedule the episode"]
+    N --> O
+    O --> P["Publish on Monday morning"]
+    P --> Q["Share on social media"]
+=== long-flow-fraud-alert
+flowchart TD
+    A["Give the transaction a risk score"] --> B{"Risk score"}
+    B -->|"Low"| C["Let the payment through"]
+    B -->|"Medium"| D["Hold the payment"]
+    D --> E["Send the customer a text message"]
+    E --> F{"Payment is theirs?"}
+    F -->|"Yes"| G["Release the payment"]
+    F -->|"No"| H["Block the card"]
+    B -->|"High"| H
+    H --> I["Open a case for the fraud team"]
+    I --> J["Call the customer and go through the recent payments"]
+    J --> K{"Money was lost?"}
+    K -->|"Yes"| L["Refund the customer"]
+    L --> M["Report the merchant to the card network"]
+    K -->|"No"| N["Write a note in the case"]
+    M --> O["Send a new card to the customer"]
+    N --> O
+    O --> P["Close the case"]
+=== long-seq-ride-share
+sequenceDiagram
+    participant R as Rider
+    participant A as App
+    participant M as Map service
+    participant D as Driver
+    participant P as Payment provider
+    R->>A: Enter a destination
+    A->>M: Ask for a route
+    M-->>A: Distance and travel time
+    A-->>R: Show the price
+    R->>A: Confirm
+    A->>D: Offer the trip
+    alt Driver accepts
+        D-->>A: Accept
+        A-->>R: Name of the driver and license plate
+    else Driver declines
+        D-->>A: Decline
+        A-->>R: Still searching
+    end
+    loop Every five seconds
+        D->>A: Send its position
+        A-->>R: Show the position
+    end
+    D->>A: Mark the trip as finished
+    A->>P: Charge the card
+    P-->>A: Confirm the charge
+    A-->>R: Send a receipt
+    A-->>D: Tell how much was earned
+    R->>A: Send a rating
+=== long-seq-visa
+sequenceDiagram
+    participant E as Employer
+    participant A as Applicant
+    participant M as Labor ministry
+    participant B as Embassy
+    participant P as Border police
+    E->>A: Send the job contract
+    A-->>E: Send back the signed contract
+    E->>M: Ask for a work permit
+    M->>E: Ask for proof that the job was advertised
+    E-->>M: Send the proof
+    M-->>E: Issue the permit
+    E->>A: Forward the permit
+    A->>B: Book an appointment
+    B-->>A: Confirm the date
+    A->>B: Hand over the form, the permit and the passport
+    B->>P: Ask for a background check
+    P-->>B: Return the result
+    alt Result is clear
+        B-->>A: Passport with the visa
+    else Not clear
+        B-->>A: Refusal letter
+    end
+    A->>E: Tell the outcome
+=== long-seq-smart-farm
+sequenceDiagram
+    participant S as Soil sensor
+    participant G as Gateway
+    participant C as Cloud service
+    participant W as Weather service
+    participant P as Pump
+    participant F as Farmer
+    loop Every ten minutes
+        S->>G: Send the moisture level
+        G->>C: Forward the moisture level
+    end
+    C->>W: Ask for the forecast
+    W-->>C: Chance of rain
+    opt Soil is dry and no rain is expected
+        C->>G: Start command
+        G->>P: Switch on
+        P-->>G: Report that it is running
+        G-->>C: Pass the status
+        C->>F: Notify that watering has started
+        C->>G: Stop command
+        G->>P: Switch off
+    end
+    F->>C: Ask for a weekly report
+    C-->>F: Chart of the water used
+=== long-seq-publishing
+sequenceDiagram
+    participant A as Author
+    participant E as Editor
+    participant R as Reviewer
+    participant T as Typesetter
+    participant P as Publisher
+    A->>E: Submit the manuscript
+    E-->>A: Confirm that it has arrived
+    E->>R: Send the manuscript and ask for an opinion
+    R-->>E: Return the comments
+    E->>A: Pass on the comments
+    A->>E: Send the revised manuscript
+    E->>R: Forward the revised manuscript
+    R-->>E: Recommend acceptance
+    E-->>A: Tell the decision
+    E->>T: Hand over the final files
+    T->>A: Send the proof
+    A-->>T: Return the corrections
+    T-->>E: Deliver the finished pages
+    E->>P: Ask to put the paper online
+    P->>A: Send the link to the published paper
+=== long-gantt-office-build
+gantt
+    title New office building
+    dateFormat YYYY-MM-DD
+    section Groundwork
+    Building permit application :a1, 2027-03-01, 30d
+    Site clearing :a2, after a1, 10d
+    Foundation :a3, after a2, 25d
+    section Structure
+    Steel frame :b1, after a3, 40d
+    Roof :b2, after b1, 15d
+    Outer walls :b3, after b1, 30d
+    section Interior
+    Electrical wiring :c1, after b3, 20d
+    Plumbing :c2, after b3, 18d
+    Elevator installation :c3, after b3, 25d
+    Interior painting :c4, after c3, 14d
+    Furniture delivery :c5, after c4, 5d
+    section Completion
+    Fire safety inspection :d1, 2027-10-01, 1d
+    Handover to the tenant :milestone, d2, 2027-10-15, 0d
+=== long-gantt-charity-run
+gantt
+    title City charity run
+    dateFormat YYYY-MM-DD
+    section Course
+    Route planning :a1, 2027-01-18, 14d
+    Road closure review :a2, after a1, 21d
+    Course setup :a3, 2027-05-14, 2d
+    section Sponsors
+    Search for sponsors :b1, 2027-02-01, 45d
+    Shirt design :b2, after b1, 10d
+    Shirt printing :b3, after b2, 15d
+    Medals :b4, 2027-04-01, 25d
+    section Runners
+    Website :c1, 2027-02-08, 20d
+    Registration :c2, after c1, 60d
+    section Volunteers
+    Volunteer recruiting :d1, 2027-03-15, 30d
+    Volunteer training :d2, after d1, 7d
+    section Event
+    Race day :milestone, e1, 2027-05-16, 0d
+    Cleanup :e2, 2027-05-17, 2d

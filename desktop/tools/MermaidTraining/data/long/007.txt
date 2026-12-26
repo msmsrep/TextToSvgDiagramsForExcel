@@ -1,0 +1,56 @@
+=== flowchart
+$a=Backlog|Redmine|Asana|Trello|ClickUp
+$b=Slack|Microsoft Teams|Chatwork|Discord
+$c=Bitbucket|GitLab|GitHub|Azure DevOps
+$aに不具合が登録されたら、$bの#不具合チャンネルに通知が流れる。 ## a $aに不具合が登録される ; b $bに通知が流れる
+担当者は$cでブランチを作り、直したらプルリクエストを出す。 ## c $cでブランチを作る ; d プルリクエストを出す
+~SonarQubeの検査で警告が出たら、コードを直して出し直す。 ## e? SonarQubeで警告が出た？ はい>f いいえ>+ ; f コードを直す >d
+マージしたら$aの状態を「処理済み」にする。 ## g マージする ; h $aの状態を「処理済み」にする
+=== flowchart
+$a=freee|マネーフォワード|弥生会計|勘定奉行
+$b=Google Drive|Dropbox|OneDrive|Box
+$c=佐藤|高橋|渡辺|長谷川|小笠原
+経費の領収書は、受け取った日に$bへ入れる。$cさんが毎週金曜に$bを開き、$aに取り込む。 ## a 領収書を$bへ入れる ; b $cさんが$bを開く ; c $aに取り込む
+~インボイスの登録番号がなければ、国税庁の公表サイトで調べる。 ## d? 登録番号がある？ いいえ>e はい>+ ; e 国税庁の公表サイトで調べる >+
+金額が1万円以上なら部長の承認をもらい、1万円未満ならそのまま仕訳を登録する。 ## f? 金額が1万円以上？ はい>g いいえ>h ; g 部長の承認をもらう ; h 仕訳を登録
+=== flowchart
+$a=Ubuntu 24.04|Debian 12|Rocky Linux 9|Windows Server 2025
+$b=PostgreSQL 16|MySQL 8.4|MariaDB 11|SQL Server 2022
+$c=Nginx|Apache|Caddy|IIS
+社内Wikiサーバーの作り方。まず$aを入れて最新の状態に更新する。次に$bを入れ、Wiki用のデータベースを作る。 ## a $aを入れる ; b 最新の状態に更新 ; c $bを入れる ; d Wiki用のデータベースを作る
+~ポート443が閉じていたら、ファイアウォールの設定で開ける。 ## e? ポート443が閉じている？ はい>f いいえ>+ ; f ファイアウォールの設定で開ける >+
+$cを設定し、ブラウザで表示を確かめる。表示されなければ$cのログを見て設定を直す。 ## g $cを設定 ; h? ブラウザで表示された？ いいえ>i はい>+ ; i $cのログを見る >g
+最後にBookStackを入れて、社員に知らせる。 ## j BookStackを入れる ; k 社員に知らせる
+=== sequence
+$a=LINE|WhatsApp|Messenger|Telegram
+$b=Zendesk|Freshdesk|Salesforce|Intercom
+$c=ChatGPT|Gemini|Claude|Copilot
+お客様が$aで質問を送ると、WebhookサーバーがそれをFAQボットに渡す。FAQボットは$cに答えの案を作らせ、$cが返した案を$aに送る。 ## U=お客様 ; L=$a ; W=Webhookサーバー ; F=FAQボット ; C=$c ; Z=$b ; O=オペレーター ; U>L 質問を送る ; L>W 質問 ; W>F 質問を渡す ; F>C 答えの案を作らせる ; C=>F 答えの案 ; F>L 答えの案を送る ; L=>U 答え
+~お客様が「人と話したい」と送ったら、FAQボットは$bにチケットを作り、$bがオペレーターに知らせる。 ## opt 「人と話したい」と送る ; U>L 「人と話したい」 ; L>F 「人と話したい」 ; F>Z チケットを作る ; Z>O 知らせる ; end
+=== sequence
+$a=Cognito|Auth0|Firebase Authentication|Keycloak
+$b=DynamoDB|Firestore|MongoDB Atlas|Cosmos DB
+$c=SendGrid|Mailgun|Amazon SES|Postmark
+Flutterアプリの会員登録。利用者がFlutterアプリにメールアドレスを入れると、Flutterアプリは$aに登録を頼む。$aは$cに確認コードの送信を頼み、$cが利用者にメールを送る。 ## U=利用者 ; F=Flutterアプリ ; A=$a ; M=$c ; D=$b ; U>F メールアドレスを入れる ; F>A 登録を頼む ; A>M 確認コードの送信を頼む ; M>U メールを送る
+利用者が確認コードを入れると、Flutterアプリは$aにコードを送る。正しければ$aはIDトークンを返し、間違っていればエラーを返す。 ## U>F 確認コードを入れる ; F>A コードを送る ; alt コードが正しい ; A=>F IDトークン ; else 間違っている ; A=>F エラー ; end
+~Flutterアプリは$bに会員の情報を保存する。 ## F>D 会員の情報を保存する
+=== sequence
+$a=PLC|Raspberry Pi|Arduino|ESP32
+$b=InfluxDB|TimescaleDB|Prometheus|BigQuery
+$c=Grafana|Kibana|Power BI|Tableau
+工場の温度の見える化。$aが温度センサーに値を求め、温度センサーが値を返す。$aはModbusゲートウェイに値を送り、Modbusゲートウェイが$bに書き込む。 ## S=温度センサー ; P=$a ; G=Modbusゲートウェイ ; I=$b ; V=$c ; K=工場長 ; P>S 値を求める ; S=>P 値 ; P>G 値を送る ; G>I 書き込む
+$cは1分ごとに$bから値を読み、工場長の画面にグラフを出す。 ## loop 1分ごと ; V>I 値を読む ; I=>V 値 ; V>K グラフを出す ; end
+~80度を超えたら、$cが工場長に警告のメールを送る。 ## opt 80度を超えた ; V>K 警告のメールを送る ; end
+=== sequence
+$a=佐々木さん|五十嵐さん|小野寺さん|東海林さん
+$b=田中部長|伊集院部長|大久保部長|斎藤部長
+$c=三和商事|みどり電機|ヤマト工業|アオバ物産
+$aが$cに見積もりを頼む。$cは見積書を$aに送り、$aはそれを$bに見せる。 ## A=$a ; B=$b ; C=$c ; K=経理の中村さん ; A>C 見積もりを頼む ; C=>A 見積書 ; A>B 見積書を見せる
+$bが認めれば$aは$cに発注する。認めなければ$aは$cに値引きを頼む。 ## alt 認める ; B=>A 認める ; A>C 発注する ; else 認めない ; B=>A 認めない ; A>C 値引きを頼む ; end
+~納品のあと、$cが経理の中村さんに請求書を送り、中村さんが代金を振り込む。 ## C>K 請求書を送る ; K>C 代金を振り込む
+=== gantt
+$a=SharePoint Online|Google Workspace|Nextcloud|Box
+$b=富士ソフト|日本ユニシス|大塚商会|NTTデータ
+ファイルサーバーから$aへの切り替え。2027年5月10日から現状の調査を8日。続けて$bと設計を12日で行う。 ## title $aへの切り替え ; [設計] ; a1 現状の調査 2027-05-10 8d ; a2 $bと設計 @a1 12d
+~Entra IDとの連携は6月1日から5日で設定する。 ## [設定] ; b1 Entra IDとの連携 2027-06-01 5d
+設計が終わったらデータを10日で移し、7月1日に$aを公開する。 ## [移行] ; c1 データを移す @a2 10d ; c2 $aを公開 2027-07-01 *
