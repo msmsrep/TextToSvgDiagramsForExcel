@@ -5,6 +5,8 @@
 // in their tests, so they stay the same. The model itself runs elsewhere
 // (textModelWorker.ts in the add-in, ONNX Runtime GenAI in the desktop app).
 
+import { fixSpelling } from "./spelling";
+
 /** The kinds the model makes: auto picks one of the other three. */
 export const AI_TEXT_KINDS = ["auto", "flowchart", "sequence", "gantt"] as const;
 export type AiTextKind = (typeof AI_TEXT_KINDS)[number];
@@ -79,6 +81,7 @@ export function kindOf(code: string): DiagramKind | undefined {
 
 // Only before a non-ASCII letter, so English names such as "assistant" are left alone.
 const GLUED_AS = /^(\s*(?:participant|actor)\s+\S+)\s+as(?=[^\x00-\x7F])(.+)$/;
+const DAY_ALONE = /^([^:]+:\s*(?:(?:crit|milestone|done|active),\s*)*[A-Za-z][A-Za-z0-9_]*,\s*\d{4}-\d{2}-\d{2})$/;
 const SELF_MESSAGE = /^\s*([^\s:>-]+)\s*(?:-->>|->>|--x|-x|--\)|-\)|-->|->)\s*([^\s:]+)\s*:/;
 
 /**
@@ -102,6 +105,10 @@ export function tidy(code: string): string {
       const m = SELF_MESSAGE.exec(l);
       return !m || m[1] !== m[2];
     });
+  }
+  if (kindOf(code) === "gantt") {
+    // `開業日 :d2, 2027-08-15`: a day without a length, which mermaid cannot draw.
+    lines = lines.map((l) => l.replace(DAY_ALONE, "$1, 1d"));
   }
   return lines.join("\n");
 }
@@ -145,7 +152,7 @@ export async function generateMermaid(
   let typeAdded = false;
   for (;;) {
     const answer = await complete(chatPrompt(request), { maxTokens, temperature });
-    const code = tidy(extractCode(answer));
+    const code = fixSpelling(text, tidy(extractCode(answer)));
     let result: CodeCheck = code.trim() === "" ? { valid: false, message: "The answer has no Mermaid code." } : await check(code);
     if (result.valid && !matchesKind(kind, result.type)) {
       result = { valid: false, type: result.type, message: `The diagram is a ${result.type}, not a ${kind}.` };

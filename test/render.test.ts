@@ -3,11 +3,12 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const mermaid = vi.hoisted(() => ({
   initialize: vi.fn(),
   render: vi.fn(),
+  parse: vi.fn(),
   mermaidAPI: { getDiagramFromText: vi.fn() },
 }));
 vi.mock("mermaid", () => ({ default: mermaid }));
 
-import { getFlowchartData, initMermaid, renderMermaid } from "../src/core/render";
+import { getFlowchartData, initMermaid, parseMermaid, renderMermaid } from "../src/core/render";
 
 beforeEach(() => {
   mermaid.initialize.mockReset();
@@ -26,6 +27,31 @@ describe("initMermaid", () => {
       suppressErrorRendering: true,
       flowchart: { useMaxWidth: false, htmlLabels: false },
     });
+  });
+});
+
+describe("parseMermaid", () => {
+  const day = new Date(2027, 0, 5);
+  const gantt = (...tasks: object[]) => {
+    mermaid.parse.mockResolvedValue({ diagramType: "gantt" });
+    mermaid.mermaidAPI.getDiagramFromText.mockResolvedValue({ type: "gantt", db: { getTasks: () => tasks } });
+  };
+
+  it("returns the type", async () => {
+    mermaid.parse.mockResolvedValue({ diagramType: "sequence" });
+    expect(await parseMermaid("sequenceDiagram")).toBe("sequence");
+  });
+
+  it("accepts a gantt chart whose tasks all have dates", async () => {
+    gantt({ task: "A", startTime: day, endTime: day });
+    expect(await parseMermaid("gantt")).toBe("gantt");
+  });
+
+  it("rejects a gantt chart with a task that has no date", async () => {
+    gantt({ task: "A", startTime: day, endTime: day }, { task: "B ", startTime: undefined, endTime: undefined });
+    await expect(parseMermaid("gantt")).rejects.toThrow('The task "B" has no start or end date.');
+    gantt({ task: "C", startTime: day, endTime: new Date(NaN) });
+    await expect(parseMermaid("gantt")).rejects.toThrow('"C"');
   });
 });
 

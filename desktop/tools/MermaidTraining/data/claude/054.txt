@@ -1,0 +1,201 @@
+=== sequence
+贈り主が百貨店のサイトで品物を注文する。百貨店のサイトは贈り主の銀行に代金を請求し、銀行が支払いを返す。百貨店のサイトは倉庫に発送を指示し、倉庫が贈り先に品物を届ける。贈り先は贈り主にお礼の電話をする。
+---
+sequenceDiagram
+    participant G as 贈り主
+    participant W as 百貨店のサイト
+    participant B as 贈り主の銀行
+    participant S as 倉庫
+    participant R as 贈り先
+    G->>W: 品物を注文
+    W->>B: 代金を請求
+    B-->>W: 支払い
+    W->>S: 発送を指示
+    S->>R: 品物を届ける
+    R->>G: お礼の電話
+=== sequence
+売り手の不動産会社が物件の情報を買い手の不動産会社に送る。買い手の不動産会社は買い手に物件を紹介し、買い手が見学を申し込む。買い手の不動産会社は売り手の不動産会社に日程を聞き、売り手の不動産会社が日程を返す。
+---
+sequenceDiagram
+    participant S as 売り手の不動産会社
+    participant B as 買い手の不動産会社
+    participant K as 買い手
+    S->>B: 物件の情報を送る
+    B->>K: 物件を紹介
+    K->>B: 見学を申し込む
+    B->>S: 日程を聞く
+    S-->>B: 日程
+=== sequence
+発表者の端末が会議サーバーに画面の映像を送る。会議サーバーは参加者の端末に映像を配る。参加者の端末から質問が送られると、会議サーバーは発表者の端末に質問を表示する。
+---
+sequenceDiagram
+    participant P as 発表者の端末
+    participant S as 会議サーバー
+    participant U as 参加者の端末
+    P->>S: 画面の映像を送る
+    S->>U: 映像を配る
+    U->>S: 質問を送る
+    S->>P: 質問を表示
+=== sequence
+店の受注係が本社の受注係に大口の注文を伝える。本社の受注係は工場の生産係に作れる日を聞き、生産係が日付を答える。本社の受注係が店の受注係に納期を伝え、店の受注係がお客様に連絡する。
+---
+sequenceDiagram
+    participant A as 店の受注係
+    participant H as 本社の受注係
+    participant F as 工場の生産係
+    participant C as お客様
+    A->>H: 大口の注文を伝える
+    H->>F: 作れる日を聞く
+    F-->>H: 日付を答える
+    H-->>A: 納期を伝える
+    A->>C: 連絡する
+=== sequence
+目覚まし時計のアプリがサーバーに天気を聞く。サーバーは雨なら「雨」と返し、アプリは予定より15分早く利用者を起こす。利用者が止めるボタンを押すと、アプリは照明に点灯を指示する。
+---
+sequenceDiagram
+    participant A as アプリ
+    participant S as サーバー
+    participant U as 利用者
+    participant L as 照明
+    A->>S: 天気を聞く
+    S-->>A: 天気を返す
+    opt 雨
+        A->>U: 15分早く起こす
+    end
+    U->>A: 止めるボタンを押す
+    A->>L: 点灯を指示
+=== sequence
+社員が勤怠システムを開くと、勤怠システムは人事サーバーに権限を確認する。権限がなければ人事サーバーが拒否を返し、勤怠システムは社員にエラーを見せる。権限があれば勤怠システムは社員に打刻の画面を出し、社員が出勤を打刻する。
+---
+sequenceDiagram
+    participant E as 社員
+    participant K as 勤怠システム
+    participant J as 人事サーバー
+    E->>K: 開く
+    K->>J: 権限を確認
+    alt 権限がない
+        J-->>K: 拒否
+        K-->>E: エラーを見せる
+    else 権限がある
+        J-->>K: 権限あり
+        K-->>E: 打刻の画面
+        E->>K: 出勤を打刻
+    end
+=== sequence
+会員がスポーツジムの入口でQRコードをかざす。入口の機械は会員サーバーに会費の支払いを確認する。未払いなら会員サーバーが受付に知らせ、受付が会員に支払いを頼み、会員が支払う。最後に入口の機械が会員にロッカーの番号を渡す。
+---
+sequenceDiagram
+    participant M as 会員
+    participant G as 入口の機械
+    participant S as 会員サーバー
+    participant R as 受付
+    M->>G: QRコードをかざす
+    G->>S: 会費の支払いを確認
+    opt 未払い
+        S->>R: 知らせる
+        R->>M: 支払いを頼む
+        M->>R: 支払う
+    end
+    G-->>M: ロッカーの番号
+=== sequence
+親が子ども用アプリの管理画面で利用時間を1時間に決める。管理画面は設定サーバーに保存する。子どもがゲームを開くと、子どもの端末は設定サーバーに残り時間を聞く。残り時間がなければ、子どもの端末は子どもに「今日はおしまい」と表示する。
+---
+sequenceDiagram
+    participant P as 親
+    participant M as 管理画面
+    participant S as 設定サーバー
+    participant C as 子ども
+    participant D as 子どもの端末
+    P->>M: 利用時間を1時間に決める
+    M->>S: 保存する
+    C->>D: ゲームを開く
+    D->>S: 残り時間を聞く
+    S-->>D: 残り時間
+    opt 残り時間がない
+        D-->>C: 「今日はおしまい」と表示
+    end
+=== sequence
+出版社が印刷会社に本のデータを送る。印刷会社は見本を刷って出版社に送り、出版社は著者に見本を見せる。著者が直しを伝えたら出版社は印刷会社に直しを頼み、なければ本番の印刷を頼む。
+---
+sequenceDiagram
+    participant P as 出版社
+    participant I as 印刷会社
+    participant A as 著者
+    P->>I: 本のデータを送る
+    I->>P: 見本を送る
+    P->>A: 見本を見せる
+    alt 直しがある
+        A->>P: 直しを伝える
+        P->>I: 直しを頼む
+    else 直しがない
+        P->>I: 本番の印刷を頼む
+    end
+=== sequence
+ドローンが操縦アプリに電池の残りを1分ごとに送る。操縦アプリは残りを操縦者に表示する。残りが20%を切ったら、操縦アプリはドローンに帰るよう指示し、操縦者に警告を出す。
+---
+sequenceDiagram
+    participant D as ドローン
+    participant A as 操縦アプリ
+    participant P as 操縦者
+    loop 1分ごと
+        D->>A: 電池の残りを送る
+        A->>P: 残りを表示
+    end
+    opt 残りが20%を切った
+        A->>D: 帰るよう指示
+        A->>P: 警告を出す
+    end
+=== sequence
+ブラウザがWebサーバーに検索の言葉を送る。Webサーバーは検索サーバーに問い合わせ、検索サーバーは商品の番号を返す。Webサーバーは商品サーバーから名前と値段を取り、ブラウザに一覧を返す。
+---
+sequenceDiagram
+    participant B as ブラウザ
+    participant W as Webサーバー
+    participant S as 検索サーバー
+    participant G as 商品サーバー
+    B->>W: 検索の言葉を送る
+    W->>S: 問い合わせる
+    S-->>W: 商品の番号
+    W->>G: 名前と値段を取る
+    G-->>W: 名前と値段
+    W-->>B: 一覧を返す
+=== sequence
+マンションの住人が管理会社に水漏れを知らせる。管理会社は修理業者に出動を頼み、修理業者が住人の部屋を訪ねる。修理業者は管理会社に作業の報告を送り、管理会社が修理業者に代金を払う。
+---
+sequenceDiagram
+    participant R as 住人
+    participant M as 管理会社
+    participant W as 修理業者
+    R->>M: 水漏れを知らせる
+    M->>W: 出動を頼む
+    W->>R: 部屋を訪ねる
+    W->>M: 作業の報告を送る
+    M->>W: 代金を払う
+=== sequence
+選手が大会の事務局に参加を申し込む。事務局は所属チームに登録を確かめ、チームが登録番号を返す。事務局は選手にゼッケンを送る。大会の日に選手が審判にゼッケンを見せ、審判は選手にスタート位置を伝える。
+---
+sequenceDiagram
+    participant P as 選手
+    participant O as 事務局
+    participant T as 所属チーム
+    participant J as 審判
+    P->>O: 参加を申し込む
+    O->>T: 登録を確かめる
+    T-->>O: 登録番号
+    O->>P: ゼッケンを送る
+    P->>J: ゼッケンを見せる
+    J-->>P: スタート位置を伝える
+=== sequence
+監視カメラが動きを見つけると、録画サーバーに映像を送る。録画サーバーは解析サーバーに人かどうかを聞く。人なら解析サーバーが「人」と返し、録画サーバーが警備員に通知する。動物なら何も通知しない。
+---
+sequenceDiagram
+    participant C as 監視カメラ
+    participant R as 録画サーバー
+    participant A as 解析サーバー
+    participant G as 警備員
+    C->>R: 映像を送る
+    R->>A: 人かどうかを聞く
+    A-->>R: 結果を返す
+    opt 人
+        R->>G: 通知する
+    end

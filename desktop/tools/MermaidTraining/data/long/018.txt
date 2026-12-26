@@ -1,0 +1,46 @@
+=== flowchart
+$a=allergy|side effect|dizziness
+$n=15|20|30
+How our travel clinic gives vaccinations. The nurse asks about the destination and looks at the vaccination record. If a vaccine is missing, the nurse prepares it. If nothing is missing, the traveler only gets a certificate. ## a Ask about the destination ; b Look at the vaccination record ; c? Vaccine missing? Yes>d No>z ; d Prepare the vaccine
+~Before the shot, the nurse asks about fever. A traveler with fever gets a new date and goes home. ## e? Fever? Yes>f No>+ ; f Give a new date >.
+After the shot the traveler waits for $n minutes. If $a occurs, the doctor is called and treats the traveler. ## g Give the shot ; h Wait $n minutes ; i? $a occurs? Yes>j No>+ ; j Doctor treats the traveler >+
+~The nurse writes the batch number in the record. ## k Write the batch number in the record
+Finally the traveler gets a certificate. ## z Give a certificate
+=== flowchart
+$c=co-op|allotment club|housing association
+Choosing a contractor at our $c works like this. The board writes a description of the job and asks three companies for an offer. If fewer than two companies answer, the board extends the deadline by a week and asks again. ## a Write a description of the job ; b Ask three companies for an offer ; c? Fewer than two companies answer? Yes>d No>+ ; d Extend the deadline by a week >b
+~The treasurer compares the prices. Offers above the budget are put aside. If all of them are above the budget, the job is made smaller and the board starts over with a new description. ## e Treasurer compares the prices ; f? All offers above the budget? Yes>g No>+ ; g Make the job smaller >a
+The members vote on the remaining offers. If the vote is a tie, the chairperson decides. ## h Members vote on the offers ; i? Vote is a tie? Yes>j No>+ ; j Chairperson decides >+
+The board signs the contract. ## k Sign the contract
+~While the work goes on, a board member visits the site every Friday. Problems are reported to the contractor at once. ## l Visit the site every Friday ; m? Problems found? Yes>n No>+ ; n Report to the contractor >l
+When the job is finished, the treasurer pays the invoice. ## o Job is finished ; p Treasurer pays the invoice
+=== flowchart
+$s=satellite dish|wind turbine|cable car
+The $s stops by itself when something is wrong, and this is what the crew does. The technician on call opens the error page and reads the code. Codes from 1 to 50 are warnings: the technician restarts the $s from the office. ## a Open the error page ; b Read the code ; c? Code? 1_to_50>d 51_to_90>g Above_90>j ; d Restart the $s from the office
+If it stops again within an hour, the warning is treated like a fault. ## e? Stops again within an hour? Yes>g No>f ; f Close the ticket >.
+Codes from 51 to 90 are faults. The technician drives to the site, replaces the part, and tests the $s. When the test fails, the technician replaces the next part. ## g Drive to the site ; h Replace the part ; i? Test passed? No>h Yes>f
+Codes above 90 are emergencies. The crew closes the area and calls the manufacturer. The $s stays off until the manufacturer has approved the restart. ## j Close the area ; k Call the manufacturer ; l? Manufacturer approves the restart? No>m Yes>d ; m Keep the $s off >l
+=== sequence
+$b=baker|brewer|cheesemaker
+$l=laboratory|food institute|testing center
+How a $b gets an organic label. The $b sends the application to the label office. The label office checks it for missing papers and, if any are missing, asks the $b for them. ## K=$b ; O=Label office ; I=Inspector ; L=$l ; W=Website ; K>O Send the application ; opt Papers are missing ; O=>K Ask for the missing papers ; K>O Send the missing papers ; end
+The label office sends an inspector to the $b. The inspector looks at the storage rooms and takes a sample, which goes to the $l. The $l reports the result to the inspector, and the inspector writes a report for the label office. ## O>I Send to the $b ; I>K Look at the storage rooms ; I>L Send a sample ; L=>I Result ; I>O Write a report
+If the report is good, the label office sends the certificate to the $b and publishes the name on the website. If not, it tells the $b what has to change. ## alt Report is good ; O=>K Send the certificate ; O>W Publish the name ; else Report is not good ; O=>K Tell what has to change ; end
+~A year later the label office writes to the $b to renew the certificate. ## O>K Write to renew the certificate
+=== sequence
+$g=game|quiz|puzzle
+When two players start an online $g, a matchmaker brings them together. The first player's app asks the matchmaker for an opponent. The matchmaker puts the request in a waiting list and answers that the player has to wait. ## A=First player's app ; M=Matchmaker ; B=Second player's app ; G=Game server ; R=Ranking service ; A>M Ask for an opponent ; M=>A Player has to wait
+When the second player's app asks as well, the matchmaker tells the game server to open a room. The game server returns the room number, and the matchmaker sends it to both apps. ## B>M Ask for an opponent ; M>G Open a room ; G=>M Room number ; M=>A Room number ; M=>B Room number
+Both apps join the room. During the $g, each app sends its moves to the game server, and the game server forwards them to the other app. ## A>G Join the room ; B>G Join the room ; loop During the $g ; A>G Send a move ; G>B Forward the move ; B>G Send a move ; G>A Forward the move ; end
+~If one app loses the connection for more than a minute, the game server tells the other app that it has won. ## opt One app loses the connection ; G>B Tell that it has won ; end
+At the end the game server sends the result to the ranking service, and the ranking service returns the new positions. ## G>R Send the result ; R=>G New positions
+=== gantt
+$o=opera|musical|ballet
+$h=hotel|theater|festival
+The $h stages a new $o. The director works out the concept in four weeks from 2027-01-11. After that the set is designed in three weeks and the costumes are designed in two weeks, both starting as soon as the concept is there. ## title New $o ; [Design] ; a1 Work out the concept 2027-01-11 28d ; a2 Design the set @a1 21d ; a3 Design the costumes @a1 14d
+The workshop builds the set in 30 days once it is designed. ## [Workshop] ; b1 Build the set @a2 30d
+~The costumes are sewn in 25 days after their design. ## [Tailors] ; c1 Sew the costumes @a3 25d
+~Auditions run from 2027-01-25 to 2027-02-05. ## [Cast] ; d1 Auditions 2027-01-25 2027-02-05
+Rehearsals take five weeks from 2027-03-01, and when both the rehearsals and the set are finished there are two dress rehearsals in 3 days. ## [Stage] ; e1 Rehearsals 2027-03-01 35d ; e2 Dress rehearsals @e1,b1 3d
+~Tickets go on sale on 2027-03-15. ## [Sales] ; f1 Tickets go on sale 2027-03-15 *
+The premiere is on 2027-04-23. ## [Premiere day] ; g1 Premiere 2027-04-23 *

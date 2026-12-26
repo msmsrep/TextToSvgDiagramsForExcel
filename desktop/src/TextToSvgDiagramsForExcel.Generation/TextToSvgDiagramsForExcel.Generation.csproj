@@ -14,6 +14,11 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- MermaidSpelling's list, shared with the add-in. -->
+    <EmbeddedResource Include="..\..\..\src\core\words.en.json" LogicalName="words.en.json" WithCulture="false" />
+  </ItemGroup>
+
+  <ItemGroup>
     <InternalsVisibleTo Include="TextToSvgDiagramsForExcel.Desktop.Tests" />
   </ItemGroup>
 

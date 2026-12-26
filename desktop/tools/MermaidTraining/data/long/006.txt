@@ -1,0 +1,91 @@
+=== sequence
+$s=booking app|booking site|front desk system
+$g=groomer|trainer|sitter
+This is how a pet appointment works from start to finish. The owner picks a time in the $s, and the $s asks the calendar service whether the slot is free. The calendar service confirms the slot, and the $s sends the owner a confirmation. ## O=Owner ; A=$s ; C=Calendar service ; G=$g ; P=Payment service ; V=Vet ; O>A Pick a time ; A>C Is the slot free? ; C=>A Slot confirmed ; A=>O Send a confirmation
+~The day before, the $s reminds the owner. ## A>O Remind of the appointment
+The $g gets the day's list from the $s. When the owner arrives, the owner hands the dog to the $g. ## G>A Get the day's list ; A=>G Day's list ; O>G Hand over the dog
+~If the $g notices a skin problem, the $g sends a photo to the vet, and the vet replies with advice. ## opt Skin problem noticed ; G>V Send a photo ; V=>G Advice ; end
+When the work is done, the $g marks the visit as finished in the $s, and the $s charges the card through the payment service. If the charge succeeds, the $s sends the owner a receipt. If it fails, the $s asks the owner to pay at the counter. ## G>A Mark the visit as finished ; A>P Charge the card ; alt Charge succeeds ; P=>A Success ; A>O Send a receipt ; else Charge fails ; P=>A Failure ; A>O Ask to pay at the counter ; end
+The $g gives the dog back to the owner. ## G>O Give the dog back
+=== sequence
+$q=message queue|job queue|event bus
+$t=thumbnail worker|video worker|resize worker
+Uploading a video goes through several services. The user selects a file in the web app. The web app asks the upload API for a signed URL, and the upload API returns it. The web app then sends the file to object storage. ## U=User ; W=Web app ; A=Upload API ; S=Object storage ; Q=$q ; T=$t ; N=Notification service ; U>W Select a file ; W>A Ask for a signed URL ; A=>W Signed URL ; W>S Send the file
+Object storage tells the upload API that the file has arrived, and the upload API puts a job on the $q. ## S>A File has arrived ; A>Q Put a job
+The $t takes the job from the $q, reads the file from object storage, and stores the results there. ## T>Q Take the job ; T>S Read the file ; S=>T File ; T>S Store the results
+~While the job is running, the $t reports its progress to the upload API every ten seconds. ## loop Every ten seconds ; T>A Report the progress ; end
+If the job works, the $t tells the upload API that it is done, and the notification service sends the user an email at the request of the upload API. If the job fails, the $t puts it back on the $q. ## alt Job works ; T>A Job is done ; A>N Request an email ; N>U Send an email ; else Job fails ; T>Q Put the job back ; end
+~Later the user opens the video, and the web app loads it from object storage. ## U>W Open the video ; W>S Load the video ; S=>W Video
+=== sequence
+$l=landlord|property manager|housing agency
+$r=plumber|electrician|carpenter
+A tenant reports a broken fixture to the $l through the tenant portal. The tenant portal forwards the report to the $l, who asks the tenant for a photo. The tenant sends the photo. ## T=Tenant ; P=Tenant portal ; L=$l ; R=$r ; S=Supplier ; I=Insurance company ; T>P Report a broken fixture ; P>L Forward the report ; L>T Ask for a photo ; T=>L Photo
+The $l calls the $r and asks for a quote. The $r replies with a price. ## L>R Ask for a quote ; R=>L Price
+~If the price is over 500 dollars, the $l asks the insurance company to cover the repair, and the insurance company answers. ## opt Price over 500 dollars ; L>I Ask to cover the repair ; I=>L Answer ; end
+The $l orders the repair, and the $r agrees on a date with the tenant. ## L>R Order the repair ; R>T Agree on a date
+~The $r orders a part from the supplier, and the supplier delivers it. ## R>S Order a part ; S=>R Deliver the part
+After the repair, the $r sends the invoice to the $l. The $l asks the tenant whether everything works. If it does, the $l pays the $r. If it does not, the $l asks the $r to come back. ## R>L Send the invoice ; L>T Ask whether everything works ; alt Everything works ; T=>L Works ; L>R Pay the invoice ; else Still broken ; T=>L Still broken ; L>R Ask to come back ; end
+=== sequence
+$c=crew planner|operations center|duty manager
+$a=radio|tablet|messaging system
+Here is what happens when a train breaks down between stations. The driver reports the fault to the control center. The control center stops the following trains through the signal box. ## D=Driver ; C=Control center ; S=Signal box ; M=Mechanic ; K=$c ; B=Bus company ; P=Passengers ; D>C Report the fault ; C>S Stop the following trains ; S=>C Trains stopped
+The control center connects the driver with a mechanic, and the mechanic tells the driver what to try. ## C>M Ask for help ; M>D Explain what to try
+If the train starts again, the driver tells the control center, and the control center asks the signal box to open the line. If it does not, the control center orders buses from the bus company. ## alt Train starts again ; D=>C Train is running ; C>S Open the line ; else Train does not start ; D=>C Train does not start ; C>B Order buses ; B=>C Arrival time of the buses ; end
+~The driver keeps the passengers informed every five minutes until the problem is solved. ## loop Every five minutes ; D>P Give an update ; end
+~The control center asks the $c for a relief driver, and the $c sends one. ## C>K Ask for a relief driver ; K=>C Send a relief driver
+~The next morning the mechanic sends a report to the control center. ## M>C Send a report
+=== sequence
+$e=event organizer|festival office|conference host
+$v=food truck|caterer|vendor
+1. The $v applies for a place with the $e ## V=$v ; E=$e ; H=Health department ; F=Fire inspector ; B=Bank ; V>E Apply for a place
+2. The $e asks the health department to check the $v ## E>H Ask to check the $v
+3. The health department visits the $v and sends the result to the $e ## H>V Visit ; H=>E Result
+4. If the result is good, the $e sends a contract to the $v and the $v signs it; otherwise the $e rejects the application ## alt Result is good ; E>V Send a contract ; V=>E Signed contract ; else Result is bad ; E=>V Reject the application ; end
+~5. The $v pays a deposit to the bank, and the bank confirms the payment to the $e ## V>B Pay a deposit ; B>E Confirm the payment
+~6. The fire inspector checks the gas bottles of the $v and gives the $v a sticker ## F>V Check the gas bottles ; F>V Give a sticker
+7. On the day of the event, the $e shows the $v its place ## E>V Show the place
+~8. After the event, the $v reports its sales to the $e, and the $e returns the deposit ## V>E Report the sales ; E>V Return the deposit
+=== sequence
+$h=smart meter|energy monitor|home hub
+$u=utility company|grid operator|energy provider
+The $h sends the power usage to the $u every fifteen minutes. The $u stores it in the usage database. ## M=$h ; U=$u ; D=Usage database ; C=Customer ; A=Mobile app ; T=Field technician ; loop Every fifteen minutes ; M>U Send the power usage ; U>D Store the usage ; end
+When the customer opens the mobile app, the app asks the $u for today's usage. The $u reads it from the usage database and returns it, and the app shows a chart to the customer. ## C>A Open the app ; A>U Ask for today's usage ; U>D Read the usage ; D=>U Usage ; U=>A Today's usage ; A=>C Show a chart
+~If the usage is much higher than normal, the $u sends an alert to the mobile app, and the app asks the customer whether a device was left on. ## opt Usage much higher than normal ; U>A Send an alert ; A>C Ask whether a device was left on ; end
+~If the $h stops sending data, the $u sends a field technician. The field technician replaces the $h and tells the $u that it works. ## opt No data from the $h ; U>T Send to the site ; T>M Replace ; T=>U It works ; end
+At the end of the month the $u sends the bill to the mobile app, and the customer pays it there. The app passes the payment on to the $u. ## U>A Send the bill ; C>A Pay the bill ; A>U Pass the payment on
+=== sequence
+$b=bookstore|print shop|toy store
+$w=warehouse|distribution center|stockroom
+A customer asks a clerk at the $b for an item that is not on the shelf. The clerk looks it up in the inventory system, which returns the stock at every branch. ## C=Customer ; K=Clerk ; I=Inventory system ; W=$w ; R=Other branch ; S=Supplier ; C>K Ask for an item ; K>I Look up the item ; I=>K Stock at every branch
+If another branch has it, the clerk calls that branch and asks them to hold it, and tells the customer where to go. If only the $w has it, the clerk orders it from the $w, and the $w sends it to the customer. If nobody has it, the clerk orders it from the supplier. ## alt Another branch has it ; K>R Ask to hold the item ; K=>C Tell where to go ; else Only the $w has it ; K>W Order the item ; W>C Send the item ; else Nobody has it ; K>S Order the item ; S=>K Delivery date ; end
+~The customer leaves a phone number with the clerk, and the clerk saves it in the inventory system. ## C>K Leave a phone number ; K>I Save the phone number
+~When the item arrives, the inventory system tells the clerk, and the clerk calls the customer. ## I>K Item has arrived ; K>C Call about the item
+~The customer pays the clerk and gets a receipt. ## C>K Pay ; K=>C Receipt
+=== gantt
+$d=design team|creative team|studio
+$y=2027|2028
+Plan for the new office cafeteria. The $d draws the layout for three weeks starting on $y-03-01, and the building permit takes another 20 days after that. ## title New office cafeteria ; [Planning] ; a1 Draw the layout $y-03-01 21d ; a2 Building permit @a1 20d
+Once the permit is there, the kitchen is built in 30 days and the dining room is painted in the 7 days after it. ## [Construction] ; b1 Build the kitchen @a2 30d ; b2 Paint the dining room @b1 7d
+~The kitchen equipment is ordered on $y-03-22 and takes 40 days to arrive. ## [Equipment] ; c1 Kitchen equipment order $y-03-22 40d
+~Hiring the cooks runs from $y-04-05 to $y-05-07, followed by one week of training. ## [Staff] ; d1 Hire the cooks $y-04-05 $y-05-07 ; d2 Training @d1 7d
+After the painting there is a 5-day trial with one department. ## [Opening] ; e1 Trial with one department @b2 5d
+The cafeteria opens on $y-06-14. ## [Opening] ; e2 Cafeteria opens $y-06-14 *
+=== gantt
+$f=album|documentary|audiobook
+Schedule for the $f. Writing starts on 2027-09-06 and lasts four weeks. Then the rehearsals take 10 days. ## title Schedule for the $f ; [Preparation] ; a1 Writing 2027-09-06 28d ; a2 Rehearsals @a1 10d
+~The studio is booked from 2027-10-18 to 2027-11-05 for the recording. ## [Studio] ; b1 Recording 2027-10-18 2027-11-05
+Mixing takes two weeks after the rehearsals, and mastering takes 5 days after the mixing. ## [Sound] ; c1 Mixing @a2 14d ; c2 Mastering @c1 5d
+~In parallel, the cover art is made in 15 days from 2027-10-11, and the booklet is printed in the 12 days after that. ## [Artwork] ; d1 Cover art 2027-10-11 15d ; d2 Print the booklet @d1 12d
+~The press gets a preview on 2027-11-29, and interviews run for 10 days from the same day. ## [Promotion] ; e1 Preview for the press 2027-11-29 1d ; e2 Interviews 2027-11-29 10d
+The $f is released on 2027-12-17. ## [Release] ; f1 Release 2027-12-17 *
+=== gantt
+$t=Backend team|Platform team|Server team
+$u=Frontend team|Web team|App team
+The payment rewrite is split between teams.
+//
+- $t: write the new API in 25 days from 2027-05-03, then load tests for 6 days ## title Payment rewrite ; [$t] ; a1 Write the new API 2027-05-03 25d ; a2 Load tests @a1 6d
+- $u: draw the new screens in 10 days from 2027-05-10, then build them in 20 days ## [$u] ; b1 Draw the new screens 2027-05-10 10d ; b2 Build the new screens @b1 20d
+~- Security team: review the API for 8 days once it is written ## [Security team] ; c1 Review the API @a1 8d
+~- Support team: write the help pages from 2027-06-01 to 2027-06-11 ## [Support team] ; d1 Write the help pages 2027-06-01 2027-06-11
+- When both the load tests and the new screens are done, all teams test together for two weeks ## [All teams] ; e1 Test together @a2,b2 14d
+- Launch follows right after that ## e2 Launch @e1 *

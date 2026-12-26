@@ -631,7 +631,7 @@ Excel 16.0（ビルド 20527、Microsoft 365）と WebView2 で、テスト用�
 | 方式 | 状態 | 内容 |
 |---|---|---|
 | ルールベース | 実装済み（[新規作成] > [文章から作成]） | `src/core/textToMermaid.ts`。手順（1 行か 1 文ごと）→ 一直線のフローチャート、矢印（`A → B`、`A → B: ラベル`）→ フローチャート、字下げした箇条書き → 木構造、すべての行がメッセージ（`A → B: 内容`、`AがBに〇〇する`）→ シーケンス図。エンジンの `fromText` で呼ぶ。分岐は作れない |
-| ローカル LLM | 画面につないだ（Debug ビルドのみ） | ONNX Runtime GenAI（NuGet `Microsoft.ML.OnnxRuntimeGenAI`）でモデルをプロセス内で動かす（`desktop/src/TextToSvgDiagramsForExcel.Generation`）。使うモデルは学習済みの 0.8B（`mermaid-0.8b-jaen4-qat128`、§14.5）に決めた。画面は §14.6 |
+| ローカル LLM | 画面につないだ（Debug ビルドのみ） | ONNX Runtime GenAI（NuGet `Microsoft.ML.OnnxRuntimeGenAI`）でモデルをプロセス内で動かす（`desktop/src/TextToSvgDiagramsForExcel.Generation`）。使うモデルは学習済みの 0.8B（`mermaid-0.8b-jaen7r64-s3-qat128`、§14.5）に決めた。画面は §14.6 |
 
 Foundry Local や Ollama は localhost にサーバーを立てるため使わない。Phi Silica（Copilot+ PC 専用）は対象外とした。
 
@@ -738,6 +738,8 @@ Foundry Local や Ollama は localhost にサーバーを立てるため使わ�
 
 同じ日に、量子化を意識した学習（`qat.py`）をした版（`mermaid-0.8b-jaen4-qat128`、284MB）に変えた。変換で丸められる重みを学習中にも同じように丸めて、丸めたあとでも答えが変わらないようにした。int4 のブロックを 16 から 128 に粗くしても、精度は `jaen4` と誤差の範囲で同じ（日本語 0.825、英語 0.894、取り置き 0.843・0.922）で、大きさは 31% 小さく、1 件の時間は 1.36 秒から 1.04 秒になった。数字は `desktop/tools/MermaidTraining/README.md` の「量子化を意識した学習」。
 
+2026-12-26 に、長文と名前の多い文の組（`data/long`、1,103 組）を足し、LoRA の rank を 64 に上げて学習した版（`mermaid-0.8b-jaen7r64-s3-qat128`、284MB）に変えた。3 回ずつ学習した平均で、手元の 292 件は +0.030（95% の幅 +0.016〜+0.046）、取り置きの 78 件は +0.034（+0.002〜+0.064）。長文の伸びが大きい（日本語 0.753 → 0.828、英語 0.686 → 0.804）。取り置きの英語 24 件だけは 0.914 → 0.876 と下がったが、誤差の範囲。大きさは同じで、1 件の時間は 1.59 秒から 1.68 秒。数字は `desktop/tools/MermaidTraining/README.md` の「採用中のモデルと候補を取り置きの問題で比べる」。
+
 3. 出力の形: Mermaid を直接出させる形で十分な結果が出た。
 
 ### 14.6 画面（[新規作成] > [文章から作成]）
@@ -748,15 +750,16 @@ Foundry Local や Ollama は localhost にサーバーを立てるため使わ�
 - モデルは最初の生成で読み込み（0.8B で 1〜2 秒）、アプリを閉じるまで持つ。
 - 読めないコードや、指定と違う種類の図が返ったときは、最大 2 回作り直させる。汎用のモデルにはエラー文を見せて直させる。学習済みのモデルは直し方を学んでいないので、種類が自動のときは、まず答えが選んだ種類（1 行目の `gantt` など）を付けてもう一度出し、それでも読めないときと種類を指定したときは、同じ依頼を温度 0.7 でもう一度出す（`MermaidGenerator.RetryTemperature`）。それでも読めないコードは、そのままエディターに入れてエラーの行を示す。効き目は限られる（§14.5 の README: 読めない 8 件のうち直ったのは 2 件）。
 - 学習済みのモデルには、アプリの書き方の文法（`MermaidGrammar`、Lark）を ONNX Runtime GenAI のガイダンスとして渡し、文法から外れるトークンを選べないようにする（ID のないノード、`dateFormat` のないガント、`as` の後の空白の抜けなどが出なくなる）。種類を指定したとき、または種類を付けて作り直すときは、その種類だけの文法にする。汎用のモデルには渡さない。
-- 答えは、確かめる前に決まった直しをかける（`MermaidTidy`）: 空行と行末の空白を消し、シーケンス図では `as` の後に空白を入れ、自分あての矢印を消す。
+- 答えは、確かめる前に決まった直しをかける（`MermaidTidy`）: 空行と行末の空白を消し、シーケンス図では `as` の後に空白を入れ、自分あての矢印を消す。ガントの長さのない作業は 1 日にする。学習済みのモデルでは、続けて、文章の語とほとんど同じで文章にない語を文章の語に直す（`MermaidSpelling`）。
+- 確かめるときは、`mermaid.parse` に加えて、ガントの作業の日付が決まるかも見る（`parseMermaid`）。決まらない図は描けないので、作り直させる。
 - モデルの読み込みや生成に失敗したときは、ダイアログの中に「AI で作れませんでした: …」と出し、ダイアログは開いたままにする。
-- ビルド: `desktop/models/mermaid-0.8b-jaen4-qat128` があれば、Debug ビルドで `models\text-to-mermaid` にコピーする（`TextModelFolder`、`IncludeTextModel`）。Release と Store 用のパッケージには、配り方が決まるまで入れない（`-p:IncludeTextModel=true` で入れられる）。
+- ビルド: `desktop/models/mermaid-0.8b-jaen7r64-s3-qat128` があれば、Debug ビルドで `models\text-to-mermaid` にコピーする（`TextModelFolder`、`IncludeTextModel`）。Release と Store 用のパッケージには、配り方が決まるまで入れない（`-p:IncludeTextModel=true` で入れられる）。
 - 2026-11-13 にアプリで確かめた: 分岐のあるフローチャート、「両方が終わったら」のあるガントを正しく作れた（1 回目はモデルの読み込みを含めて 3.5 秒、2 回目は 1.6 秒）。作成中の取り消しで図は変わらない。
 
 ### 14.7 未決定
 
 - ~~モデルの配り方~~ 2026-12-20 に決めた: MSIX とインストーラに同梱する。アドイン版は同じモデルをアドインのサイト（Cloudflare Workers）から読み込む（§14.8）。
-- CPU 版か DirectML 版か。使うモデルは 2026-11-19 に、学習済みの Qwen3.5-0.8B（`mermaid-0.8b-jaen4-qat128`、int4 CPU 版で 284MB、Apache 2.0）に決めた（§14.5）。汎用の 2B・4B は使わない。
+- CPU 版か DirectML 版か。使うモデルは、学習済みの Qwen3.5-0.8B（`mermaid-0.8b-jaen7r64-s3-qat128`、int4 CPU 版で 284MB、Apache 2.0）に決めた（§14.5）。汎用の 2B・4B は使わない。
 - 画面（ダイアログに「AI で作成」を足し、生成中の進み具合と取り消しを出す）。
 
 ### 14.8 アドイン（ブラウザ）で動かす

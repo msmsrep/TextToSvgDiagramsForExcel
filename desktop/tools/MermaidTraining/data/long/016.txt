@@ -1,0 +1,24 @@
+=== sequence
+$s=vet|dentist|optician
+The assistant asks the $s for the price. The $s names the price, and the assistant writes it in the file. The customer pays the assistant and gets a receipt. ## A=Assistant ; S=$s ; C=Customer ; A>S Ask for the price ; S=>A Price ; C>A Pay ; A=>C Receipt
+=== sequence
+$c=camera|doorbell|baby monitor
+The $c detects movement and sends a picture to the hub. The hub asks the cloud service whether it shows a person. The cloud service answers. If it is a person, the hub alerts the phone. ## C=$c ; H=Hub ; S=Cloud service ; P=Phone ; C>H Send a picture ; H>S Ask whether it shows a person ; S=>H Answer ; opt It is a person ; H>P Alert ; end
+=== sequence
+$d=pharmacist|baker|florist
+The $d orders goods from the wholesaler. The wholesaler checks with the warehouse whether they are in stock. If they are, the warehouse ships them to the $d. If not, the wholesaler offers the $d a substitute. ## D=$d ; W=Wholesaler ; L=Warehouse ; D>W Order goods ; W>L Check whether they are in stock ; L=>W Stock ; alt In stock ; L>D Ship the goods ; else Not in stock ; W=>D Offer a substitute ; end
+=== sequence
+$t=translator|proofreader|narrator
+The client sends the text to the agency. The agency passes it to a $t. The $t returns the finished work to the agency, and the agency delivers it to the client together with the invoice. ## C=Client ; A=Agency ; T=$t ; C>A Send the text ; A>T Pass the text on ; T=>A Finished work ; A=>C Finished work with the invoice
+=== sequence
+$m=mobile app|desktop client|browser extension
+The $m sends its access token to the API. If the token has expired, the API answers with an error. The $m then sends the refresh token to the login service, gets a new access token, and repeats the request. The API returns the data. ## M=$m ; A=API ; L=Login service ; M>A Send the access token ; opt Token has expired ; A=>M Error ; M>L Send the refresh token ; L=>M New access token ; M>A Repeat the request ; end ; A=>M Data
+=== sequence
+$g=guide|driver|interpreter
+A traveler writes to the tour office to ask for a $g. The tour office calls the $g and asks about the date. The $g agrees, and the tour office tells the traveler the name and phone number of the $g. On the day of the tour, the traveler calls the $g. ## T=Traveler ; O=Tour office ; G=$g ; T>O Ask for a $g ; O>G Ask about the date ; G=>O Agree ; O=>T Name and phone number of the $g ; T>G Call on the day of the tour
+=== gantt
+$r=Roof repair|Fence repair|Dock repair
+$r: order the timber on 2027-04-12 (10 days for delivery), remove the old boards in 3 days, put on the new boards in 6 days, and paint for 2 days. Each step waits for the one before. ## title $r ; [Work] ; a1 Order the timber 2027-04-12 10d ; a2 Remove the old boards @a1 3d ; a3 Put on the new boards @a2 6d ; a4 Paint @a3 2d
+=== gantt
+$e=exchange program|summer camp|field trip
+Preparing the $e. Registration is open from 2027-03-08 to 2027-03-26. Host families are chosen in one week after registration closes. Visas are requested in the three weeks after that. The group leaves on 2027-05-10. ## title Preparing the $e ; [Preparation] ; a1 Registration 2027-03-08 2027-03-26 ; a2 Choose host families @a1 7d ; a3 Request visas @a2 21d ; [Trip] ; b1 Group leaves 2027-05-10 *

@@ -1,0 +1,88 @@
+=== flowchart
+$l=lead|prospect|contact
+The states of a sales $l: it starts as New. After the first call it becomes Contacted. ## a New first_call>b
+When the budget is confirmed, Contacted changes to Qualified. If there is no answer for 30 days, it changes to Dormant. ## b Contacted budget_confirmed>c no_answer_for_30_days>d
+A reply moves a Dormant $l back to Contacted. ## d Dormant reply>b
+A signed contract moves Qualified to Won, and a refusal moves it to Lost. ## c Qualified signed_contract>e refusal>f ; e Won >. ; f Lost
+=== flowchart
+$d=drone|delivery robot|survey boat
+The $d is Idle until it gets a mission, and then it is Moving. ## a Idle gets_a_mission>b ; b Moving battery_low>c obstacle_ahead>d mission_done>a
+Battery low: it goes to Returning, and once it is docked it goes to Charging. Charging ends in Idle. ## c Returning docked>e ; e Charging fully_charged>a
+Obstacle ahead: it goes to Paused. When the path is clear, it is Moving again. ## d Paused path_is_clear>b
+Mission done: it is Idle again.
+When it is fully charged, it waits for the next mission.
+=== flowchart
+$t=translation|manual|brochure
+A $t passes two checks. The writer hands in the draft, and the editor reads it. ## a Writer hands in the draft ; b Editor reads it
+If the editor finds mistakes, the draft goes back to the writer. ## c? Mistakes found? Yes>a No>d
+Otherwise the client reviews it. If the client asks for changes, the editor makes them and the client reviews it again. ## d Client reviews it ; e? Client asks for changes? Yes>f No>+ ; f Editor makes the changes >d
+When the client accepts it, the $t is printed. ## g Print the $t
+=== flowchart
+$n=two|three|four
+How our night shift handles a freezer alarm. The guard checks the display. If the temperature is still below -15, the guard resets the alarm and writes a note. ## a Check the display ; b? Below -15? Yes>c No>+ ; c Reset the alarm ; d Write a note >.
+If it is warmer, the guard checks that the door is closed. An open door is closed, and the guard looks at the display again after $n minutes. ## e? Door closed? No>f Yes>+ ; f Close the door ; g Wait $n minutes >a
+If the door was closed, the guard calls the technician. If the technician cannot come within an hour, the goods are moved to the spare freezer. ## h Call the technician ; i? Technician can come within an hour? No>j Yes>+ ; j Move the goods to the spare freezer >+
+~In the morning, the shift manager decides which goods must be thrown away. ## k Shift manager decides which goods to throw away
+The guard signs the log. ## l Sign the log
+=== flowchart
+$q=500|1,000|2,000
+Travel costs at our charity are approved by amount. The volunteer uploads the receipts. ## a Upload the receipts
+Under 100 dollars is paid at once. From 100 to $q dollars the coordinator decides. Above that the board decides. ## b? Amount in dollars Under_100>f 100_to_$q>c Above_$q>d ; c Coordinator decides >e ; d Board decides
+If the request is rejected, the volunteer gets an explanation and may upload the receipts again. ## e? Rejected? Yes>g No>f ; g Send an explanation >a
+Approved requests are paid on Friday. ## f Pay the volunteer
+=== flowchart
+$g=greenhouse|mushroom farm|nursery
+The $g software runs every ten minutes. It reads the humidity sensor. A missing value is replaced by the last one, and a warning is logged. ## a Read the humidity sensor ; b? Value missing? Yes>c No>+ ; c Use the last value ; d Log a warning >+
+Below 60 percent the mist is turned on, above 80 percent the fans are turned on, and in between nothing changes. ## e? Humidity Below_60>f Above_80>g In_between>+ ; f Turn on the mist >+ ; g Turn on the fans >+
+~If the same warning was logged three times in a row, the grower gets a text message. ## h? Three warnings in a row? Yes>i No>+ ; i Send the grower a text message >+
+The program saves the reading and sleeps for ten minutes. ## j Save the reading ; k Sleep for ten minutes >a
+=== sequence
+$b=broker|agent|advisor
+Selling a boat through a $b. The owner sends the $b photos and a price. The $b puts the boat on the marketplace. ## O=Owner ; B=$b ; M=Marketplace ; K=Buyer ; S=Surveyor ; O>B Photos and a price ; B>M Put the boat on the marketplace
+A buyer writes to the $b, and the $b passes the offer to the owner. The owner answers the $b, not the buyer, and the $b tells the buyer. ## K>B Write with an offer ; B>O Pass the offer on ; O=>B Answer to the offer ; B=>K Tell the answer
+~Before paying, the buyer asks a surveyor to inspect the boat. The surveyor sends the report to the buyer. ## K>S Ask to inspect the boat ; S=>K Send the report
+The buyer pays the $b, who keeps the commission and pays the rest to the owner. ## K>B Pay ; B>O Pay the rest
+=== sequence
+$x=image resizing|PDF export|speech transcription
+Background job for $x. The browser posts the file to the API. The API stores the file in the bucket, puts a job on the queue, and returns a job number. ## W=Browser ; A=API ; S=Bucket ; Q=Queue ; K=Worker ; W>A Post the file ; A>S Store the file ; A>Q Put a job on the queue ; A=>W Job number
+The worker takes the job from the queue and loads the file from the bucket. ## K>Q Take the job ; Q=>K Job ; K>S Load the file ; S=>K File
+If the work succeeds, the worker saves the result in the bucket and tells the API that it is done. If it fails, the worker puts the job back on the queue. ## alt Work succeeds ; K>S Save the result ; K>A Tell that it is done ; else Work fails ; K>Q Put the job back on the queue ; end
+~The browser asks the API for the status every three seconds until the job is done. ## loop Every three seconds until the job is done ; W>A Ask for the status ; A=>W Status ; end
+=== sequence
+$c=coach|teacher|therapist
+A client books a lesson with a $c through our app. The client picks a time in the app, and the app asks the calendar service whether the $c is free. ## C=Client ; A=App ; L=Calendar service ; T=$c ; P=Payment service ; C>A Pick a time ; A>L Ask whether the $c is free ; L=>A Free or busy
+If the $c is free, the app charges the client through the payment service and sends the booking to the $c. If not, the app shows the client other times. ## alt Free ; A>P Charge the client ; P=>A Payment result ; A>T Send the booking ; A=>C Booking confirmed ; else Busy ; A=>C Show other times ; end
+~If the $c cancels, the $c tells the app, the app asks the payment service for a refund, and the client gets a message. ## opt $c cancels ; T>A Cancel ; A>P Ask for a refund ; A>C Send a message ; end
+=== sequence
+$h=harbor|marina|port
+How a ship enters the $h. The captain radios the control tower and gives the time of arrival. The tower asks the berth office for a free place. ## C=Captain ; T=Control tower ; B=Berth office ; P=Pilot ; U=Customs ; C>T Give the time of arrival ; T>B Ask for a free place ; B=>T Free place
+The tower sends a pilot, and the pilot guides the captain to the berth. ## T>P Send to the ship ; P>C Guide to the berth
+~Customs asks the captain for the cargo list, the captain hands it over, and customs tells the tower that the ship is cleared. ## U>C Ask for the cargo list ; C=>U Cargo list ; U>T Tell that the ship is cleared
+When the ship is tied up, the captain reports it to the tower. ## C>T Report that the ship is tied up
+=== gantt
+$p=Museum guide|Volunteer|Call center
+$p training starts on 2027-05-03. The classroom part takes one week, then trainees shadow a colleague for two weeks. ## title $p training ; [Training] ; a1 Classroom part 2027-05-03 7d ; a2 Shadow a colleague @a1 14d
+After that they work under supervision for three weeks. ## a3 Work under supervision @a2 21d
+~A final test takes one day at the end. ## a4 Final test @a3 1d
+=== gantt
+$r=playground|skate park|dog park
+Timeline for the new $r. Fundraising runs from 2027-02-01 to 2027-04-16. ## title New $r ; [Money] ; a1 Fundraising 2027-02-01 2027-04-16
+The design contest starts on 2027-03-01 and takes four weeks; the jury then needs five days. ## [Design] ; b1 Design contest 2027-03-01 28d ; b2 Jury @b1 5d
+Construction can only begin when both the fundraising and the jury are finished, and it takes ten weeks. ## [Site] ; c1 Construction @a1,b2 70d
+~The safety check follows and takes three days. ## c2 Safety check @c1 3d
+~Neighbors are kept informed by a newsletter that is written in two weeks from 2027-05-03. ## [Neighbors] ; d1 Newsletter 2027-05-03 14d
+The opening party is on 2027-07-10. ## [Opening] ; e1 Opening party 2027-07-10 *
+=== gantt
+$v=vaccine freezer|MRI scanner|X-ray machine
+- Site survey: 2027-08-02, 3 days ## title Installing the $v ; [Installation] ; a1 Site survey 2027-08-02 3d
+- Floor reinforcement: two weeks after the survey ## a2 Floor reinforcement @a1 14d
+~- Power supply: 6 days, also after the survey ## a3 Power supply @a1 6d
+- Delivery of the $v: 2027-08-30 ## a4 Delivery of the $v 2027-08-30 *
+- Assembly: 5 days after the delivery ## a5 Assembly @a4 5d
+~- Staff training: one week after the assembly ## a6 Staff training @a5 7d
+=== gantt
+$w=winter|spring|autumn
+Plan for the $w catalog. The photographer shoots the products for two weeks from 2027-06-07. The writers start on the same day and need 18 days for the texts. ## title Plan for the $w catalog ; [Content] ; a1 Shoot the products 2027-06-07 14d ; a2 Write the texts 2027-06-07 18d
+Layout begins once both are ready and takes ten days. ## [Production] ; b1 Layout @a1,a2 10d
+~Proofreading takes four days after the layout. ## b2 Proofreading @b1 4d
+Printing takes one week after that, and mailing another three days. ## b3 Printing @b2/b1 7d ; b4 Mailing @b3 3d

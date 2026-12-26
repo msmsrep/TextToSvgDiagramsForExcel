@@ -1,9 +1,11 @@
 // Measures text-to-Mermaid on a set of cases (cases.ja.json, or cases.en.json with --cases):
-//   dotnet run --project desktop/tools/TextToMermaidEval -- [--model <folder>] [--repairs 2] [--kind auto|given] [--grammar on|off] [--ff on|off] [--cases <file>] [--references <file>] [--out <folder>]
+//   dotnet run --project desktop/tools/TextToMermaidEval -- [--model <folder>] [--repairs 2] [--kind auto|given] [--grammar on|off] [--ff on|off] [--samples 0] [--sample-temp 0.7] [--cases <file>] [--references <file>] [--out <folder>]
 //   dotnet run --project desktop/tools/TextToMermaidEval -- --compare <before .json> <after .json>
 //   dotnet run --project desktop/tools/TextToMermaidEval -- --rescore <saved .json>
+//   dotnet run --project desktop/tools/TextToMermaidEval -- --answers <.json from web/serve.mjs> [--cases <file>]
 // --kind given asks the model for each case's diagram type, as when the user picks one in the app.
 // --rescore measures the code of an earlier run again (no model is run), e.g. after the references changed.
+// --answers measures what the add-in's model made in a browser (web/serve.mjs), on the same cases.
 // Without --model only the rule-based conversion is measured. Code is checked
 // with mermaid.parse through scripts/mermaid-validate.mjs (Node, over stdin/stdout).
 
@@ -31,6 +33,8 @@ var references = References.Load(options.GetValueOrDefault("references")
     ?? Path.Combine(Path.GetDirectoryName(Path.GetFullPath(casesPath))!, Path.GetFileNameWithoutExtension(casesPath).Replace("cases", "references") + ".txt"));
 Console.OutputEncoding = Encoding.UTF8;
 
+var foreign = new ForeignWords(casesPath);
+
 using var mermaid = new MermaidHelper(repoRoot);
 if (!await CheckReferences())
 {
@@ -49,6 +53,26 @@ if (options.GetValueOrDefault("rescore") is { } saved)
         }
         runs.Add((run.Name, results));
     }
+}
+else if (options.GetValueOrDefault("answers") is { } answers)
+{
+    var run = JsonSerializer.Deserialize<WebRun>(File.ReadAllText(answers), json)!;
+    var byId = run.Results.ToDictionary(r => r.Id);
+    var missing = cases.Where(c => !byId.ContainsKey(c.Id)).Select(c => c.Id).ToList();
+    if (missing.Count > 0)
+    {
+        Console.Error.WriteLine($"{answers} has no answer for: {string.Join(", ", missing)}");
+        return 1;
+    }
+    var results = new List<CaseResult>();
+    foreach (var c in cases)
+    {
+        var r = byId[c.Id];
+        var check = r.Code.Length == 0 ? new CodeCheck(false, Message: "No code.") : await mermaid.CheckAsync(r.Code);
+        var scored = await WithContent(c, Score(c, r.Code, check, r.Answers.Count, r.FirstTryValid, TimeSpan.FromSeconds(r.Seconds)));
+        results.Add(scored with { Answers = r.Answers });
+    }
+    runs.Add((run.Name, results));
 }
 else
 {
@@ -101,10 +125,29 @@ async Task<List<CaseResult>> RunModel(string modelDir)
         var result = await generator.GenerateAsync(c.Text, given ? c.Type : "auto");
         var last = result.Attempts[^1];
         var scored = await WithContent(c, Score(c, result.Code, last.Check, result.Attempts.Count, result.Attempts[0].Check.Valid, result.Elapsed));
-        results.Add(scored with { Answers = result.Attempts.Select(a => a.Answer).ToList() });
+        results.Add(scored with { Answers = result.Attempts.Select(a => a.Answer).ToList(), Samples = await Samples(model, c.Text) });
         Console.Error.WriteLine($"{c.Id}: {(scored.Ok ? "OK" : "NG")} content={scored.Content:F2} attempts={result.Attempts.Count} {result.Elapsed.TotalSeconds:F1}s");
     }
     return results;
+}
+
+// --samples: more answers to the same text, drawn with chance (--sample-temp, 0.7 by default).
+// They are only saved, to try ways of choosing among them.
+async Task<List<string>?> Samples(OnnxChatModel model, string text)
+{
+    var count = int.Parse(options.GetValueOrDefault("samples") ?? "0");
+    if (count == 0)
+    {
+        return null;
+    }
+    var temperature = double.Parse(options.GetValueOrDefault("sample-temp") ?? "0.7", System.Globalization.CultureInfo.InvariantCulture);
+    var samples = new List<string>();
+    for (var i = 0; i < count; i++)
+    {
+        var answer = await model.CompleteAsync(MermaidPrompt.TunedMessages(text, "auto"), 768, MermaidPrompt.IsComplete, default, temperature, MermaidGrammar.For("auto"));
+        samples.Add(MermaidSpelling.Fix(text, MermaidTidy.Apply(MermaidPrompt.ExtractCode(answer))));
+    }
+    return samples;
 }
 
 // Adds how well the code's content matches the case's reference diagram (0 when unreadable or of the wrong type).
@@ -114,6 +157,7 @@ async Task<CaseResult> WithContent(Case c, CaseResult r)
     {
         return r;
     }
+    r = r with { Foreign = r.Valid ? foreign.In(c.Text, reference, r.Code) : [] };
     var content = r.Ok ? await mermaid.CompareAsync(reference, r.Code) : new ContentScore(0, 0, 0);
     return r with
     {
@@ -188,8 +232,8 @@ static CaseResult Score(Case c, string code, CodeCheck check, int attempts, bool
 static string Report(List<(string Name, List<CaseResult> Results)> runs)
 {
     var text = new StringBuilder();
-    text.AppendLine("| method | valid | valid & right type | structure | content | conditions | valid on 1st try | keyword recall | avg s | max s |");
-    text.AppendLine("|---|---|---|---|---|---|---|---|---|---|");
+    text.AppendLine("| method | valid | valid & right type | structure | content | conditions | valid on 1st try | keyword recall | foreign words | avg s | max s |");
+    text.AppendLine("|---|---|---|---|---|---|---|---|---|---|---|");
     foreach (var (name, results) in runs)
     {
         var n = results.Count;
@@ -197,7 +241,7 @@ static string Report(List<(string Name, List<CaseResult> Results)> runs)
             $"| {name} | {results.Count(r => r.Valid)}/{n} | {results.Count(r => r.Ok)}/{n} " +
             $"| {results.Count(r => r.StructureOk == true)}/{results.Count(r => r.StructureOk is not null)} " +
             $"| {Content(results)} | {results.Sum(r => r.ConditionsAgree ?? 0)}/{results.Sum(r => r.ConditionsTotal ?? 0)} | {results.Count(r => r.FirstTryValid)}/{n} " +
-            $"| {results.Average(r => r.KeywordRecall):P0} | {results.Average(r => r.Seconds):F1} | {results.Max(r => r.Seconds):F1} |");
+            $"| {results.Average(r => r.KeywordRecall):P0} | {results.Count(r => r.Foreign is { Length: > 0 })}/{n} | {results.Average(r => r.Seconds):F1} | {results.Max(r => r.Seconds):F1} |");
     }
     foreach (var (name, results) in runs)
     {
@@ -208,11 +252,11 @@ static string Report(List<(string Name, List<CaseResult> Results)> runs)
             text.AppendLine($"| {group.Key} | {group.Count()} | {group.Count(r => r.Ok)} | {group.Count(r => r.StructureOk == true)}/{group.Count(r => r.StructureOk is not null)} | {Content(group)} |");
         }
         text.AppendLine();
-        text.AppendLine("| case | expected | got | ok | structure | content | recall | attempts | s |");
-        text.AppendLine("|---|---|---|---|---|---|---|---|---|");
+        text.AppendLine("| case | expected | got | ok | structure | content | recall | foreign words | attempts | s |");
+        text.AppendLine("|---|---|---|---|---|---|---|---|---|---|");
         foreach (var r in results)
         {
-            text.AppendLine($"| {r.Id} | {r.Expected} | {(r.Valid ? r.Type : "invalid")} | {(r.Ok ? "✓" : "✗")} | {Mark(r)} | {r.Content:F2} | {r.KeywordRecall:P0} | {r.Attempts} | {r.Seconds:F1} |");
+            text.AppendLine($"| {r.Id} | {r.Expected} | {(r.Valid ? r.Type : "invalid")} | {(r.Ok ? "✓" : "✗")} | {Mark(r)} | {r.Content:F2} | {r.KeywordRecall:P0} | {string.Join(", ", r.Foreign ?? [])} | {r.Attempts} | {r.Seconds:F1} |");
         }
     }
     return text.ToString();
@@ -309,10 +353,100 @@ record CaseResult(
     double? ContentPrecision = null,
     double? ContentRecall = null,
     int? ConditionsAgree = null,
-    int? ConditionsTotal = null);
+    int? ConditionsTotal = null,
+    string[]? Foreign = null,
+    List<string>? Samples = null);
 
 /// <summary>A run as saved in desktop/out/eval/*.json.</summary>
 record SavedRun(string Name, List<CaseResult> Results);
+
+/// <summary>The add-in's answers as web/serve.mjs saves them.</summary>
+record WebRun(string Name, List<WebResult> Results);
+
+record WebResult(string Id, string Code, List<string> Answers, bool FirstTryValid, double Seconds);
+
+/// <summary>
+/// Words in a diagram's labels that the text does not have: names miscopied ("GitHub" as
+/// "GraphQL") or misspelled ("Reqest"). In a Japanese text every Latin or katakana word of
+/// three letters or more counts. An English label may well use a word of its own ("Send" for
+/// "sent"), so there a plain word counts only when no English case or reference has it.
+/// Words the case's reference has never count.
+/// </summary>
+sealed partial class ForeignWords
+{
+    private readonly HashSet<string> _english;
+
+    public ForeignWords(string casesPath)
+    {
+        // Every English file beside the cases, so a word's verdict does not depend on which set is measured.
+        var folder = Path.GetDirectoryName(Path.GetFullPath(casesPath))!;
+        _english = Directory.EnumerateFiles(folder, "*.en.*")
+            .SelectMany(f => Latin().Matches(File.ReadAllText(f)).Select(m => m.Value.ToLowerInvariant()))
+            .ToHashSet();
+    }
+
+    public string[] In(string text, string reference, string code)
+    {
+        var known = (text + "\n" + reference).Normalize(NormalizationForm.FormKC);
+        var labels = string.Join("\n", Labels(code)).Normalize(NormalizationForm.FormKC);
+        var japanese = Kana().IsMatch(text);
+        var words = Latin().Matches(labels).Select(m => m.Value);
+        words = japanese ? words.Concat(Katakana().Matches(labels).Select(m => m.Value)) : words.Where(w => IsName(w) || !_english.Contains(w.ToLowerInvariant()));
+        return words.Distinct().Where(w => w != "br" && !known.Contains(w, StringComparison.OrdinalIgnoreCase)).ToArray();
+    }
+
+    /// <summary>Written like a product: a capital after the first letter.</summary>
+    private static bool IsName(string word) => word.Skip(1).Any(char.IsUpper);
+
+    /// <summary>What a reader sees: quoted labels, participants' names, messages, tasks and block titles.</summary>
+    private static IEnumerable<string> Labels(string code)
+    {
+        foreach (var line in code.Split('\n').Skip(1).Select(l => l.Trim()))
+        {
+            if (line.Contains('"'))
+            {
+                foreach (Match m in Quoted().Matches(line))
+                {
+                    yield return m.Groups[1].Value;
+                }
+            }
+            else if (Named().Match(line) is { Success: true } named)
+            {
+                yield return named.Groups[1].Value;
+            }
+            else if (Task().Match(line) is { Success: true } task)
+            {
+                yield return task.Groups[1].Value;
+            }
+            else if (Message().Match(line) is { Success: true } message)
+            {
+                yield return message.Groups[1].Value;
+            }
+        }
+    }
+
+    [GeneratedRegex("\"([^\"]*)\"")]
+    private static partial Regex Quoted();
+
+    [GeneratedRegex(@"^(?:(?:participant|actor)\s+\S+\s+as|title|section|alt|else|opt|loop|par|and)\s+(.+)$")]
+    private static partial Regex Named();
+
+    // "Design :a1, 2027-01-05, 3d"
+    [GeneratedRegex(@"^(.+?)\s*:.*(?:\d{4}-\d{2}-\d{2}|\bafter\b).*$")]
+    private static partial Regex Task();
+
+    [GeneratedRegex(@"^[^:]*(?:>>|>|x|\))[^:]*:\s*(.+)$")]
+    private static partial Regex Message();
+
+    [GeneratedRegex("[A-Za-z]{3,}")]
+    private static partial Regex Latin();
+
+    [GeneratedRegex("[ァ-ヴー]{3,}")]
+    private static partial Regex Katakana();
+
+    [GeneratedRegex("[ぁ-んァ-ヴ]")]
+    private static partial Regex Kana();
+}
 
 /// <summary>
 /// What scripts/mermaid-graph.mjs says about a diagram against its reference: an F1 (with its

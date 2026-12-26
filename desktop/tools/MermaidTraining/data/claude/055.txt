@@ -1,0 +1,143 @@
+=== sequence
+The driver plugs in the car, and the charger asks the driver for a card. If the card is declined, the charger asks for another card. Then the charger starts charging and shows the driver the remaining time.
+---
+sequenceDiagram
+    participant D as Driver
+    participant C as Charger
+    D->>C: Plug in the car
+    C->>D: Ask for a card
+    D->>C: Card
+    opt Card is declined
+        C->>D: Ask for another card
+        D->>C: Another card
+    end
+    C->>D: Show the remaining time
+=== sequence
+The seller's agent sends the contract to the buyer's agent. The buyer's agent explains it to the buyer, and the buyer signs it. The buyer's agent returns the signed contract to the seller's agent, and the seller's agent informs the seller.
+---
+sequenceDiagram
+    participant SA as Seller's agent
+    participant BA as Buyer's agent
+    participant B as Buyer
+    participant S as Seller
+    SA->>BA: Send the contract
+    BA->>B: Explain the contract
+    B-->>BA: Sign the contract
+    BA->>SA: Return the signed contract
+    SA->>S: Inform about the signed contract
+=== sequence
+Mia asks her phone to call Leo. Mia's phone contacts the call server, and the call server rings Leo's phone. Leo's phone alerts Leo. When Leo answers, Leo's phone tells the call server, and the call server connects Mia's phone.
+---
+sequenceDiagram
+    participant M as Mia
+    participant MP as Mia's phone
+    participant S as Call server
+    participant LP as Leo's phone
+    participant L as Leo
+    M->>MP: Call Leo
+    MP->>S: Contact for the call
+    S->>LP: Ring
+    LP->>L: Alert
+    L->>LP: Answer
+    LP->>S: Leo answers
+    S->>MP: Connect
+=== sequence
+The importer's bank issues a letter of credit to the exporter's bank. The exporter's bank tells the exporter, and the exporter ships the goods to the importer. The exporter gives the shipping papers to the exporter's bank, which forwards them to the importer's bank for payment.
+---
+sequenceDiagram
+    participant IB as Importer's bank
+    participant EB as Exporter's bank
+    participant E as Exporter
+    participant I as Importer
+    IB->>EB: Issue a letter of credit
+    EB->>E: Tell about the letter of credit
+    E->>I: Ship the goods
+    E->>EB: Give the shipping papers
+    EB->>IB: Forward the papers for payment
+    IB-->>EB: Payment
+=== sequence
+First the vet examines the dog and takes an X-ray for the clinic's specialist. Next the specialist reads the X-ray and reports to the vet. Then the vet explains the treatment to the owner, and the owner agrees.
+---
+sequenceDiagram
+    participant V as Vet
+    participant D as Dog
+    participant S as Specialist
+    participant O as Owner
+    V->>D: Examine
+    V->>S: X-ray
+    S-->>V: Report on the X-ray
+    V->>O: Explain the treatment
+    O-->>V: Agree
+=== sequence
+The traveller scans a passport at the gate. The gate sends the photo to the border system, and the border system compares it with the record. If they match, the border system approves and the gate opens for the traveller. Otherwise the gate calls an officer, and the officer checks the traveller.
+---
+sequenceDiagram
+    participant T as Traveller
+    participant G as Gate
+    participant B as Border system
+    participant O as Officer
+    T->>G: Scan a passport
+    G->>B: Send the photo
+    alt Match
+        B-->>G: Approve
+        G-->>T: Open
+    else No match
+        B-->>G: No match
+        G->>O: Call an officer
+        O->>T: Check the traveller
+    end
+=== sequence
+The editor uploads a video to the studio server. The studio server asks the encoder to make three sizes. The encoder returns the files, and the studio server pushes them to the streaming network. The streaming network confirms, and the studio server emails the editor a link.
+---
+sequenceDiagram
+    participant E as Editor
+    participant S as Studio server
+    participant C as Encoder
+    participant N as Streaming network
+    E->>S: Upload a video
+    S->>C: Make three sizes
+    C-->>S: Files
+    S->>N: Push the files
+    N-->>S: Confirm
+    S->>E: Email a link
+=== sequence
+The night guard enters a code on the alarm panel. The panel sends the code to the security company. The security company confirms the code, and the panel turns green for the guard. If the code is wrong twice, the security company phones the building owner.
+---
+sequenceDiagram
+    participant G as Night guard
+    participant P as Alarm panel
+    participant S as Security company
+    participant O as Building owner
+    G->>P: Enter a code
+    P->>S: Send the code
+    alt Code is correct
+        S-->>P: Confirm the code
+        P-->>G: Turn green
+    else Code is wrong twice
+        S->>O: Phone
+    end
+=== sequence
+A volunteer signs up on the charity site. The site asks the coordinator to review the volunteer. The coordinator interviews the volunteer and tells the site the result. The site sends the volunteer a shift plan.
+---
+sequenceDiagram
+    participant V as Volunteer
+    participant S as Charity site
+    participant C as Coordinator
+    V->>S: Sign up
+    S->>C: Ask to review the volunteer
+    C->>V: Interview
+    C-->>S: Result
+    S->>V: Send a shift plan
+=== sequence
+The tractor sends its position to the farm server every 10 seconds. The farm server sends back the next steering angle. When the tractor reaches the end of the field, it tells the farm server, and the farm server notifies the farmer.
+---
+sequenceDiagram
+    participant T as Tractor
+    participant S as Farm server
+    participant F as Farmer
+    loop Every 10 seconds
+        T->>S: Send its position
+        S-->>T: Next steering angle
+    end
+    T->>S: Reach the end of the field
+    S->>F: Notify

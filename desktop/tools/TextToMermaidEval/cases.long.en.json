@@ -1,0 +1,72 @@
+[
+  {
+    "id": "long-flow-grant",
+    "type": "flowchart",
+    "text": "This is how our foundation handles grant applications. An organization submits an application through the portal. A program officer first checks whether the organization is eligible. If it is not, the officer sends a rejection letter and the case is closed. If it is eligible, the officer checks whether the application is complete. When documents are missing, the officer asks the organization for them and checks again once they arrive. A complete application goes to three outside reviewers, who score it. If the average score is below seven, a rejection letter is sent. If it is seven or higher, the finance team looks at the budget. When the budget is over the limit, the organization is asked to revise it, and the finance team looks at it again. When the budget is within the limit, the board votes. If the board approves, the foundation signs the agreement and pays the award. If the board does not approve, the application is put on the waiting list.",
+    "keywords": ["eligible", "reviewers", "budget", "award"],
+    "branches": 4
+  },
+  {
+    "id": "long-flow-lab-sample",
+    "type": "flowchart",
+    "text": "Handling of blood samples in the hospital laboratory. A courier brings the samples to the front desk, and a clerk scans each barcode. If the barcode cannot be read, the clerk prints a new label and scans it again. Next, a technician checks the tube. If the tube is damaged, the sample is discarded and the ward is asked to draw a new one. If the tube is fine, the technician spins it in the centrifuge and loads it into the analyzer. The analyzer measures the sample and the software compares the values with the normal range. Values within the normal range are released automatically. Values outside the range are measured a second time. If the second result confirms the first, a pathologist reviews it, and critical values are phoned to the doctor right away, while other values are added to the report. If the second result is different, the technician recalibrates the analyzer and measures the sample again.",
+    "keywords": ["sample", "barcode", "centrifuge", "analyzer", "doctor"],
+    "branches": 4
+  },
+  {
+    "id": "long-flow-podcast",
+    "type": "flowchart",
+    "text": "Producing a podcast episode, step by step. The producer picks a topic and makes a list of possible guests. She invites the first guest on the list. If the guest declines, she invites the next one. Once a guest accepts, she sends the questions and books the studio. On the day of the recording, the engineer tests the microphones and then records the conversation. After that, the editor cuts the audio and adds the music. The producer listens to the draft. If she wants changes, the editor cuts the audio again. If she is happy, the draft goes to the guest for approval. If the guest asks to remove something, the editor removes it. Then the writer prepares the show notes, the designer makes the cover image, and when both are ready the episode is scheduled. It is published on Monday morning, and the team shares it on social media.",
+    "keywords": ["episode", "guest", "record", "edit", "publish"],
+    "branches": 3
+  },
+  {
+    "id": "long-flow-fraud-alert",
+    "type": "flowchart",
+    "text": "What happens when our bank sees a suspicious card payment. The monitoring system gives every transaction a risk score. A low score lets the payment through. A medium score holds the payment and sends the customer a text message asking whether the payment is theirs. A high score blocks the card at once and opens a case for the fraud team. If the customer answers that the payment is theirs, the payment is released. If the customer says it is not, the card is blocked and a case is opened in the same way. The fraud team then calls the customer and goes through the recent payments. If money was lost, the team refunds the customer and reports the merchant to the card network. If no money was lost, the team only writes a note in the case. In the end, a new card is sent to the customer and the case is closed.",
+    "keywords": ["transaction", "risk score", "customer", "card", "refund"],
+    "branches": 3
+  },
+  {
+    "id": "long-seq-ride-share",
+    "type": "sequence",
+    "text": "The messages in our ride-sharing service. The rider enters a destination in the app, and the app asks the map service for a route. The map service returns the distance and the travel time, and the app shows the rider the price. When the rider confirms, the app offers the trip to a nearby driver. If the driver accepts, the app tells the rider the name of the driver and the license plate. If the driver declines, the app tells the rider that it is still searching. During the trip, the driver's phone sends its position to the app every five seconds, and the app shows it to the rider. At the end, the driver marks the trip as finished in the app. The app asks the payment provider to charge the card, and the payment provider confirms the charge. The app sends the rider a receipt and tells the driver how much was earned. Finally, the rider sends the app a rating.",
+    "keywords": ["rider", "driver", "app", "payment", "receipt"],
+    "participants": 4
+  },
+  {
+    "id": "long-seq-visa",
+    "type": "sequence",
+    "text": "Getting a work visa involves several parties. The employer sends the job contract to the applicant, and the applicant signs it and sends it back. The employer asks the labor ministry for a work permit. The ministry asks the employer for proof that the job was advertised, and the employer sends the proof. The ministry then issues the permit to the employer, and the employer forwards it to the applicant. The applicant books an appointment with the embassy, and the embassy confirms the date. At the appointment, the applicant hands over the application form, the permit and the passport. The embassy asks the border police for a background check, and the border police return the result. If the result is clear, the embassy gives the applicant the passport with the visa. If it is not, the embassy sends the applicant a refusal letter. The applicant finally tells the employer the outcome.",
+    "keywords": ["applicant", "embassy", "employer", "ministry", "passport"],
+    "participants": 4
+  },
+  {
+    "id": "long-seq-smart-farm",
+    "type": "sequence",
+    "text": "How the irrigation system on the farm communicates. Every ten minutes, the soil sensor sends the moisture level to the gateway, and the gateway forwards it to the cloud service. The cloud service asks the weather service for the forecast, and the weather service returns the chance of rain. If the soil is dry and no rain is expected, the cloud service sends a start command to the gateway, and the gateway switches on the pump. The pump reports to the gateway that it is running, and the gateway passes the status to the cloud service. The cloud service then notifies the farmer that watering has started. After twenty minutes, the cloud service sends a stop command to the gateway, and the gateway switches off the pump. The farmer can also ask the cloud service for a weekly report at any time, and the cloud service sends back a chart of the water used.",
+    "keywords": ["sensor", "gateway", "cloud", "pump", "farmer"],
+    "participants": 4
+  },
+  {
+    "id": "long-seq-publishing",
+    "type": "sequence",
+    "text": "How a paper gets published in our journal. The author submits the manuscript to the editor, and the editor confirms that it has arrived. The editor sends the manuscript to a reviewer and asks for an opinion within four weeks. The reviewer returns the comments to the editor, and the editor passes them on to the author. The author sends the revised manuscript to the editor, who forwards it to the reviewer. The reviewer recommends that the paper be accepted, and the editor tells the author the decision. After that, the editor hands the final files to the typesetter. The typesetter sends the proof to the author, and the author returns the corrections to the typesetter. The typesetter delivers the finished pages to the editor. The editor asks the publisher to put the paper online, and the publisher sends the author the link to the published paper.",
+    "keywords": ["author", "editor", "reviewer", "typesetter", "proof"],
+    "participants": 5
+  },
+  {
+    "id": "long-gantt-office-build",
+    "type": "gantt",
+    "text": "Plan for the new office building. The building permit application takes 30 days from 2027-03-01. After the permit, the site is cleared in 10 days, and then the foundation takes 25 days. The steel frame follows the foundation and takes 40 days. Once the frame is up, the roof takes 15 days, and the outer walls take 30 days, starting at the same time as the roof. After the outer walls are done, three jobs run in parallel: electrical wiring for 20 days, plumbing for 18 days, and the elevator installation for 25 days. Interior painting starts after the elevator installation and takes 14 days. Furniture is delivered for 5 days after the painting. The fire safety inspection is on 2027-10-01 and takes one day. The handover to the tenant is on 2027-10-15.",
+    "keywords": ["permit", "foundation", "roof", "wiring", "handover"],
+    "tasks": 11
+  },
+  {
+    "id": "long-gantt-charity-run",
+    "type": "gantt",
+    "text": "Timeline for the city charity run. The organizing committee plans the route from 2027-01-18 for 14 days. After the route is planned, the city reviews the road closures for 21 days. The search for sponsors starts on 2027-02-01 and takes 45 days. When the sponsors are found, the shirts are designed in 10 days and then printed in 15 days. The website is built from 2027-02-08 for 20 days, and registration opens right after that for 60 days. Volunteers are recruited from 2027-03-15 for 30 days, and after recruiting they are trained for 7 days. The medals are ordered on 2027-04-01 and take 25 days to arrive. The course is set up on 2027-05-14 and takes 2 days. Race day is 2027-05-16. The cleanup takes 2 days from 2027-05-17.",
+    "keywords": ["route", "sponsors", "registration", "volunteers", "race day"],
+    "tasks": 10
+  }
+]

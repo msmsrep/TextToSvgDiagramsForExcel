@@ -1,0 +1,68 @@
+=== flowchart
+$r=intern|volunteer|contractor
+$b=badge|key card|locker key
+Bringing in a new $r: first the recruiter confirms the start date. Then reception prepares a $b. Next the team lead writes a plan for the first week. Finally, the $r meets the team at lunch. ## a Recruiter confirms the start date ; b Reception prepares a $b ; c Team lead writes a plan for the first week ; d $r meets the team at lunch
+=== flowchart
+$m=quarterly report|annual report|budget
+How the $m gets done. Accounting collects the figures. After that the controller checks them, the chief executive writes the introduction, and the press office publishes the $m. ## a Accounting collects the figures ; b Controller checks the figures ; c Chief executive writes the introduction ; d Press office publishes the $m
+=== flowchart
+$z=zoo|botanical garden|theme park
+The $z has three areas: Africa, Asia and the Arctic. Africa is divided into savanna and rainforest. The Arctic is divided into ice hall and seabird cliff. ## a $z >b >c >d ; b Africa >e >f ; c Asia >. ; d Arctic >g >h ; e Savanna >. ; f Rainforest >. ; g Ice hall >. ; h Seabird cliff >.
+=== flowchart
+$i=Musical instruments|Our instruments|Instruments in the shop
+$i are grouped into strings, winds and percussion. Strings include violins and guitars. Winds include flutes, trumpets and oboes. Percussion includes drums. ## a $i >b >c >d ; b Strings >e >f ; c Winds >g >h >i ; d Percussion >j ; e Violins >. ; f Guitars >. ; g Flutes >. ; h Trumpets >. ; i Oboes >. ; j Drums >.
+=== flowchart
+$c=company|cooperative|foundation
+The $c is led by a director. The director is in charge of research, operations and finance. Operations has a transport team and a repair team. ## a Director >b >c >d ; b Research >. ; c Operations >e >f ; d Finance >. ; e Transport team >. ; f Repair team >.
+=== flowchart
+$p=pump|compressor|ventilator
+The controller measures the water level every minute. Below 20 centimeters it switches the $p off. Above 80 centimeters it switches the $p on. In between it changes nothing. ## a Measure the water level ; b? Water level? Below_20_cm>c Above_80_cm>d In_between>e ; c Switch the $p off >a ; d Switch the $p on >a ; e Change nothing >a
+=== flowchart
+$l=lamp|shade|heating
+A light sensor in the greenhouse office is read every ten minutes. If it is darker than 200 lux, the $l is turned up. If it is brighter than 600 lux, the $l is turned down. Otherwise the $l stays as it is. ## a Read the light sensor ; b? Darker than 200 lux? Yes>c No>d ; c Turn the $l up >a ; d? Brighter than 600 lux? Yes>e No>f ; e Turn the $l down >a ; f Leave the $l as it is >a
+=== flowchart
+$s=8|10|15
+Discounts are granted by size of the order. Orders under 50 pieces get no discount. Orders from 50 to 200 pieces get $s percent, which the sales clerk grants. For more than 200 pieces the sales director sets the discount. In every case the price is then written into the quote. ## a? Size of the order? Under_50>b 50_to_200>c More_than_200>d ; b No discount >e ; c Sales clerk grants $s percent >e ; d Sales director sets the discount >e ; e Write the price into the quote
+=== flowchart
+$t=time sheet|mileage log|overtime sheet
+The payroll clerk receives the $t and compares it with the shift plan. If the hours agree, the hours are entered for payment at the end of the month. If they do not agree, the $t is returned to the employee for correction. ## a Payroll clerk receives the $t ; b Compare with the shift plan ; c? Hours agree? Yes>d No>e ; d Enter the hours for payment >. ; e Return the $t to the employee
+=== flowchart
+$u=member|student|guest
+The $u asks for a new card at the kiosk and types in a birth date. If the birth date matches a record, the kiosk prints a pickup code that is valid for two days. The $u shows the code at the counter and receives the card. If the code is too old, the $u has to ask for a new one at the kiosk. ## a Ask for a new card at the kiosk ; b Type in a birth date ; c? Birth date matches a record? Yes>d No>. ; d Print a pickup code ; e Show the code at the counter ; f? Code too old? Yes>a No>g ; g Receive the card
+=== flowchart
+$g=garage door|awning|drawbridge
+The $g starts to lower when the button is pressed. If the beam is interrupted while it is lowering, the $g goes up again. After ten seconds it tries to lower once more. When it touches the ground, the motor stops. ## a Button is pressed ; b $g starts to lower ; c? Beam interrupted? Yes>d No>f ; d $g goes up again ; e Wait ten seconds >b ; f $g touches the ground ; g Motor stops
+=== flowchart
+$k=kiln|smoker|proofing cabinet
+The $k heats up, holds the temperature for 40 minutes, cools down, and opens the vent. If the temperature drops while holding, it heats up again. When the vent is open, it rings a bell and turns off the light. ## a Heat up ; b Hold the temperature for 40 minutes ; c? Temperature drops? Yes>a No>d ; d Cool down ; e Open the vent ; f Ring a bell ; g Turn off the light
+=== flowchart
+$q=proposal|petition|bill
+A $q is Open until the committee schedules it, which makes it Scheduled. The council can adopt it, making it Adopted, or postpone it, making it Open again. An Adopted $q can later be Repealed. ## a Open committee_schedules_it>b ; b Scheduled council_adopts_it>c council_postpones_it>a ; c Adopted repealed>d ; d Repealed
+=== flowchart
+$j=print job|rendering job|export
+Queued → Running → Finished. A $j that hits an error goes from Running to Failed. A Failed $j goes back to Queued when the user presses Retry. ## a Queued >b ; b Running >c hits_an_error>d ; c Finished >. ; d Failed user_presses_Retry>a
+=== flowchart
+$a=oranges|melons|peaches
+1. Unload the $a ## a Unload the $a
+2. Weigh the truck again ## b Weigh the truck again
+3. If more than 5 percent of the $a are bruised, call the grower ## c? More than 5 percent bruised? Yes>d No>+ ; d Call the grower >+
+4. Wash and sort the $a ## e Wash the $a ; f Sort the $a
+5. Move them to the cold room ## g Move to the cold room
+=== flowchart
+$h=hives|boats|tents
+Every spring the club checks its $h. If a part is broken, the club orders a spare part and repairs it. Otherwise nothing is done until autumn. ## a Check the $h ; b? Part broken? Yes>c No>e ; c Order a spare part ; d Repair it >. ; e Do nothing until autumn
+=== flowchart
+$f=choir|football club|chess club
+To join the $f, fill in the form, pay the fee, and come to a trial evening. If you like it, you get a membership card. If you do not, the fee is refunded. ## a Fill in the form ; b Pay the fee ; c Come to a trial evening ; d? You like it? Yes>e No>f ; e Get a membership card >. ; f Refund the fee
+=== flowchart
+$n=newsletter|press release|catalog
+The $n is drafted on Monday, checked for errors on Tuesday, translated on Wednesday, and sent on Friday. ## a Draft the $n on Monday ; b Check for errors on Tuesday ; c Translate on Wednesday ; d Send on Friday
+=== flowchart
+$v=voucher|gift card|coupon book
+A $v sold at the counter must be activated. The cashier scans it and the till contacts the activation service. If the service does not answer, the cashier waits a minute and scans it again. When the $v is active, the till prints a receipt. ## a Cashier scans the $v ; b Till contacts the activation service ; c? Service answers? No>d Yes>e ; d Wait a minute >a ; e Print a receipt
+=== flowchart
+$w=wedding venue|sports hall|studio
+A request for the $w is refused if the date is taken. If the date is free, the office sends a contract and asks for a deposit. When the deposit has not arrived within 14 days, the date is released. When it has arrived, the booking is final. ## a? Date taken? Yes>b No>c ; b Refuse the request >. ; c Send a contract ; d Ask for a deposit ; e? Deposit arrived within 14 days? No>f Yes>g ; f Release the date >. ; g Booking is final
+=== flowchart
+$x=sensor|valve|battery
+Replacing a $x: shut down the machine -> remove the cover -> take out the old $x -> insert the new $x -> close the cover -> start the machine ## a Shut down the machine ; b Remove the cover ; c Take out the old $x ; d Insert the new $x ; e Close the cover ; f Start the machine

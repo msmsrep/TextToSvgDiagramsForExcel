@@ -1,0 +1,183 @@
+=== sequence
+乗客が配車アプリで車を呼ぶ。配車アプリは近くの運転手に依頼を送り、運転手が引き受ける。配車アプリは乗客に車の番号を知らせる。着いたら運転手が配車アプリに終了を伝え、配車アプリが乗客のカード会社に料金を請求する。
+---
+sequenceDiagram
+    participant P as 乗客
+    participant A as 配車アプリ
+    participant D as 運転手
+    participant C as カード会社
+    P->>A: 車を呼ぶ
+    A->>D: 依頼を送る
+    D-->>A: 引き受ける
+    A-->>P: 車の番号
+    D->>A: 終了を伝える
+    A->>C: 料金を請求
+=== sequence
+会社の総務が清掃会社に見積もりを頼む。清掃会社は見積もりを総務に送り、総務は社長に承認を求める。社長が承認すると、総務は清掃会社に契約書を送る。清掃会社は判を押した契約書を総務に返す。
+---
+sequenceDiagram
+    participant S as 総務
+    participant C as 清掃会社
+    participant P as 社長
+    S->>C: 見積もりを頼む
+    C-->>S: 見積もり
+    S->>P: 承認を求める
+    P-->>S: 承認
+    S->>C: 契約書を送る
+    C-->>S: 判を押した契約書
+=== sequence
+視聴者がテレビ局のアプリで投票する。アプリは投票サーバーに票を送り、投票サーバーは二重の投票でないかを見る。二重なら投票サーバーが拒否を返し、アプリは「投票済みです」と表示する。そうでなければ受付を返し、アプリはお礼を表示する。
+---
+sequenceDiagram
+    participant V as 視聴者
+    participant A as アプリ
+    participant S as 投票サーバー
+    V->>A: 投票する
+    A->>S: 票を送る
+    alt 二重の投票
+        S-->>A: 拒否
+        A-->>V: 「投票済みです」と表示
+    else 二重でない
+        S-->>A: 受付
+        A-->>V: お礼を表示
+    end
+=== sequence
+釣り人が漁協の窓口で遊漁券を買う。窓口は釣り人に券と腕章を渡す。川では監視員が釣り人に券を見せるよう求め、釣り人が券を見せる。持っていなければ、監視員は釣り人にその場で追加料金を求める。
+---
+sequenceDiagram
+    participant F as 釣り人
+    participant W as 漁協の窓口
+    participant K as 監視員
+    F->>W: 遊漁券を買う
+    W-->>F: 券と腕章
+    K->>F: 券を見せるよう求める
+    alt 持っている
+        F-->>K: 券を見せる
+    else 持っていない
+        K->>F: 追加料金を求める
+    end
+=== sequence
+店のレジが閉店後に売上を本部サーバーへ送る。本部サーバーは会計ソフトに仕訳を登録し、会計ソフトが登録番号を返す。本部サーバーは店長に売上の一覧をメールする。
+---
+sequenceDiagram
+    participant R as 店のレジ
+    participant H as 本部サーバー
+    participant K as 会計ソフト
+    participant M as 店長
+    R->>H: 売上を送る
+    H->>K: 仕訳を登録
+    K-->>H: 登録番号
+    H->>M: 売上の一覧をメール
+=== sequence
+通訳者が会議の前に主催者へ資料を頼む。主催者は講演者に資料を求め、講演者が主催者に資料を渡す。主催者は通訳者に資料を送る。通訳者は分からない言葉を講演者に直接聞き、講演者が答える。
+---
+sequenceDiagram
+    participant I as 通訳者
+    participant O as 主催者
+    participant S as 講演者
+    I->>O: 資料を頼む
+    O->>S: 資料を求める
+    S-->>O: 資料
+    O-->>I: 資料
+    I->>S: 分からない言葉を聞く
+    S-->>I: 答える
+=== sequence
+お客様が家具店でソファを注文する。家具店はメーカーに在庫を聞く。在庫があればメーカーが配送会社に出荷し、配送会社がお客様に届ける。在庫がなければメーカーは家具店に作る日数を伝え、家具店がお客様に待てるかを聞く。
+---
+sequenceDiagram
+    participant C as お客様
+    participant S as 家具店
+    participant M as メーカー
+    participant D as 配送会社
+    C->>S: ソファを注文
+    S->>M: 在庫を聞く
+    alt 在庫がある
+        M->>D: 出荷する
+        D->>C: 届ける
+    else 在庫がない
+        M-->>S: 作る日数を伝える
+        S->>C: 待てるかを聞く
+    end
+=== sequence
+学習アプリは毎晩、端末にたまった解答を成績サーバーに送る。成績サーバーは受け取った数を返す。送った数と合わなければ、学習アプリは成績サーバーに解答を送り直す。
+---
+sequenceDiagram
+    participant A as 学習アプリ
+    participant S as 成績サーバー
+    A->>S: 解答を送る
+    S-->>A: 受け取った数
+    opt 送った数と合わない
+        A->>S: 解答を送り直す
+    end
+=== sequence
+The tenant's lawyer writes to the landlord's lawyer about the deposit. The landlord's lawyer asks the landlord for the records, and the landlord sends them. The landlord's lawyer makes an offer to the tenant's lawyer, and the tenant's lawyer explains the offer to the tenant.
+---
+sequenceDiagram
+    participant TL as Tenant's lawyer
+    participant LL as Landlord's lawyer
+    participant L as Landlord
+    participant T as Tenant
+    TL->>LL: Write about the deposit
+    LL->>L: Ask for the records
+    L-->>LL: Records
+    LL->>TL: Make an offer
+    TL->>T: Explain the offer
+=== sequence
+The reader borrows an audiobook in the library app. The app asks the license server for a free copy. If a copy is free, the license server sends a key and the app starts the download for the reader. If not, the app puts the reader on the waiting list and tells the reader the wait time.
+---
+sequenceDiagram
+    participant R as Reader
+    participant A as Library app
+    participant L as License server
+    R->>A: Borrow an audiobook
+    A->>L: Ask for a free copy
+    alt Copy is free
+        L-->>A: Key
+        A-->>R: Start the download
+    else No free copy
+        L-->>A: No free copy
+        A-->>R: Wait time on the waiting list
+    end
+=== sequence
+The dentist sends a mould to the dental lab. The lab makes the crown and ships it to the dentist. The dentist calls the patient, and the patient comes in. If the crown does not fit, the dentist sends it back to the lab.
+---
+sequenceDiagram
+    participant D as Dentist
+    participant L as Dental lab
+    participant P as Patient
+    D->>L: Send a mould
+    L-->>D: Ship the crown
+    D->>P: Call
+    P->>D: Come in
+    opt Crown does not fit
+        D->>L: Send the crown back
+    end
+=== sequence
+The player joins a match in the game. The game asks the matchmaking server for opponents. If none is found within 30 seconds, the matchmaking server returns a computer opponent. Then the game loads the map and tells the player to get ready.
+---
+sequenceDiagram
+    participant P as Player
+    participant G as Game
+    participant M as Matchmaking server
+    P->>G: Join a match
+    G->>M: Ask for opponents
+    alt Found within 30 seconds
+        M-->>G: Opponents
+    else None found
+        M-->>G: Computer opponent
+    end
+    G->>P: Tell to get ready
+=== sequence
+The site manager orders concrete from the plant. The plant sends a truck, and the truck driver reports to the site manager on arrival. The site manager signs the delivery note and gives it back to the truck driver. The plant then sends an invoice to head office, and head office pays the plant.
+---
+sequenceDiagram
+    participant S as Site manager
+    participant P as Plant
+    participant D as Truck driver
+    participant H as Head office
+    S->>P: Order concrete
+    P->>D: Send a truck
+    D->>S: Report on arrival
+    S-->>D: Sign the delivery note
+    P->>H: Send an invoice
+    H-->>P: Pay

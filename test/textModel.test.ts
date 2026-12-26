@@ -11,6 +11,7 @@ import {
   tidy,
   tunedRequest,
 } from "../src/core/textModel";
+import { fixSpelling } from "../src/core/spelling";
 import fixture from "./fixtures/textModel.json";
 
 // The same cases run against the desktop app's C# (TextModelFixtureTests.cs).
@@ -33,6 +34,10 @@ describe("the shared cases (test/fixtures/textModel.json)", () => {
 
   it.each(fixture.tidy)("tidies %j", (code, tidied) => {
     expect(tidy(code)).toBe(tidied);
+  });
+
+  it.each(fixture.spelling)("corrects the spelling from %j in %j", (text, code, fixed) => {
+    expect(fixSpelling(text, code)).toBe(fixed);
   });
 
   it.each(fixture.tunedRequest)("asks for %s (%s) as in training", (text, kind, request) => {

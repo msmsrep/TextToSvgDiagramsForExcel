@@ -1,0 +1,114 @@
+[
+  {
+    "id": "name-flow-terraform",
+    "type": "flowchart",
+    "text": "開発者がTerraformの設定をBitbucketに登録する。Jenkinsが差分を確認し、問題がなければAWSに反映する。問題があればMicrosoft Teamsに知らせる。反映後はDatadogで監視する。",
+    "keywords": ["Terraform", "Bitbucket", "Datadog", "AWS"],
+    "branches": 1
+  },
+  {
+    "id": "name-flow-photo-retouch",
+    "type": "flowchart",
+    "text": "撮影した写真をLightroomに取り込み、明るさを直す。合成が必要ならPhotoshopで加工する。必要なければそのままJPEGで書き出す。加工した写真もJPEGで書き出し、Dropboxで納品する。",
+    "keywords": ["Lightroom", "Photoshop", "Dropbox", "JPEG"],
+    "branches": 1
+  },
+  {
+    "id": "name-flow-crm",
+    "type": "flowchart",
+    "text": "サンプラス商事の営業は、HubSpotに届いた問い合わせをSalesforceに登録する。見込みが高ければ佐々木さんがZoomで商談し、低ければメールマガジンの配信先に加える。商談のあとはKintoneに議事録を残す。",
+    "keywords": ["HubSpot", "Salesforce", "Zoom", "Kintone"],
+    "branches": 1
+  },
+  {
+    "id": "name-flow-model-number",
+    "type": "flowchart",
+    "text": "ワークステーションKX-240が起動しないときは、画面にE-17が出ているか確かめる。出ていればRTX5070を挿し直す。出ていなければBIOSを初期化する。どちらも終わったらWindowsを起動する。",
+    "keywords": ["KX-240", "RTX5070", "E-17", "BIOS"],
+    "branches": 1
+  },
+  {
+    "id": "name-flow-people",
+    "type": "flowchart",
+    "text": "ブラジル産の豆の仕入れは、まず小野寺さんがサンプルを焙煎し、ナカムラさんが味を確かめる。合格ならウィリアムズさんがサントス港の業者に発注する。不合格なら小野寺さんが焙煎をやり直す。",
+    "keywords": ["小野寺", "ナカムラ", "ウィリアムズ", "サントス"],
+    "branches": 1
+  },
+  {
+    "id": "name-seq-github-actions",
+    "type": "sequence",
+    "text": "GitHub ActionsはDocker Hubにイメージを送る。Docker Hubは受け取りの結果を返す。GitHub ActionsはKubernetesに更新を依頼し、Kubernetesは完了を返す。最後にGitHub ActionsがSlackに通知する。",
+    "keywords": ["GitHub Actions", "Docker Hub", "Kubernetes", "Slack"],
+    "participants": 4
+  },
+  {
+    "id": "name-seq-print-server",
+    "type": "sequence",
+    "text": "タブレットがプリントサーバーに印刷を依頼する。プリントサーバーはクラウドストレージからひな形を取り寄せ、ラベルプリンターにデータを送る。ラベルプリンターは完了をプリントサーバーに返し、プリントサーバーはタブレットに結果を知らせる。",
+    "keywords": ["タブレット", "プリントサーバー", "ラベルプリンター", "クラウドストレージ"],
+    "participants": 4
+  },
+  {
+    "id": "name-seq-stripe",
+    "type": "sequence",
+    "text": "お客様がShopifyで購入を確定すると、ShopifyはStripeに決済を依頼する。Stripeは決済番号を返す。ShopifyはSendGridに確認メールの送信を頼み、SendGridがお客様にメールを届ける。",
+    "keywords": ["Shopify", "Stripe", "SendGrid"],
+    "participants": 3
+  },
+  {
+    "id": "name-seq-cache-db",
+    "type": "sequence",
+    "text": "NginxはリクエストをFastAPIに渡す。FastAPIはRedisに値を問い合わせ、Redisは値がないと答える。FastAPIはPostgreSQLを検索し、PostgreSQLが結果を返す。FastAPIはNginxに応答を返す。",
+    "keywords": ["Nginx", "FastAPI", "Redis", "PostgreSQL"],
+    "participants": 4
+  },
+  {
+    "id": "name-seq-voice",
+    "type": "sequence",
+    "text": "家族がAlexaに「部屋を涼しくして」と話しかける。AlexaはSwitchBotのサーバーに指示を送り、SwitchBotのサーバーはハブミニを通じてエアコンに運転の信号を送る。SwitchBotのサーバーはAlexaに結果を返し、Alexaが家族に声で答える。",
+    "keywords": ["Alexa", "SwitchBot", "エアコン"],
+    "participants": 3
+  },
+  {
+    "id": "name-seq-trading",
+    "type": "sequence",
+    "text": "ヤマネ精機がトーレス物産にベアリングを注文する。トーレス物産はハノイ工場に生産を指示し、ハノイ工場は出荷日を回答する。トーレス物産はヤマネ精機に納期を伝える。ハノイ工場はヤマネ精機に製品を直送する。",
+    "keywords": ["ヤマネ精機", "トーレス物産", "ハノイ"],
+    "participants": 3
+  },
+  {
+    "id": "name-seq-saml",
+    "type": "sequence",
+    "text": "社員がChromeでBoxを開くと、BoxはChromeをOktaに転送する。ChromeはOktaにログイン情報を送り、OktaはSAMLの応答をChromeに返す。ChromeはそれをBoxに渡し、Boxはファイルの一覧を表示する。",
+    "keywords": ["Okta", "Box", "Chrome"],
+    "participants": 3
+  },
+  {
+    "id": "name-seq-mqtt",
+    "type": "sequence",
+    "text": "Raspberry PiがMosquittoに温度を送る。MosquittoはTelegrafに温度を配り、TelegrafはInfluxDBに書き込む。GrafanaはInfluxDBに直近の値を問い合わせ、InfluxDBは値を返す。",
+    "keywords": ["Raspberry Pi", "Mosquitto", "Grafana", "InfluxDB"],
+    "participants": 3
+  },
+  {
+    "id": "name-seq-llm",
+    "type": "sequence",
+    "text": "社員がチャット画面で質問すると、チャット画面はLangChainに質問を渡す。LangChainはElasticsearchで社内文書を探し、Elasticsearchは候補を返す。LangChainはClaudeに質問と候補を送り、Claudeが回答を返す。LangChainは回答をチャット画面に返す。",
+    "keywords": ["LangChain", "Elasticsearch", "Claude"],
+    "participants": 3
+  },
+  {
+    "id": "name-gantt-sap",
+    "type": "gantt",
+    "text": "SAP S/4HANAへの移行計画。Azureの環境構築は2027年1月12日から20日間。そのあとマスターデータの移行を15日間行う。続いてTableauの帳票を25日間で作り直す。ユーザートレーニングは4月5日から10日間。切り替えは2027年5月6日。",
+    "keywords": ["SAP S/4HANA", "Tableau", "Azure"],
+    "tasks": 5
+  },
+  {
+    "id": "name-gantt-festival",
+    "type": "gantt",
+    "text": "音楽フェスの準備。ザ・ハリケーンズとの出演交渉は2027年3月1日から14日間。交渉のあと、モーリス企画がポスターを10日間で作る。ドローン撮影の許可申請は4月1日から21日間。ステージの設営は5月20日から3日間。本番は2027年5月23日。",
+    "keywords": ["ザ・ハリケーンズ", "モーリス", "ドローン"],
+    "tasks": 5
+  }
+]

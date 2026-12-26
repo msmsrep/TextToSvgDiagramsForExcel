@@ -1,0 +1,44 @@
+[
+  {
+    "id": "h-long-flow-auction",
+    "type": "flowchart",
+    "text": "How a painting goes through our auction house. A specialist examines the painting and checks its provenance. If there is a gap in the provenance, the painting is compared with the register of stolen art. When it is found there, the auction house informs the police and the sale ends. Otherwise the specialist sets an estimate and proposes a reserve price to the consignor. A consignor who disagrees suggests another figure, and the specialist proposes a new reserve price. Once they agree, the painting is photographed and printed in the catalogue. On the day of the sale, the auctioneer opens the bidding. If the highest bid reaches the reserve price, the painting is sold, the buyer pays within ten days, and the painting is shipped to the buyer. If it does not, the painting is offered privately for a month, and after that it goes back to the consignor.",
+    "keywords": ["bidding", "reserve", "consignor"],
+    "branches": 4
+  },
+  {
+    "id": "h-long-flow-lifeguard",
+    "type": "flowchart",
+    "text": "Daily routine at the lifeguard tower. The shift begins with a look at the waves and the wind. In calm conditions the green flag goes up, in moderate surf the yellow flag, and in dangerous surf the red flag. With the red flag up, nobody may swim, and the guards look at the waves again after an hour. With the green or yellow flag, the guards count the swimmers. If there are more than fifty, a second guard is called to the tower. The guards watch the water. When somebody is in trouble, one guard swims out with the rescue board while the other radios the harbor. If the person is unconscious, the helicopter is called; if not, the guards check them in the first aid room. At six o'clock the flag is taken down, and the guards write the daily log and lock the tower.",
+    "keywords": ["flag", "swimmers", "helicopter"],
+    "branches": 4
+  },
+  {
+    "id": "h-long-flow-recall",
+    "type": "flowchart",
+    "text": "Steps when a toy may have to be recalled:\n1. The safety team collects the complaints and looks for a pattern.\n2. If fewer than three complaints describe the same problem, the case is watched for another month and the complaints are collected again.\n3. If there are three or more, a lab breaks ten toys from the same lot.\n4. If no toy is dangerous, the team answers the customers and closes the case.\n5. If one is, sales are stopped and the safety authority is informed.\n6. The authority decides between a repair and a refund. For a repair, a new part is mailed to every buyer. For a refund, the retailers take the toy back and return the money.\n7. After three months the team checks how many buyers have responded. If it is less than half, a second notice goes out and the team checks again.\n8. The final report goes to the board.",
+    "keywords": ["lot", "refund", "retailers"],
+    "branches": 4
+  },
+  {
+    "id": "h-long-seq-observatory",
+    "type": "sequence",
+    "text": "An astronomer sends a proposal to the scheduler of the observatory. The scheduler asks the review panel for a score, and the panel returns it. With a high score, the scheduler reserves a night and tells the astronomer the date. With a low score, the scheduler sends the astronomer the comments of the panel. On the night, the operator asks the weather station for the humidity, and the weather station answers. If it is too humid, the operator tells the astronomer that the dome stays closed. The astronomer gives the operator the coordinates, and the operator points the telescope. For every exposure, the telescope sends an image to the data archive, and the data archive shows a preview to the astronomer. At dawn the operator parks the telescope and sends the night log to the scheduler. A week later the data archive sends the astronomer a link to the calibrated images.",
+    "keywords": ["astronomer", "telescope", "scheduler"],
+    "participants": 7
+  },
+  {
+    "id": "h-long-seq-wedding-cake",
+    "type": "sequence",
+    "text": "Ordering a wedding cake involves more people than you would think. The couple describes the cake to the baker. The baker draws a sketch and sends it to the couple. Until the couple is happy, they ask for changes and the baker sends a new sketch. The couple pays the baker a deposit and gets a receipt. The baker asks the planner about allergies among the guests, and the planner sends a list. The planner also asks the venue whether there is room in the refrigerator. If there is, the venue confirms, and the planner tells the baker to deliver the day before. If there is not, the planner tells the baker to deliver on the morning of the wedding. The florist brings sugar-free flowers to the baker. The baker hands the cake to the driver, and the driver delivers it to the venue. The venue sends the planner a photo of the cake.",
+    "keywords": ["deposit", "sketch", "venue"],
+    "participants": 6
+  },
+  {
+    "id": "h-long-gantt-school-bus",
+    "type": "gantt",
+    "text": "The district will switch to electric school buses. The energy audit runs from 2027-02-15 to 2027-03-12. After the audit, the board needs 14 days to choose a supplier, and the buses are built in the 100 days after that. The depot gets new power lines in 30 days from 2027-04-05, and then the chargers are installed in 20 days. Route planning starts on 2027-05-10 and takes five weeks. Parents can comment on the routes for 10 days after that. The drivers are trained in 8 days as soon as both the buses and the chargers are ready, and a test week of 7 days follows the training. The old diesel buses are sold from 2027-08-02 to 2027-08-20. The new buses start running on 2027-08-30.",
+    "keywords": ["route", "drivers", "buses"],
+    "tasks": 11
+  }
+]

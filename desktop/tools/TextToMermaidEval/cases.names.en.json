@@ -1,0 +1,72 @@
+[
+  {
+    "id": "name-flow-figma",
+    "type": "flowchart",
+    "text": "Priyanka draws the component in Figma. Tobias builds it in Storybook, and Chromatic compares the screenshots. If they match, Tobias merges the branch. If not, he fixes the component and Chromatic compares them again.",
+    "keywords": ["Figma", "Storybook", "Priyanka", "Chromatic"],
+    "branches": 1
+  },
+  {
+    "id": "name-flow-router",
+    "type": "flowchart",
+    "text": "Set up the Archer AX55 as follows. Unplug the old Netgear router and connect the Archer AX55 to the modem. If the WAN light turns orange, call Comcast. If it turns green, install OpenWrt and set the Wi-Fi password.",
+    "keywords": ["Archer AX55", "Netgear", "OpenWrt"],
+    "branches": 1
+  },
+  {
+    "id": "name-flow-invoices",
+    "type": "flowchart",
+    "text": "Receipts from Expensify are imported into QuickBooks. Ms. Okonkwo checks the totals. If they agree, QuickBooks closes the month. If they do not, Mr. Lindqvist corrects the receipts in Expensify and they are imported again.",
+    "keywords": ["QuickBooks", "Okonkwo", "Lindqvist", "Expensify"],
+    "branches": 1
+  },
+  {
+    "id": "name-seq-twilio",
+    "type": "sequence",
+    "text": "A caller dials the hotline, and Twilio answers. Twilio sends the call details to the Heroku app. The Heroku app looks up the caller in Zendesk, and Zendesk returns the open tickets. The Heroku app tells Twilio which agent to use, and Twilio connects the caller.",
+    "keywords": ["Twilio", "Zendesk", "Heroku"],
+    "participants": 4
+  },
+  {
+    "id": "name-seq-kafka",
+    "type": "sequence",
+    "text": "MySQL sends its change log to Debezium. Debezium publishes the changes to Kafka. Kafka delivers them to Flink, and Flink writes the totals to Snowflake. Looker queries Snowflake, and Snowflake returns the totals.",
+    "keywords": ["Debezium", "Kafka", "Snowflake", "MySQL"],
+    "participants": 4
+  },
+  {
+    "id": "name-seq-suppliers",
+    "type": "sequence",
+    "text": "Halvorsen Marine orders two winches from Marchetti Foundry. Marchetti Foundry asks the Rotterdam warehouse for stock, and the Rotterdam warehouse replies that one is left. Marchetti Foundry offers Halvorsen Marine a partial delivery, and Halvorsen Marine accepts it.",
+    "keywords": ["Halvorsen", "Marchetti", "Rotterdam"],
+    "participants": 3
+  },
+  {
+    "id": "name-seq-passkey",
+    "type": "sequence",
+    "text": "Firefox asks Keycloak for a login challenge, and Keycloak returns it. Firefox passes the challenge to the YubiKey. The YubiKey returns a signature to Firefox. Firefox sends the signature to Keycloak, and Keycloak answers with a session cookie.",
+    "keywords": ["Firefox", "YubiKey", "Keycloak"],
+    "participants": 3
+  },
+  {
+    "id": "name-seq-homekit",
+    "type": "sequence",
+    "text": "Oluwaseun asks Siri on the HomePod to dim the lights. The HomePod sends the command to the Philips Hue bridge. The Philips Hue bridge confirms the change to the HomePod, and the HomePod tells Oluwaseun that it is done.",
+    "keywords": ["Siri", "HomePod", "Philips Hue"],
+    "participants": 3
+  },
+  {
+    "id": "name-seq-vet",
+    "type": "sequence",
+    "text": "Mrs. Abernathy brings her dog Biscuit to Dr. Nakagawa. Dr. Nakagawa sends a blood sample to IDEXX, and IDEXX returns the results. Dr. Nakagawa prescribes Apoquel to Mrs. Abernathy.",
+    "keywords": ["Biscuit", "Nakagawa", "IDEXX"],
+    "participants": 3
+  },
+  {
+    "id": "name-gantt-jira",
+    "type": "gantt",
+    "text": "Moving from Trello to Jira. The Atlassian contract takes 10 days from 2027-02-01. The Trello export takes 5 days after the contract. The Jira setup takes 12 days after the export. The Confluence templates take 8 days from 2027-03-08. Go-live is on 2027-03-22.",
+    "keywords": ["Jira", "Confluence", "Trello", "Atlassian"],
+    "tasks": 5
+  }
+]

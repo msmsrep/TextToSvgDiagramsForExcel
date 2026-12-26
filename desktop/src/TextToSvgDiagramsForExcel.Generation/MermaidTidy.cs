@@ -26,12 +26,20 @@ public static partial class MermaidTidy
             // (MermaidTraining/README.md), and a message to oneself draws a loop that reads as noise.
             lines = lines.Where(l => SelfMessage().Match(l) is not { Success: true } m || m.Groups[1].Value != m.Groups[2].Value).ToList();
         }
+        if (MermaidPrompt.KindOf(code) == "gantt")
+        {
+            // `開業日 :d2, 2027-08-15`: a day without a length, which mermaid cannot draw.
+            lines = lines.Select(l => DayAlone().Replace(l, "$1, 1d")).ToList();
+        }
         return string.Join("\n", lines);
     }
 
     // Only before a non-ASCII letter, so English names such as "assistant" are left alone.
     [GeneratedRegex(@"^(\s*(?:participant|actor)\s+\S+)\s+as(?=[^\x00-\x7F])(.+)$")]
     private static partial Regex GluedAs();
+
+    [GeneratedRegex(@"^([^:]+:\s*(?:(?:crit|milestone|done|active),\s*)*[A-Za-z][A-Za-z0-9_]*,\s*\d{4}-\d{2}-\d{2})$")]
+    private static partial Regex DayAlone();
 
     [GeneratedRegex(@"^\s*([^\s:>-]+)\s*(?:-->>|->>|--x|-x|--\)|-\)|-->|->)\s*([^\s:]+)\s*:")]
     private static partial Regex SelfMessage();

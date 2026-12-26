@@ -130,6 +130,14 @@
     [
       "",
       ""
+    ],
+    [
+      "gantt\n    dateFormat YYYY-MM-DD\n    開業日 :d2, 2027-08-15",
+      "gantt\n    dateFormat YYYY-MM-DD\n    開業日 :d2, 2027-08-15, 1d"
+    ],
+    [
+      "gantt\n    開業日 :milestone, d2, 2027-08-15\n    設計 :a1, 2027-04-01, 2027-04-05",
+      "gantt\n    開業日 :milestone, d2, 2027-08-15, 1d\n    設計 :a1, 2027-04-01, 2027-04-05"
     ]
   ],
   "tunedRequest": [
@@ -158,6 +166,53 @@
     [
       "手順",
       "<|im_start|>user\n手順<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n"
+    ]
+  ],
+  "spelling": [
+    [
+      "タブレットがプリントサーバーに印刷を依頼し、サーバーAに記録する。",
+      "sequenceDiagram\n    participant P as プrintтサーバー\n    participant Q as プrint server\n    participant A as サーバーA\n    P->>A: タブに記録",
+      "sequenceDiagram\n    participant P as プリントサーバー\n    participant Q as プリントサーバー\n    participant A as サーバーA\n    P->>A: タブに記録"
+    ],
+    [
+      "プリンターとプリントサーバーを確かめる。",
+      "flowchart TD\n    A[\"プrinを確かめる\"] --> B[\"プランBに変える\"]",
+      "flowchart TD\n    A[\"プrinを確かめる\"] --> B[\"プランBに変える\"]"
+    ],
+    [
+      "The nurse sends a request.",
+      "flowchart TD\n    A[\"Nure sends\"] --> B{\"Reqest?\"}",
+      "flowchart TD\n    A[\"Nurse sends\"] --> B{\"Request?\"}"
+    ],
+    [
+      "GitHubに送る。",
+      "sequenceDiagram\n    participant GuitarHub as GuitarHub\n    U->>GuitarHub: GuitarHubに送る",
+      "sequenceDiagram\n    participant GuitarHub as GitHub\n    U->>GuitarHub: GitHubに送る"
+    ],
+    [
+      "The form was sent and approved.",
+      "flowchart TD\n    A[\"Send\"] --> B[\"Approval\"]",
+      "flowchart TD\n    A[\"Send\"] --> B[\"Approval\"]"
+    ],
+    [
+      "ビジネスマナーの研修",
+      "gantt\n    title ビジョンスマナー\n    dateFormat YYYY-MM-DD\n    ビジョンスマナー研修 :a1, 2027-04-01, 3d",
+      "gantt\n    title ビジネスマナー\n    dateFormat YYYY-MM-DD\n    ビジネスマナー研修 :a1, 2027-04-01, 3d"
+    ],
+    [
+      "The user signs up.",
+      "sequenceDiagram\n    alt HTPPS\n        U->>S: visna\n    end",
+      "sequenceDiagram\n    alt HTPPS\n        U->>S: visna\n    end"
+    ],
+    [
+      "在庫を確認する",
+      "flowchart TD\n    A[\"在庫確認\"]",
+      "flowchart TD\n    A[\"在庫確認\"]"
+    ],
+    [
+      "It is then theirs.",
+      "flowchart TD\n    A[\"Not thes\"]",
+      "flowchart TD\n    A[\"Not thes\"]"
     ]
   ]
 }
