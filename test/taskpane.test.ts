@@ -24,7 +24,7 @@ const m = vi.hoisted(() => ({
   readSelection: vi.fn(),
   parseMermaid: vi.fn(),
   isTextModelSupported: vi.fn(),
-  modelIsDownloaded: vi.fn(),
+  modelDownloadState: vi.fn(),
   modelLoad: vi.fn(),
   modelComplete: vi.fn(),
   modelCancel: vi.fn(),
@@ -55,7 +55,7 @@ vi.mock("../src/taskpane/textModelClient", async (importOriginal) => {
     isTextModelSupported: m.isTextModelSupported,
     textModelSize: () => 297_000_000,
     BrowserTextModel: class {
-      isDownloaded = m.modelIsDownloaded;
+      downloadState = m.modelDownloadState;
       load = m.modelLoad;
       complete = m.modelComplete;
       cancel = m.modelCancel;
@@ -899,7 +899,7 @@ describe("diagram from text with AI", () => {
 
   beforeEach(() => {
     m.isTextModelSupported.mockResolvedValue(true);
-    m.modelIsDownloaded.mockResolvedValue(true);
+    m.modelDownloadState.mockResolvedValue("downloaded");
     m.modelLoad.mockResolvedValue(undefined);
     m.modelComplete.mockResolvedValue(block(FLOW));
     m.parseMermaid.mockResolvedValue("flowchart-v2");
@@ -958,7 +958,7 @@ describe("diagram from text with AI", () => {
   });
 
   it("asks before the first download and downloads only when told to", async () => {
-    m.modelIsDownloaded.mockResolvedValue(false);
+    m.modelDownloadState.mockResolvedValue("missing");
     await start();
     await runCommand("fromText");
     typeText("A then B");
@@ -969,6 +969,22 @@ describe("diagram from text with AI", () => {
     expect(m.modelLoad).not.toHaveBeenCalled();
 
     m.modelLoad.mockImplementation(async (onProgress: (l: number, t: number) => void) => onProgress(50, 200));
+    await click(downloadBtn());
+    expect(m.modelLoad).toHaveBeenCalled();
+    expect(input().value).toBe(FLOW);
+  });
+
+  it("says that a new model replaces the old one before downloading it", async () => {
+    m.modelDownloadState.mockResolvedValue("outdated");
+    await start();
+    await runCommand("fromText");
+    typeText("A then B");
+    await click(createBtn());
+
+    expect(statusText()).toBe(MESSAGES.en.aiUpdateConfirm.replace("{size}", "297"));
+    expect(downloadBtn().hidden).toBe(false);
+    expect(m.modelLoad).not.toHaveBeenCalled();
+
     await click(downloadBtn());
     expect(m.modelLoad).toHaveBeenCalled();
     expect(input().value).toBe(FLOW);
@@ -1070,7 +1086,7 @@ describe("diagram from text with AI", () => {
   });
 
   it("does not download for a text emptied after the question", async () => {
-    m.modelIsDownloaded.mockResolvedValue(false);
+    m.modelDownloadState.mockResolvedValue("missing");
     await start();
     await runCommand("fromText");
     typeText("A then B");

@@ -4,7 +4,7 @@
 import models from "../../models.json";
 import type { CompleteFn } from "../core/textModel";
 import { ORT_ASSETS } from "./textModelAssets";
-import type { ModelEntry, WorkerRequest, WorkerResponse } from "./textModelProtocol";
+import type { DownloadState, ModelEntry, WorkerRequest, WorkerResponse } from "./textModelProtocol";
 
 /** The model the add-in uses: models.json, as for the desktop app. */
 export const TEXT_MODEL: ModelEntry = models.textModel;
@@ -64,10 +64,10 @@ export class BrowserTextModel {
     private readonly model: ModelEntry = TEXT_MODEL,
   ) {}
 
-  /** Whether every file of the model is already in this browser. */
-  async isDownloaded(): Promise<boolean> {
+  /** Whether every file of the model is already in this browser, or only an earlier model. */
+  async downloadState(): Promise<DownloadState> {
     const response = await this.send({ type: "status", model: this.model, baseUrl: this.baseUrl });
-    return response.type === "status" && response.downloaded;
+    return response.type === "status" ? response.state : "missing";
   }
 
   /** Downloads what is missing and loads the model on the GPU. */

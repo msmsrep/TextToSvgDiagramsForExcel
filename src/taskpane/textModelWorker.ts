@@ -10,7 +10,7 @@ import { Tokenizer } from "@huggingface/tokenizers";
 import * as ort from "onnxruntime-web/webgpu";
 import { isComplete } from "../core/textModel";
 import { ORT_ASSETS } from "./textModelAssets";
-import type { ModelEntry, WorkerRequest, WorkerResponse } from "./textModelProtocol";
+import type { DownloadState, ModelEntry, WorkerRequest, WorkerResponse } from "./textModelProtocol";
 
 
 const CACHE_NAME = "text-to-mermaid-model";
@@ -72,14 +72,23 @@ async function hasPart(cache: Cache, url: string, size: number): Promise<boolean
   return response !== undefined && (await response.blob()).size === size;
 }
 
-async function isDownloaded(model: ModelEntry, baseUrl: string): Promise<boolean> {
+async function downloadState(model: ModelEntry, baseUrl: string): Promise<DownloadState> {
   const cache = await caches.open(CACHE_NAME);
   for (const item of items(model, baseUrl)) {
     for (const [k, url] of partUrls(model, item).entries()) {
-      if (!(await hasPart(cache, url, partSize(model, item, k)))) return false;
+      if (!(await hasPart(cache, url, partSize(model, item, k)))) {
+        return (await hasOtherModel(cache, model, baseUrl)) ? "outdated" : "missing";
+      }
     }
   }
-  return true;
+  return "downloaded";
+}
+
+/** Whether the cache has files of another model, which download() replaces. */
+async function hasOtherModel(cache: Cache, model: ModelEntry, baseUrl: string): Promise<boolean> {
+  const models = new URL("models/", baseUrl).href;
+  const current = fileUrl(baseUrl, model, "");
+  return (await cache.keys()).some(({ url }) => url.startsWith(models) && !url.startsWith(current));
 }
 
 /**
@@ -312,7 +321,7 @@ scope.onmessage = async (e: MessageEvent<WorkerRequest>) => {
   const request = e.data;
   try {
     if (request.type === "status") {
-      post({ type: "status", downloaded: await isDownloaded(request.model, request.baseUrl) });
+      post({ type: "status", state: await downloadState(request.model, request.baseUrl) });
     } else if (request.type === "load") {
       loaded ??= await load(request.model, request.baseUrl);
       post({ type: "loaded" });
