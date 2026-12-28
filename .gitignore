@@ -9,6 +9,7 @@
 *.cer
 *.msix
 *.msixbundle
+*.msixupload
 /desktop/package/cert
 /desktop/models
 __pycache__/

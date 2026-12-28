@@ -159,6 +159,7 @@ Open a new terminal after saving it.
 - For a certificate somewhere else, add `-CertPath <path to .pfx>`.
 - To build one architecture only, add `-Arch x64` (or `arm64`); the result is a `.msix` instead of a bundle.
 - The output goes to `desktop/out/<Dev|Release>/`, named `TextToSvgDiagramsForExcel[.Dev]_<version>.msixbundle` (x64 and Arm64 in one bundle).
+- Release also creates an `.msixupload` with the same name: the bundle and its symbols (for crash analytics). Upload this one in Partner Center.
 - The development package has its own Identity, so it installs next to the Store version.
 
 ### Installing on a Test Machine
