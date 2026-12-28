@@ -161,6 +161,7 @@ winapp cert generate --manifest desktop/package/Package.appxmanifest --output de
 - 証明書が別の場所にあるときは `-CertPath <.pfx のパス>` を付けます。
 - 1 つのアーキテクチャだけ作るときは `-Arch x64`（または `arm64`）を付けます。バンドルではなく `.msix` になります。
 - 出力先は `desktop/out/<Dev|Release>/` で、ファイル名は `TextToSvgDiagramsForExcel[.Dev]_<版>.msixbundle`（x64 と Arm64 をまとめたもの）です。
+- リリース用では、同じ名前の `.msixupload` も作ります。バンドルにシンボル（クラッシュ分析用）を添えたもので、Partner Center にはこちらをアップロードします。
 - 開発用は Identity が別なので、ストア版と同じ端末に同時に入れられます。
 
 ### テスト端末へのインストール

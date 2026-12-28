@@ -134,6 +134,10 @@ $bundle = if ($folders.Count -gt 1) {
 Invoke-Checked 'winapp' (@('package') + $folders + @('--manifest', $manifestPath, '--cert', $CertPath,
     '--cert-password', $CertPassword, '--output', $bundle))
 Write-Host "Created $bundle"
+if ($Variant -eq 'Release') {
+    # The file to upload in Partner Center: the bundle with its symbols.
+    & (Join-Path $PSScriptRoot 'make-upload.ps1') -Bundle $bundle -Folders $folders
+}
 
 # 5. Store submission (the first submission and the listing are made in Partner Center).
 if ($Publish) {

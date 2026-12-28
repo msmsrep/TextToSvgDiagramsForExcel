@@ -499,6 +499,7 @@ MSIX はマニフェストの Publisher と署名した証明書のサブジェ�
 ### 9.4 ストア公開
 
 - Partner Center で予約済みの `Text-to-SVG Diagrams for Excel`（Store ID `9N78SZM66WM9`）に提出する。
+- Partner Center の画面からは `.msixupload` をアップロードする（Microsoft の推奨）。`pack.ps1 -Variant Release` が、バンドルとアーキテクチャごとのシンボル（`.appxsym`。クラッシュ分析用）をまとめて作る（`make-upload.ps1`）。`-Publish` は `.msixbundle` を送る。
 - `runFullTrust` は制限付き機能のため、提出時に用途（Excel を COM で操作する）を説明する。
 - 掲載情報（説明・スクリーンショット）は英語と日本語で用意する。プライバシーポリシーは紹介ページのプライバシーの節にする（§7）。掲載素材（説明文、スクリーンショット、プロモーション画像、認定の注意事項）は `desktop/store/` に置く。
 - 配布はストアだけにする。Microsoft Store を止めている組織に向けた配布（Intune などの案内、サイドロード用バンドルの公開）は行わない（§12 #11）。
