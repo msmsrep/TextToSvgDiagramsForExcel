@@ -84,9 +84,10 @@ Excel 図形
 | ファイル | キャプション |
 |---|---|
 | `images/screenshots/ja/01-editor.png` | Mermaid のコードを入力すると、すぐ横にプレビューを表示 |
-| `images/screenshots/ja/02-error.png` | エラーのある行を強調し、その行へ移動できる |
+| `images/screenshots/ja/02-from-text.png` | 普通の文章から、PC の中の AI が図を作成 |
 | `images/screenshots/ja/03-cells-to-gantt.png` | 選択したセルの表からガントチャートを作り、そのまま挿入 |
 | `images/screenshots/ja/04-editable-shapes.png` | フローチャートを Excel で編集できる図形として挿入 |
+| `images/screenshots/ja/05-error.png` | エラーのある行を強調し、その行へ移動できる |
 
 ## その他の項目
 
