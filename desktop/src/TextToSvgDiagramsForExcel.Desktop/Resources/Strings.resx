@@ -245,7 +245,7 @@ Open the download page now?</value>
     <value>Use AI (runs on this PC)</value>
   </data>
   <data name="FromText_HintAi" xml:space="preserve">
-    <value>Write what the diagram should show in plain sentences: steps and branches, who sends what to whom, or tasks with dates. A small AI model on this PC makes the diagram; nothing is sent anywhere.</value>
+    <value>Write what the diagram should show in plain sentences: steps and branches, who sends what to whom, or tasks with dates. A small AI model on this PC makes the diagram; nothing is sent anywhere. AI can make mistakes, so check the finished diagram.</value>
   </data>
   <data name="FromText_Generating" xml:space="preserve">
     <value>Creating with AI... (Cancel stops it)</value>
