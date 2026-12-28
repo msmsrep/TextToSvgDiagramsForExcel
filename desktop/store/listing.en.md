@@ -18,7 +18,7 @@ KEY FEATURES
 • Five ways to insert: PNG / JPEG / SVG / SVG for shape conversion / Excel shapes (flowcharts become editable shapes and connectors)
 • Edit inserted diagrams again: select one on the sheet to load it, then replace it in the same place, with the same name and size
 • Build diagrams from the selected cells: flowcharts (parent, child), Gantt charts (task, start, end or days) and pie charts (label, value)
-• Build diagrams from plain text: a small AI model on your PC turns steps, exchanges or dated tasks into a flowchart, sequence diagram or Gantt chart
+• Build diagrams from plain text: a small AI model on your PC turns steps, exchanges or dated tasks into a flowchart, sequence diagram or Gantt chart. AI can make mistakes, so check the finished diagram
 • Nine templates: flowchart, sequence, class, state, entity relationship, Gantt, pie, mindmap and timeline
 • Choose the output size as a percentage or a width in points; save image files or copy to the clipboard
 • Open and save .mmd files

@@ -245,7 +245,7 @@ https://go.microsoft.com/fwlink/p/?LinkId=2124703 からインストールし、
     <value>AI で作る（この PC の中で動きます）</value>
   </data>
   <data name="FromText_HintAi" xml:space="preserve">
-    <value>図にしたい内容を普通の文章で書いてください。手順と分岐、誰が誰に何を送るか、日付つきの作業などを図にします。この PC の中の小さな AI が作り、外へは何も送りません。</value>
+    <value>図にしたい内容を普通の文章で書いてください。手順と分岐、誰が誰に何を送るか、日付つきの作業などを図にします。この PC の中の小さな AI が作り、外へは何も送りません。AI の図は間違うことがあるので、できた図の内容を確認してください。</value>
   </data>
   <data name="FromText_Generating" xml:space="preserve">
     <value>AI で作成中...（[キャンセル] で止めます）</value>

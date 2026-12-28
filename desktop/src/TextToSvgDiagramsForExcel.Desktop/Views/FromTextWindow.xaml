@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:res="clr-namespace:TextToSvgDiagramsForExcel.Desktop.Resources"
         Title="{res:Loc FromText_Title}"
-        Width="560" Height="420" MinWidth="360" MinHeight="280"
+        Width="660" Height="420" MinWidth="640" MinHeight="280"
         WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
         FontFamily="Segoe UI" FontSize="13" UseLayoutRounding="True">
     <Grid Margin="12">
