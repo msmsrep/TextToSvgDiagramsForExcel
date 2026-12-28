@@ -84,9 +84,10 @@ First release.
 | File | Caption |
 |---|---|
 | `images/screenshots/en/01-editor.png` | Type Mermaid code and see the preview next to it |
-| `images/screenshots/en/02-error.png` | The line of a syntax error is highlighted, with a link to jump to it |
+| `images/screenshots/en/02-from-text.png` | Turn plain sentences into a diagram with an AI model that runs on your PC |
 | `images/screenshots/en/03-cells-to-gantt.png` | Build a Gantt chart from the selected cells and insert it |
 | `images/screenshots/en/04-editable-shapes.png` | Insert a flowchart as shapes you can edit in Excel |
+| `images/screenshots/en/05-error.png` | The line of a syntax error is highlighted, with a link to jump to it |
 
 ## Other fields
 
